@@ -203,7 +203,7 @@ void main() {
         await tester.ensureVisible(find.text('CITY ANNOUNCEMENT'));
         expect(
           tester.widget<Text>(find.text('CITY ANNOUNCEMENT')).style?.color,
-          const Color(0xFF75D5CF),
+          darkTheme.colorScheme.primary,
         );
         expect(
           tester.widget<Text>(find.text('Dark mode city notice')).style?.color,

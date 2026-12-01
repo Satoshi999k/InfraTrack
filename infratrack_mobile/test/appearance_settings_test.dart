@@ -172,12 +172,21 @@ void main() {
         Brightness.light,
       );
 
-      expect(
-        dark.scaffoldBackgroundColor,
-        isNot(light.scaffoldBackgroundColor),
-      );
+      expect(dark.scaffoldBackgroundColor, const Color(0xFF18191A));
       expect(dark.colorScheme.primary, appearanceAccentColors['violet']);
-      expect(dark.cardColor, isNot(light.cardColor));
+      expect(dark.cardColor, const Color(0xFF242526));
+      expect(dark.inputDecorationTheme.fillColor, const Color(0xFF3A3B3C));
+      expect(dark.colorScheme.onSurface, const Color(0xFFE4E6EB));
+      expect(
+        dark.inputDecorationTheme.enabledBorder!.borderSide.color,
+        const Color(0xFF3E4042),
+      );
+      expect(dark.navigationBarTheme.backgroundColor, const Color(0xFF242526));
+      expect(dark.chipTheme.backgroundColor, const Color(0xFF3A3B3C));
+      expect(
+        light.scaffoldBackgroundColor,
+        isNot(dark.scaffoldBackgroundColor),
+      );
     },
   );
 

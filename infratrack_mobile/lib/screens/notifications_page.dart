@@ -346,7 +346,7 @@ class _NotificationHeaderDelegate extends SliverPersistentHeaderDelegate {
   ) {
     return Material(
       color: Theme.of(context).brightness == Brightness.dark
-          ? const Color(0xFF0D2430)
+          ? infraDarkBackground
           : sand,
       elevation: overlapsContent ? 2 : 0,
       shadowColor: navy.withValues(alpha: .12),
@@ -371,7 +371,7 @@ class _NotificationHeaderDelegate extends SliverPersistentHeaderDelegate {
                           style: TextStyle(
                             color:
                                 Theme.of(context).brightness == Brightness.dark
-                                ? const Color(0xFF75D5CF)
+                                ? Theme.of(context).colorScheme.primary
                                 : teal,
                             fontSize: 9,
                             fontWeight: FontWeight.w800,
@@ -383,7 +383,7 @@ class _NotificationHeaderDelegate extends SliverPersistentHeaderDelegate {
                           style: infraHeading(
                             color:
                                 Theme.of(context).brightness == Brightness.dark
-                                ? const Color(0xFFEAF6F4)
+                                ? infraDarkText
                                 : navy,
                             fontSize: 24,
                             weight: FontWeight.w800,
@@ -449,7 +449,7 @@ class _NotificationHeaderDelegate extends SliverPersistentHeaderDelegate {
                                 ? Colors.white
                                 : (Theme.of(context).brightness ==
                                           Brightness.dark
-                                      ? const Color(0xFF75D5CF)
+                                      ? Theme.of(context).colorScheme.primary
                                       : teal),
                           ),
                           label: Row(
@@ -468,7 +468,7 @@ class _NotificationHeaderDelegate extends SliverPersistentHeaderDelegate {
                           selectedColor: Theme.of(context).colorScheme.primary,
                           backgroundColor:
                               Theme.of(context).brightness == Brightness.dark
-                              ? const Color(0xFF173F4D)
+                              ? infraDarkControl
                               : Colors.white.withValues(alpha: .72),
                           side: BorderSide(
                             color: selected
@@ -479,7 +479,7 @@ class _NotificationHeaderDelegate extends SliverPersistentHeaderDelegate {
                                       ? Theme.of(context).colorScheme.outline
                                       : Theme.of(context).brightness ==
                                             Brightness.dark
-                                      ? const Color(0xFF345A63)
+                                      ? infraDarkBorder
                                       : line),
                             width: infraAppearance.value.highContrast ? 2 : 1,
                           ),
@@ -544,7 +544,7 @@ class _NotificationBackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF173F4D)
+        ? infraDarkControl
         : Colors.white.withValues(alpha: .78),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     child: IconButton(
@@ -553,7 +553,7 @@ class _NotificationBackButton extends StatelessWidget {
       icon: Icon(
         Icons.arrow_back,
         color: Theme.of(context).brightness == Brightness.dark
-            ? const Color(0xFFEAF6F4)
+            ? infraDarkText
             : navy,
       ),
     ),
@@ -571,7 +571,7 @@ class _CountBadge extends StatelessWidget {
       color: selected
           ? Colors.white24
           : (Theme.of(context).brightness == Brightness.dark
-                ? const Color(0xFF244753)
+                ? infraDarkControl
                 : sand),
       borderRadius: BorderRadius.circular(10),
     ),
@@ -581,7 +581,7 @@ class _CountBadge extends StatelessWidget {
         color: selected
             ? Colors.white
             : (Theme.of(context).brightness == Brightness.dark
-                  ? const Color(0xFFB2C9CC)
+                  ? infraDarkMutedText
                   : inkSoft),
         fontSize: 9,
         fontWeight: FontWeight.w800,
@@ -598,7 +598,7 @@ class _NotificationCard extends StatelessWidget {
   Widget build(BuildContext context) => Card(
     margin: const EdgeInsets.only(bottom: 10),
     color: Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF173F4D)
+        ? infraDarkControl
         : Color.lerp(Colors.white.withValues(alpha: .92), item.color, .045),
     elevation: 0,
     shape: RoundedRectangleBorder(
@@ -636,7 +636,7 @@ class _NotificationCard extends StatelessWidget {
                           style: TextStyle(
                             color:
                                 Theme.of(context).brightness == Brightness.dark
-                                ? const Color(0xFFEAF6F4)
+                                ? infraDarkText
                                 : ink,
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
@@ -662,7 +662,7 @@ class _NotificationCard extends StatelessWidget {
                     item.message,
                     style: TextStyle(
                       color: Theme.of(context).brightness == Brightness.dark
-                          ? const Color(0xFFB2C9CC)
+                          ? infraDarkMutedText
                           : inkSoft,
                       fontSize: 10.5,
                       height: 1.35,

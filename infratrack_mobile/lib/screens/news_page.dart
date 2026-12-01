@@ -478,7 +478,7 @@ class _NewsSectionHeading extends StatelessWidget {
               eyebrow,
               style: TextStyle(
                 color: Theme.of(context).brightness == Brightness.dark
-                    ? const Color(0xFF75D5CF)
+                    ? Theme.of(context).colorScheme.primary
                     : teal,
                 fontSize: 8.5,
                 letterSpacing: .9,
@@ -490,7 +490,7 @@ class _NewsSectionHeading extends StatelessWidget {
               title,
               style: infraHeading(
                 color: Theme.of(context).brightness == Brightness.dark
-                    ? const Color(0xFFEAF6F4)
+                    ? infraDarkText
                     : navy,
                 fontSize: 16,
                 weight: FontWeight.w800,
@@ -505,12 +505,12 @@ class _NewsSectionHeading extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: Theme.of(context).brightness == Brightness.dark
-              ? const Color(0xFF173F4D)
+              ? infraDarkControl
               : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: Theme.of(context).brightness == Brightness.dark
-                ? const Color(0xFF345A63)
+                ? infraDarkBorder
                 : line,
           ),
         ),
@@ -520,7 +520,7 @@ class _NewsSectionHeading extends StatelessWidget {
                 '$count',
                 style: TextStyle(
                   color: Theme.of(context).brightness == Brightness.dark
-                      ? const Color(0xFFEAF6F4)
+                      ? infraDarkText
                       : navy,
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -736,7 +736,7 @@ class _ReportUpdateCard extends StatelessWidget {
                           style: infraHeading(
                             color:
                                 Theme.of(context).brightness == Brightness.dark
-                                ? const Color(0xFFEAF6F4)
+                                ? infraDarkText
                                 : ink,
                             fontSize: 13,
                             weight: FontWeight.w700,
@@ -866,8 +866,8 @@ class _PublicAdvisoryCardState extends State<_PublicAdvisoryCard> {
     final type = (widget.advisory['type'] as String? ?? 'gen').toLowerCase();
     final color = switch (type) {
       'alert' || 'advertisement' => dark ? brandOrange : clay,
-      'maint' => dark ? const Color(0xFF75D5CF) : teal,
-      _ => dark ? const Color(0xFF75D5CF) : navy,
+      'maint' => dark ? theme.colorScheme.primary : teal,
+      _ => dark ? theme.colorScheme.primary : navy,
     };
     final label = switch (type) {
       'alert' || 'advertisement' => 'ADVERTISEMENT',
@@ -2323,7 +2323,7 @@ class _NewsFilterChip extends StatelessWidget {
         color: selected
             ? Theme.of(context).colorScheme.primary
             : (Theme.of(context).brightness == Brightness.dark
-                  ? const Color(0xFF173F4D)
+                  ? infraDarkControl
                   : Colors.white),
         borderRadius: BorderRadius.circular(22),
         child: InkWell(
@@ -2341,7 +2341,7 @@ class _NewsFilterChip extends StatelessWidget {
                     : (Theme.of(context).brightness == Brightness.dark
                           ? (infraAppearance.value.highContrast
                                 ? Theme.of(context).colorScheme.outline
-                                : const Color(0xFF345A63))
+                                : infraDarkBorder)
                           : (infraAppearance.value.highContrast
                                 ? Theme.of(context).colorScheme.outline
                                 : line)),

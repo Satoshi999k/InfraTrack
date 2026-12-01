@@ -2299,19 +2299,19 @@ class _MainShellState extends State<MainShell> {
             margin: const EdgeInsets.fromLTRB(14, 0, 14, 12),
             decoration: BoxDecoration(
               color: Theme.of(context).brightness == Brightness.dark
-                  ? const Color(0xFF102C38)
+                  ? infraDarkSurface
                   : Colors.white.withValues(alpha: .72),
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
                 color: Theme.of(context).brightness == Brightness.dark
-                    ? const Color(0xFF396170)
+                    ? infraDarkBorder
                     : Colors.white.withValues(alpha: .85),
               ),
               boxShadow: [
                 BoxShadow(
                   color:
                       (Theme.of(context).brightness == Brightness.dark
-                              ? const Color(0xFF081D29)
+                              ? Colors.black
                               : navy)
                           .withValues(alpha: .14),
                   blurRadius: 26,
@@ -2352,7 +2352,7 @@ class _MainShellState extends State<MainShell> {
                                       : Theme.of(context).colorScheme.primary)
                                 : (Theme.of(context).brightness ==
                                           Brightness.dark
-                                      ? const Color(0xFFB7CDD0)
+                                      ? infraDarkMutedText
                                       : inkSoft),
                             fontSize: 10,
                             fontWeight: states.contains(WidgetState.selected)
@@ -2368,7 +2368,7 @@ class _MainShellState extends State<MainShell> {
                                       : Theme.of(context).colorScheme.primary)
                                 : (Theme.of(context).brightness ==
                                           Brightness.dark
-                                      ? const Color(0xFFB7CDD0)
+                                      ? infraDarkMutedText
                                       : inkSoft),
                             size: 22,
                           ),
@@ -2555,7 +2555,7 @@ class _InfraTrackGuideOverlay extends StatelessWidget {
                     constraints: const BoxConstraints(maxWidth: 460),
                     child: Material(
                       color: Theme.of(context).brightness == Brightness.dark
-                          ? const Color(0xFF102C38)
+                          ? infraDarkSurface
                           : sand,
                       elevation: 18,
                       shadowColor: Colors.black.withValues(alpha: .35),
@@ -2617,7 +2617,7 @@ class _InfraTrackGuideOverlay extends StatelessWidget {
                                   color:
                                       Theme.of(context).brightness ==
                                           Brightness.dark
-                                      ? const Color(0xFFC1D3D5)
+                                      ? infraDarkMutedText
                                       : inkSoft,
                                   fontSize: 14,
                                   height: 1.5,
@@ -2683,7 +2683,7 @@ class _InfraTrackGuideOverlay extends StatelessWidget {
                                   color:
                                       Theme.of(context).brightness ==
                                           Brightness.dark
-                                      ? const Color(0xFFB7CDD0)
+                                      ? infraDarkMutedText
                                       : inkSoft,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
@@ -2973,7 +2973,7 @@ class AppHeader extends StatelessWidget {
                 title,
                 style: infraHeading(
                   color: Theme.of(context).brightness == Brightness.dark
-                      ? const Color(0xFFEAF6F4)
+                      ? infraDarkText
                       : navy,
                   fontSize: 24,
                   weight: FontWeight.w800,
@@ -3031,7 +3031,7 @@ class StatCard extends StatelessWidget {
         Text(
           number,
           style: infraHeading(
-            color: dark ? Colors.white : navy,
+            color: dark ? infraDarkText : navy,
             fontSize: 27,
             weight: FontWeight.w800,
           ),
@@ -3040,7 +3040,7 @@ class StatCard extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            color: dark ? const Color(0xFFB9CBD1) : inkSoft,
+            color: dark ? infraDarkMutedText : inkSoft,
             fontSize: 11.5,
           ),
         ),
@@ -3115,7 +3115,7 @@ class ReportCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
       side: BorderSide(
         color: Theme.of(context).brightness == Brightness.dark
-            ? const Color(0xFF345A63)
+            ? infraDarkBorder
             : line,
       ),
     ),
@@ -3143,7 +3143,7 @@ class ReportCard extends StatelessWidget {
               title,
               style: infraHeading(
                 color: Theme.of(context).brightness == Brightness.dark
-                    ? const Color(0xFFEAF6F4)
+                    ? infraDarkText
                     : ink,
                 weight: FontWeight.w700,
               ),
@@ -3158,7 +3158,7 @@ class ReportCard extends StatelessWidget {
           location,
           style: TextStyle(
             color: Theme.of(context).brightness == Brightness.dark
-                ? const Color(0xFFB2C9CC)
+                ? infraDarkMutedText
                 : inkSoft,
             fontSize: 11,
           ),
@@ -3305,7 +3305,7 @@ class MenuRow extends StatelessWidget {
                     color: destructive
                         ? red
                         : Theme.of(context).brightness == Brightness.dark
-                        ? const Color(0xFFEAF6F4)
+                        ? infraDarkText
                         : navy,
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
@@ -3319,7 +3319,7 @@ class MenuRow extends StatelessWidget {
                 color: destructive
                     ? red
                     : Theme.of(context).brightness == Brightness.dark
-                    ? const Color(0xFFEAF6F4)
+                    ? infraDarkText
                     : navy,
                 fontWeight: FontWeight.w800,
                 fontSize: 14,
@@ -3332,7 +3332,7 @@ class MenuRow extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11,
                 color: Theme.of(context).brightness == Brightness.dark
-                    ? const Color(0xFFB2C9CC)
+                    ? infraDarkMutedText
                     : inkSoft,
                 height: 1.3,
               ),
@@ -3368,14 +3368,14 @@ class MenuRow extends StatelessWidget {
                     height: 30,
                     decoration: BoxDecoration(
                       color: Theme.of(context).brightness == Brightness.dark
-                          ? const Color(0xFF244753)
+                          ? infraDarkControl
                           : sand,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
                       Icons.chevron_right,
                       color: Theme.of(context).brightness == Brightness.dark
-                          ? const Color(0xFFB2C9CC)
+                          ? infraDarkMutedText
                           : inkSoft,
                       size: 19,
                     ),
@@ -3390,13 +3390,13 @@ class MenuRow extends StatelessWidget {
         elevation: 0,
         margin: const EdgeInsets.fromLTRB(0, 0, 0, 10),
         color: Theme.of(context).brightness == Brightness.dark
-            ? const Color(0xFF123643)
+            ? infraDarkSurface
             : Colors.white.withValues(alpha: .78),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
           side: BorderSide(
             color: Theme.of(context).brightness == Brightness.dark
-                ? const Color(0xFF345A63)
+                ? infraDarkBorder
                 : line,
           ),
         ),

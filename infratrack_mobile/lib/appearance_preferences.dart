@@ -15,6 +15,13 @@ const appearanceAccentColors = <String, Color>{
   'rose': Color(0xFFCA3F5C),
 };
 
+const infraDarkBackground = Color(0xFF18191A);
+const infraDarkSurface = Color(0xFF242526);
+const infraDarkControl = Color(0xFF3A3B3C);
+const infraDarkBorder = Color(0xFF3E4042);
+const infraDarkText = Color(0xFFE4E6EB);
+const infraDarkMutedText = Color(0xFFB0B3B8);
+
 @immutable
 class InfraAppearance {
   const InfraAppearance({
@@ -126,18 +133,16 @@ Future<void> saveInfraAppearance(InfraAppearance appearance) async {
 ThemeData buildInfraTheme(InfraAppearance appearance, Brightness brightness) {
   final dark = brightness == Brightness.dark;
   final accent = appearanceAccentColors[appearance.accent]!;
-  final background = dark ? const Color(0xFF091E29) : const Color(0xFFF3EFE6);
-  final surface = dark ? const Color(0xFF123643) : Colors.white;
-  final elevatedSurface = dark
-      ? const Color(0xFF173F4D)
-      : const Color(0xFFF7F4EE);
-  final foreground = dark ? const Color(0xFFEAF6F4) : const Color(0xFF17231F);
+  final background = dark ? infraDarkBackground : const Color(0xFFF3EFE6);
+  final surface = dark ? infraDarkSurface : Colors.white;
+  final elevatedSurface = dark ? infraDarkControl : const Color(0xFFF7F4EE);
+  final foreground = dark ? infraDarkText : const Color(0xFF17231F);
   final muted = appearance.highContrast
-      ? (dark ? const Color(0xFFE3EEEE) : const Color(0xFF344743))
-      : (dark ? const Color(0xFFB2C9CC) : const Color(0xFF5B6B67));
+      ? (dark ? infraDarkText : const Color(0xFF344743))
+      : (dark ? infraDarkMutedText : const Color(0xFF5B6B67));
   final border = appearance.highContrast
-      ? (dark ? const Color(0xFF789399) : const Color(0xFF667772))
-      : (dark ? const Color(0xFF345A63) : const Color(0xFFDDD8CB));
+      ? (dark ? infraDarkMutedText : const Color(0xFF667772))
+      : (dark ? infraDarkBorder : const Color(0xFFDDD8CB));
   final borderWidth = appearance.highContrast ? 2.0 : 1.0;
   final radius = switch (appearance.corners) {
     'square' => 8.0,
@@ -260,7 +265,7 @@ ThemeData buildInfraTheme(InfraAppearance appearance, Brightness brightness) {
       ),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: dark ? const Color(0xFF1B3D49) : const Color(0xFFE8E2D7),
+      backgroundColor: dark ? infraDarkControl : const Color(0xFFE8E2D7),
       selectedColor: accent.withValues(
         alpha: appearance.highContrast ? 0.24 : (dark ? 0.18 : 0.12),
       ),
@@ -282,7 +287,7 @@ ThemeData buildInfraTheme(InfraAppearance appearance, Brightness brightness) {
     navigationBarTheme: NavigationBarThemeData(
       height: 72,
       backgroundColor: dark
-          ? const Color(0xFF0D2430)
+          ? infraDarkSurface
           : Colors.white.withValues(alpha: 0.72),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
@@ -294,7 +299,7 @@ ThemeData buildInfraTheme(InfraAppearance appearance, Brightness brightness) {
         (states) => TextStyle(
           color: states.contains(WidgetState.selected)
               ? (appearance.highContrast ? contrastForeground : accent)
-              : (dark ? const Color(0xFFB6C7C7) : const Color(0xFF5B6B67)),
+              : (dark ? infraDarkMutedText : const Color(0xFF5B6B67)),
           fontSize: 11,
           fontWeight: states.contains(WidgetState.selected)
               ? FontWeight.w800
@@ -305,7 +310,7 @@ ThemeData buildInfraTheme(InfraAppearance appearance, Brightness brightness) {
         (states) => IconThemeData(
           color: states.contains(WidgetState.selected)
               ? (appearance.highContrast ? contrastForeground : accent)
-              : (dark ? const Color(0xFFB6C7C7) : const Color(0xFF5B6B67)),
+              : (dark ? infraDarkMutedText : const Color(0xFF5B6B67)),
           size: 22,
         ),
       ),
@@ -317,7 +322,7 @@ ThemeData buildInfraTheme(InfraAppearance appearance, Brightness brightness) {
       trackColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
             ? accent.withValues(alpha: 0.5)
-            : (dark ? const Color(0xFF2B4651) : null),
+            : (dark ? infraDarkControl : null),
       ),
     ),
     checkboxTheme: CheckboxThemeData(

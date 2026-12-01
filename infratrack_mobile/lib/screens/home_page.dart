@@ -469,9 +469,11 @@ class _HomeMetricCard extends StatelessWidget {
     constraints: const BoxConstraints(minHeight: 105),
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: dark ? navy : Colors.white,
+      color: dark ? infraDarkSurface : Colors.white,
       borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: dark ? navy : line.withValues(alpha: .8)),
+      border: Border.all(
+        color: dark ? infraDarkBorder : line.withValues(alpha: .8),
+      ),
       boxShadow: [
         BoxShadow(
           color: navy.withValues(alpha: .045),
@@ -491,7 +493,7 @@ class _HomeMetricCard extends StatelessWidget {
             Text(
               number,
               style: infraHeading(
-                color: dark ? Colors.white : navy,
+                color: dark ? infraDarkText : navy,
                 fontSize: 25,
                 weight: FontWeight.w800,
               ),
@@ -502,7 +504,7 @@ class _HomeMetricCard extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            color: dark ? const Color(0xFFB9CBD1) : inkSoft,
+            color: dark ? infraDarkMutedText : inkSoft,
             fontSize: 11,
             fontWeight: FontWeight.w600,
           ),

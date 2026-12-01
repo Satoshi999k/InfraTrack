@@ -1140,7 +1140,7 @@ class _ProfileSectionTitle extends StatelessWidget {
         title,
         style: TextStyle(
           color: Theme.of(context).brightness == Brightness.dark
-              ? const Color(0xFF9FB8BC)
+              ? infraDarkMutedText
               : inkSoft,
           fontSize: 10,
           fontWeight: FontWeight.w800,
@@ -1472,13 +1472,13 @@ class _SettingsGroup extends StatelessWidget {
   Widget build(BuildContext context) => Material(
     clipBehavior: Clip.antiAlias,
     color: Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF123643)
+        ? infraDarkSurface
         : Colors.white.withValues(alpha: .58),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(22),
       side: BorderSide(
         color: Theme.of(context).brightness == Brightness.dark
-            ? const Color(0xFF345A63)
+            ? infraDarkBorder
             : Colors.white.withValues(alpha: .86),
       ),
     ),
@@ -1509,7 +1509,7 @@ class _SettingsGroup extends StatelessWidget {
           subtitle: 'Ask about reports and city updates',
           badge: 'Chat',
           accentColor: Theme.of(context).brightness == Brightness.dark
-              ? const Color(0xFF75D5CF)
+              ? Theme.of(context).colorScheme.primary
               : navy,
           inGroup: true,
           lastInGroup: true,
@@ -1533,13 +1533,13 @@ class _TrustSettingsGroup extends StatelessWidget {
   Widget build(BuildContext context) => Material(
     clipBehavior: Clip.antiAlias,
     color: Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF123643)
+        ? infraDarkSurface
         : Colors.white.withValues(alpha: .58),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(22),
       side: BorderSide(
         color: Theme.of(context).brightness == Brightness.dark
-            ? const Color(0xFF345A63)
+            ? infraDarkBorder
             : Colors.white.withValues(alpha: .86),
       ),
     ),
@@ -1642,8 +1642,10 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
               width: double.infinity,
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [deepNavy, navy],
+                gradient: LinearGradient(
+                  colors: Theme.of(context).brightness == Brightness.dark
+                      ? [infraDarkSurface, infraDarkBackground]
+                      : [deepNavy, navy],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -1669,7 +1671,7 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
                         Text(
                           'Changes are saved on this device and apply immediately.',
                           style: TextStyle(
-                            color: Color(0xFFD5E4E5),
+                            color: infraDarkMutedText,
                             fontSize: 10,
                             height: 1.4,
                           ),
@@ -2816,7 +2818,7 @@ class _PrivacySecurityPageState extends State<PrivacySecurityPage> {
     appBar: AppBar(
       title: const Text('Privacy & security'),
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      foregroundColor: navy,
+      foregroundColor: Theme.of(context).colorScheme.onSurface,
       elevation: 0,
     ),
     body: AppScroll(
@@ -2827,8 +2829,10 @@ class _PrivacySecurityPageState extends State<PrivacySecurityPage> {
             width: double.infinity,
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [deepNavy, navy],
+              gradient: LinearGradient(
+                colors: Theme.of(context).brightness == Brightness.dark
+                    ? [infraDarkSurface, infraDarkBackground]
+                    : [deepNavy, navy],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -2948,7 +2952,7 @@ class _PrivacySecurityPageState extends State<PrivacySecurityPage> {
               _PrivacySettingTile(
                 icon: Icons.fingerprint,
                 color: Theme.of(context).brightness == Brightness.dark
-                    ? const Color(0xFF75D5CF)
+                    ? Theme.of(context).colorScheme.primary
                     : navy,
                 title: 'Biometric sign-in',
                 subtitle: 'Use fingerprint or face recognition to sign in',

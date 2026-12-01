@@ -341,7 +341,7 @@ class _MyReportsHeaderDelegate extends SliverPersistentHeaderDelegate {
     bool overlapsContent,
   ) => Material(
     color: Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF0D2430)
+        ? infraDarkBackground
         : sand,
     elevation: overlapsContent ? 3 : 0,
     shadowColor: navy.withValues(alpha: .12),
@@ -354,7 +354,7 @@ class _MyReportsHeaderDelegate extends SliverPersistentHeaderDelegate {
             children: [
               Material(
                 color: Theme.of(context).brightness == Brightness.dark
-                    ? const Color(0xFF173F4D)
+                    ? infraDarkControl
                     : Colors.white.withValues(alpha: .72),
                 shape: const CircleBorder(),
                 child: IconButton(
@@ -363,7 +363,7 @@ class _MyReportsHeaderDelegate extends SliverPersistentHeaderDelegate {
                   icon: Icon(
                     Icons.arrow_back,
                     color: Theme.of(context).brightness == Brightness.dark
-                        ? const Color(0xFFEAF6F4)
+                        ? infraDarkText
                         : navy,
                   ),
                 ),
@@ -377,7 +377,7 @@ class _MyReportsHeaderDelegate extends SliverPersistentHeaderDelegate {
                       'ACTIVITY CENTER',
                       style: TextStyle(
                         color: Theme.of(context).brightness == Brightness.dark
-                            ? const Color(0xFF75D5CF)
+                            ? Theme.of(context).colorScheme.primary
                             : teal,
                         fontSize: 9,
                         fontWeight: FontWeight.w800,
@@ -388,7 +388,7 @@ class _MyReportsHeaderDelegate extends SliverPersistentHeaderDelegate {
                       'My reports',
                       style: infraHeading(
                         color: Theme.of(context).brightness == Brightness.dark
-                            ? const Color(0xFFEAF6F4)
+                            ? infraDarkText
                             : navy,
                         fontSize: 24,
                         weight: FontWeight.w800,
@@ -405,7 +405,7 @@ class _MyReportsHeaderDelegate extends SliverPersistentHeaderDelegate {
               'Your contribution to a safer, better Mati City.',
               style: TextStyle(
                 color: Theme.of(context).brightness == Brightness.dark
-                    ? const Color(0xFFB2C9CC)
+                    ? infraDarkMutedText
                     : inkSoft,
                 fontSize: 12,
                 height: 1.3,
@@ -468,7 +468,7 @@ class _MyReportsHeaderDelegate extends SliverPersistentHeaderDelegate {
                           color: filter == item.$1
                               ? Theme.of(context).colorScheme.onPrimary
                               : (Theme.of(context).brightness == Brightness.dark
-                                    ? const Color(0xFFB2C9CC)
+                                    ? infraDarkMutedText
                                     : inkSoft),
                         ),
                         label: Text(item.$1),
@@ -478,7 +478,7 @@ class _MyReportsHeaderDelegate extends SliverPersistentHeaderDelegate {
                         selectedColor: Theme.of(context).colorScheme.primary,
                         backgroundColor:
                             Theme.of(context).brightness == Brightness.dark
-                            ? const Color(0xFF173F4D)
+                            ? infraDarkControl
                             : Colors.transparent,
                         side: BorderSide(
                           color: filter == item.$1
@@ -489,7 +489,7 @@ class _MyReportsHeaderDelegate extends SliverPersistentHeaderDelegate {
                                     ? Theme.of(context).colorScheme.outline
                                     : Theme.of(context).brightness ==
                                           Brightness.dark
-                                    ? const Color(0xFF345A63)
+                                    ? infraDarkBorder
                                     : line),
                           width: infraAppearance.value.highContrast ? 2 : 1,
                         ),
@@ -525,7 +525,7 @@ class _MyReportsHeaderDelegate extends SliverPersistentHeaderDelegate {
                 'RECENT REPORTS',
                 style: infraHeading(
                   color: Theme.of(context).brightness == Brightness.dark
-                      ? const Color(0xFFEAF6F4)
+                      ? infraDarkText
                       : navy,
                   fontSize: 13,
                   weight: FontWeight.w800,
@@ -535,7 +535,7 @@ class _MyReportsHeaderDelegate extends SliverPersistentHeaderDelegate {
                 '$visibleCount shown',
                 style: TextStyle(
                   color: Theme.of(context).brightness == Brightness.dark
-                      ? const Color(0xFFB2C9CC)
+                      ? infraDarkMutedText
                       : inkSoft,
                   fontSize: 10,
                 ),
@@ -712,7 +712,7 @@ class _MyReportCard extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     color: dark
-                                        ? const Color(0xFF75D5CF)
+                                        ? Theme.of(context).colorScheme.primary
                                         : teal,
                                     fontSize: 10,
                                     fontWeight: FontWeight.w800,

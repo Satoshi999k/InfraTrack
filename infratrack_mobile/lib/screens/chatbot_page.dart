@@ -103,11 +103,11 @@ class _ChatbotPageState extends State<ChatbotPage> {
               SizedBox(height: 2),
               Row(
                 children: [
-                  Icon(Icons.info_outline, color: Color(0xFFB9CBD1), size: 10),
+                  Icon(Icons.info_outline, color: infraDarkMutedText, size: 10),
                   SizedBox(width: 5),
                   Text(
                     'Infrastructure help',
-                    style: TextStyle(color: Color(0xFFB9CBD1), fontSize: 10),
+                    style: TextStyle(color: infraDarkMutedText, fontSize: 10),
                   ),
                 ],
               ),
