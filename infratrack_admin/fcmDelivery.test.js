@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  createAndroidDeliveryConfig,
+  createAndroidPushMessage,
   splitFcmTokens,
 } from "./fcmDelivery.js";
 
@@ -15,14 +15,17 @@ test("FCM tokens are split into Firebase multicast batches", () => {
   assert.equal(batches[1].length, 1);
 });
 
-test("Android push delivery uses high priority without an expiration TTL", () => {
-  assert.deepEqual(createAndroidDeliveryConfig("https://example.com/image.jpg"), {
-    priority: "high",
-    notification: {
-      channelId: "infratrack_city_updates_v3",
-      sound: "default",
-      imageUrl: "https://example.com/image.jpg",
-    },
-  });
+test("Android pushes are high-priority data messages with image data", () => {
+  const tokens = ["resident-token"];
+  const data = {
+    title: "Road maintenance",
+    message: "Repairs begin today.",
+    imageUrl: "https://example.com/image.jpg",
+  };
 
+  assert.deepEqual(createAndroidPushMessage(tokens, data), {
+    tokens,
+    data,
+    android: { priority: "high" },
+  });
 });

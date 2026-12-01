@@ -7,13 +7,10 @@ export function splitFcmTokens(tokens) {
   return batches;
 }
 
-export function createAndroidDeliveryConfig(imageUrl = null) {
+export function createAndroidPushMessage(tokens, data) {
   return {
-    priority: "high",
-    notification: {
-      channelId: "infratrack_city_updates_v3",
-      sound: "default",
-      ...(imageUrl ? { imageUrl } : {}),
-    },
+    tokens,
+    data,
+    android: { priority: "high" },
   };
 }

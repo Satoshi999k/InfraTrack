@@ -12,7 +12,7 @@ import { spawn } from "node:child_process";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getMessaging } from "firebase-admin/messaging";
 import {
-  createAndroidDeliveryConfig,
+  createAndroidPushMessage,
   splitFcmTokens,
 } from "./fcmDelivery.js";
 import { createPortableDatabaseBackup } from "./databaseBackup.js";
@@ -504,15 +504,9 @@ async function sendNotificationPush(notification) {
 
   const batches = splitFcmTokens(tokens);
   const results = await Promise.all(
-    batches.map((batch) => messaging.sendEachForMulticast({
-      tokens: batch,
-      notification: {
-        title: notification.title,
-        body: String(notification.message).slice(0, 1000),
-      },
-      data,
-      android: createAndroidDeliveryConfig(notification.image_url),
-    })),
+    batches.map((batch) =>
+      messaging.sendEachForMulticast(createAndroidPushMessage(batch, data)),
+    ),
   );
   for (let batchIndex = 0; batchIndex < results.length; batchIndex += 1) {
     const batch = batches[batchIndex];
@@ -684,15 +678,9 @@ async function queueAdvisoryNotifications({
   );
   await Promise.all(
     splitFcmTokens(devices.map(({ token }) => token)).map(async (tokens) => {
-      const result = await messaging.sendEachForMulticast({
-        tokens,
-        notification: {
-          title,
-          body: String(message).slice(0, 1000),
-        },
-        data,
-        android: createAndroidDeliveryConfig(imageUrl),
-      });
+      const result = await messaging.sendEachForMulticast(
+        createAndroidPushMessage(tokens, data),
+      );
       console.log(
         `FCM advisory ${advisoryId}: ${result.successCount} delivered, ${result.failureCount} failed.`,
       );
