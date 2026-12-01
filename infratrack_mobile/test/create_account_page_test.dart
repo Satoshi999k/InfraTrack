@@ -14,7 +14,8 @@ void main() {
 
       final pickerField = find.byKey(const ValueKey('barangay-picker-field'));
       expect(pickerField, findsOneWidget);
-      expect(find.text('Central (City Proper)'), findsOneWidget);
+      expect(find.text('Central'), findsOneWidget);
+      expect(find.text('Central (City Proper)'), findsNothing);
       await tester.tap(pickerField);
       await tester.pumpAndSettle();
 
@@ -28,8 +29,8 @@ void main() {
         'Badas',
         'Bobon',
         'Buso',
-        'Cabuaya (renamed Dawan in 1957)',
-        'Central (City Proper)',
+        'Cabuaya',
+        'Central',
         'Culian',
         'Dahican',
         'Danao',
@@ -92,9 +93,7 @@ void main() {
     final searchField = find.byKey(const ValueKey('barangay-search'));
     await tester.enterText(searchField, 'Cabuaya');
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.widgetWithText(ListTile, 'Cabuaya (renamed Dawan in 1957)'),
-    );
+    await tester.tap(find.widgetWithText(ListTile, 'Cabuaya'));
     await tester.pumpAndSettle();
 
     final formFields = find.byType(TextFormField);
@@ -117,9 +116,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(pickerField);
     await tester.pumpAndSettle();
-    await tester.enterText(searchField, 'City Proper');
+    await tester.enterText(searchField, 'Central');
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ListTile, 'Central (City Proper)'));
+    await tester.tap(find.widgetWithText(ListTile, 'Central'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue to ID verification'));
     await tester.pumpAndSettle();

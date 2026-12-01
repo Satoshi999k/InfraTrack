@@ -15,7 +15,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
   MatiCityBarangay _selectedBarangay = const MatiCityBarangay(
-    label: 'Central (City Proper)',
+    label: 'Central',
     value: 'Barangay Central',
   );
   bool _obscurePassword = true;
