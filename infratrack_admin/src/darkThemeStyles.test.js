@@ -60,6 +60,13 @@ test("dark page, cards, and controls use distinct neutral surfaces", () => {
   );
 });
 
+test("dark sidebar is visually separated from the page surface", () => {
+  const sidebar = getStyles(':root[data-theme="dark"] .sidebar');
+
+  assert.equal(sidebar.background, "var(--theme-surface)");
+  assert.equal(sidebar["border-right"], "1px solid var(--theme-border)");
+});
+
 test("dark high-contrast mode keeps the theme tokens high contrast", () => {
   const theme = getStyles(
     ':root[data-theme="dark"][data-contrast="high"]',

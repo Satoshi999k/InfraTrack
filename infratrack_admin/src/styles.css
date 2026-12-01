@@ -9684,6 +9684,11 @@ tbody tr:last-child td {
   background: var(--theme-page);
 }
 
+:root[data-theme="dark"] .sidebar {
+  border-right: 1px solid var(--theme-border);
+  background: var(--theme-surface);
+}
+
 :root[data-theme="dark"] .login-shell {
   background: var(--theme-page);
 }
