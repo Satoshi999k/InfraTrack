@@ -5182,8 +5182,8 @@ tbody tr:last-child td {
   font-size: 14px;
 }
 :root[data-theme="dark"] .session-expired-dialog {
-  border-color: #30454a;
-  background: #16272c;
+  border-color: var(--theme-border);
+  background: var(--theme-surface);
 }
 :root[data-theme="dark"] .session-expired-dialog h2 {
   color: var(--ink);
@@ -5603,22 +5603,22 @@ tbody tr:last-child td {
 
 :root[data-theme="dark"] .advisory-comment-bubble,
 :root[data-theme="dark"] .advisory-reply-input-row textarea {
-  background: #102126;
+  background: var(--theme-control);
 }
 
 :root[data-theme="dark"] .advisory-reply-composer {
   border-color: var(--line);
-  background: #16272c;
+  background: var(--theme-surface);
 }
 
 :root[data-theme="dark"] .advisory-comment-staff {
-  background: #183e3d;
-  color: #70d8cb;
+  background: var(--theme-control);
+  color: var(--teal);
 }
 
 :root[data-theme="dark"] .advisory-engagement-comment.from-staff .advisory-comment-bubble {
-  border-color: #34766f;
-  background: #153a3b;
+  border-color: var(--theme-border);
+  background: var(--theme-surface);
 }
 .help-tour-modal {
   width: min(420px, calc(100vw - 32px));
@@ -9649,17 +9649,23 @@ tbody tr:last-child td {
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --navy: #d7e9ed;
-  --deep: #0a1b20;
+  --theme-page: #18191a;
+  --theme-surface: #242526;
+  --theme-control: #3a3b3c;
+  --theme-border: #3e4042;
+  --theme-text: #e4e6eb;
+  --theme-muted: #b0b3b8;
+  --navy: var(--theme-text);
+  --deep: var(--theme-page);
   --teal: var(--user-accent, #56c2b5);
-  --teal-soft: color-mix(in srgb, var(--user-accent, #56c2b5) 20%, #14282d);
+  --teal-soft: color-mix(in srgb, var(--user-accent, #56c2b5) 20%, var(--theme-surface));
   --clay: #e18a62;
   --clay-soft: #39251f;
-  --sand: #1a2a2f;
-  --ink: #e2ebeb;
-  --muted: #a4b7b9;
-  --line: #30454a;
-  --white: #122227;
+  --sand: var(--theme-page);
+  --ink: var(--theme-text);
+  --muted: var(--theme-muted);
+  --line: var(--theme-border);
+  --white: var(--theme-surface);
   --amber: #e0ad54;
   --amber-soft: #382f20;
   --green: #6fc594;
@@ -9670,38 +9676,36 @@ tbody tr:last-child td {
 }
 
 :root[data-theme="dark"] body {
-  background: #101d21;
+  background: var(--theme-page);
   color: var(--ink);
 }
 
 :root[data-theme="dark"] .main-content {
-  background: #101d21;
+  background: var(--theme-page);
 }
 
 :root[data-theme="dark"] .login-shell {
-  background:
-    radial-gradient(circle at top left, rgba(27, 138, 131, 0.14), transparent 34%),
-    #101d21;
+  background: var(--theme-page);
 }
 
 :root[data-theme="dark"] .login-panel,
 :root[data-theme="dark"] .login-form-panel {
   border-color: var(--line);
-  background: #16272c;
+  background: var(--theme-surface);
 }
 
 :root[data-theme="dark"] .login-theme-picker {
   border-color: #3d565b;
-  background: #102126;
+  background: var(--theme-control);
 }
 
 :root[data-theme="dark"] .login-theme-option {
-  color: #b4c5c7;
+  color: var(--theme-muted);
 }
 
 :root[data-theme="dark"] .login-theme-option.selected {
-  border-color: #466067;
-  background: #20343a;
+  border-color: var(--theme-border);
+  background: var(--theme-surface);
   color: #ffffff;
 }
 
@@ -9711,15 +9715,15 @@ tbody tr:last-child td {
 
 :root[data-theme="dark"] .login-field {
   border-color: var(--line);
-  background: #102126;
+  background: var(--theme-control);
 }
 
 :root[data-theme="dark"] .login-field input:-webkit-autofill,
 :root[data-theme="dark"] .login-field input:-webkit-autofill:hover,
 :root[data-theme="dark"] .login-field input:-webkit-autofill:focus {
   -webkit-text-fill-color: var(--ink);
-  -webkit-box-shadow: 0 0 0 1000px #102126 inset;
-  box-shadow: 0 0 0 1000px #102126 inset;
+  -webkit-box-shadow: 0 0 0 1000px var(--theme-control) inset;
+  box-shadow: 0 0 0 1000px var(--theme-control) inset;
 }
 
 :root[data-theme="dark"] .app-shell,
@@ -9738,12 +9742,12 @@ tbody tr:last-child td {
 :root[data-theme="dark"] .queue-toolbar,
 :root[data-theme="dark"] .queue-filter-bar {
   border-color: var(--line);
-  background: #16272c;
+  background: var(--theme-surface);
   color: var(--ink);
 }
 
 :root[data-theme="dark"] .topbar {
-  background: #122328;
+  background: var(--theme-surface);
 }
 
 :root[data-theme="dark"] .search,
@@ -9762,7 +9766,7 @@ tbody tr:last-child td {
 :root[data-theme="dark"] .filter-input,
 :root[data-theme="dark"] .team-form input {
   border-color: var(--line);
-  background: #102126;
+  background: var(--theme-control);
   color: var(--ink);
 }
 
@@ -9784,7 +9788,7 @@ tbody tr:last-child td {
 :root[data-theme="dark"] .advisory-card.maint,
 :root[data-theme="dark"] .advisory-card.gen,
 :root[data-theme="dark"] .settings-header {
-  background: #16272c;
+  background: var(--theme-surface);
 }
 
 :root[data-theme="dark"] .settings-header {
@@ -9803,23 +9807,23 @@ tbody tr:last-child td {
 :root[data-theme="dark"] .appearance-theme-option,
 :root[data-theme="dark"] .appearance-typeface-option {
   border-color: var(--line);
-  background: #102126;
+  background: var(--theme-control);
   color: var(--ink);
 }
 
 :root[data-theme="dark"] .appearance-accent-option:hover,
 :root[data-theme="dark"] .appearance-accent-option.selected {
   border-color: var(--line);
-  background: #20343a;
+  background: var(--theme-surface);
 }
 
 :root[data-theme="dark"] .appearance-typeface-option > strong {
-  background: #20343a;
+  background: var(--theme-surface);
   color: var(--navy);
 }
 
 :root[data-theme="dark"] tbody tr:hover td {
-  background: #1c3035;
+  background: var(--theme-control);
 }
 
 :root[data-theme="dark"] .staff-summary span,
@@ -9828,7 +9832,7 @@ tbody tr:last-child td {
 :root[data-theme="dark"] .staff-form-icon,
 :root[data-theme="dark"] .staff-form-section h4 span {
   border-color: var(--line);
-  background: #20343a;
+  background: var(--theme-control);
   color: var(--teal);
 }
 
@@ -9839,7 +9843,7 @@ tbody tr:last-child td {
 :root[data-theme="dark"] .modal-close,
 :root[data-theme="dark"] .staff-form-close {
   border-color: var(--line);
-  background: #1b3035;
+  background: var(--theme-control);
   color: var(--navy);
 }
 
@@ -9858,12 +9862,12 @@ tbody tr:last-child td {
 :root[data-theme="dark"] .advisory-audience-preview,
 :root[data-theme="dark"] .staff-summary span,
 :root[data-theme="dark"] .team-chip {
-  background: #1b3035;
+  background: var(--theme-control);
 }
 
 :root[data-theme="dark"] .modal-backdrop,
 :root[data-theme="dark"] .staff-form-backdrop {
-  background: rgba(2, 10, 13, 0.72);
+  background: rgba(0, 0, 0, 0.72);
 }
 
 .issue-modal-body {
@@ -10577,7 +10581,7 @@ tbody tr:last-child td {
 :root[data-theme="dark"] .secondary-button,
 :root[data-theme="dark"] .type-picker button:not(.selected) {
   border-color: var(--line);
-  background: #1b3035;
+  background: var(--theme-control);
   color: var(--ink);
 }
 
@@ -10599,8 +10603,8 @@ tbody tr:last-child td {
 :root[data-theme="dark"] .secondary-button:hover:not(:disabled),
 :root[data-theme="dark"] .type-picker button:not(.selected):hover {
   border-color: var(--teal);
-  background: #243b40;
-  color: #e8f7f5;
+  background: var(--theme-control);
+  color: var(--theme-text);
 }
 
 :root[data-theme="dark"] .filter.active svg,
@@ -10619,7 +10623,7 @@ tbody tr:last-child td {
 :root[data-theme="dark"] .notification-item:hover,
 :root[data-theme="dark"] .notification-item.unread {
   border-color: var(--line);
-  background: #102126;
+  background: var(--theme-control);
   color: var(--ink);
 }
 
@@ -10637,21 +10641,21 @@ tbody tr:last-child td {
 
 :root[data-theme="dark"] .map-search-results button:hover,
 :root[data-theme="dark"] .residents-search-clear:hover {
-  background: #1b3035;
-  color: #e8f7f5;
+  background: var(--theme-surface);
+  color: var(--theme-text);
 }
 
 :root[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 :root[data-theme="dark"] textarea,
 :root[data-theme="dark"] select {
   border-color: var(--line);
-  background-color: #102126;
+  background-color: var(--theme-control);
   color: var(--ink);
 }
 
 :root[data-theme="dark"] input::placeholder,
 :root[data-theme="dark"] textarea::placeholder {
-  color: #a4b7b9;
+  color: var(--theme-muted);
   opacity: 1;
 }
 
@@ -10663,7 +10667,7 @@ tbody tr:last-child td {
 :root[data-theme="dark"] .issue-ai-assessment,
 :root[data-theme="dark"] .resident-review-section {
   border-color: var(--line);
-  background: #1b3035;
+  background: var(--theme-surface);
   color: var(--ink);
 }
 
@@ -10674,14 +10678,14 @@ tbody tr:last-child td {
 }
 
 :root[data-theme="dark"] .resident-review-count {
-  border: 1px solid #38645e;
-  background: #173a3a;
-  color: #a8ded2;
+  border: 1px solid var(--theme-border);
+  background: var(--theme-control);
+  color: var(--teal);
 }
 
 :root[data-theme="dark"] .resident-review-card {
   border-color: var(--line);
-  background: #102126;
+  background: var(--theme-control);
 }
 
 :root[data-theme="dark"] .resident-review-card p {
@@ -10689,20 +10693,20 @@ tbody tr:last-child td {
 }
 
 :root[data-theme="dark"] .issue-ai-assessment-heading {
-  color: #b8e1d8;
+  color: var(--ink);
 }
 
 :root[data-theme="dark"] .issue-ai-icon {
-  border-color: #38645e;
-  background: #204641;
-  color: #8ed4c2;
+  border-color: var(--theme-border);
+  background: var(--theme-control);
+  color: var(--teal);
 }
 
 :root[data-theme="dark"] .issue-ai-status,
 :root[data-theme="dark"] .issue-ai-suggestion {
-  border-color: #3b5d58;
-  background: #20383a;
-  color: #c0d7d0;
+  border-color: var(--theme-border);
+  background: var(--theme-surface);
+  color: var(--ink);
 }
 
 :root[data-theme="dark"] .issue-ai-suggestion.critical {
@@ -10727,7 +10731,7 @@ tbody tr:last-child td {
 
 :root[data-theme="dark"] .issue-ai-advisory {
   border-top-color: var(--line);
-  color: #9ec8bb;
+  color: var(--muted);
 }
 
 :root[data-theme="dark"] .analytics-empty-notice span,
@@ -10747,19 +10751,19 @@ tbody tr:last-child td {
 }
 
 :root[data-theme="dark"] .issue-detail-modal .discussion.official {
-  border-color: #38645e;
-  background: #173a3a;
+  border-color: var(--theme-border);
+  background: var(--theme-surface);
 }
 
 :root[data-theme="dark"] .discussion-toggle {
-  border-color: #38645e;
-  background: #173a3a;
-  color: #a8ded2;
+  border-color: var(--theme-border);
+  background: var(--theme-control);
+  color: var(--teal);
 }
 
 :root[data-theme="dark"] .discussion-toggle:hover {
-  border-color: #4b8277;
-  background: #204641;
+  border-color: var(--teal);
+  background: var(--theme-surface);
 }
 
 :root[data-theme="dark"] .discussion-reply {
@@ -12034,6 +12038,117 @@ tbody tr:last-child td {
   color: var(--muted);
 }
 
+:root[data-theme="dark"] :is(
+  .discussion-reply,
+  .issue-modal-footer,
+  .leaflet-control-zoom a,
+  .map-legend,
+  .residents-total-count,
+  .residents-search-count,
+  .advisory-audience-preview,
+  .advisory-featured-setting,
+  .news-carousel-manager,
+  .news-carousel-preview-item,
+  .news-carousel-card-setting:not(.selected),
+  .news-carousel-preview-empty,
+  .advisory-editor-modal,
+  .published-advisory-cards .advisory-card,
+  .user-detail-modal,
+  .user-detail-modal .user-modal-header,
+  .user-detail-modal .verification-review-panel,
+  .user-detail-modal .verification-image-frame img,
+  .user-detail-modal .user-modal-empty-state,
+  .user-detail-modal .safety-card,
+  .profile-menu-trigger,
+  .profile-dropdown
+) {
+  border-color: var(--theme-border);
+  background: var(--theme-surface);
+  color: var(--theme-text);
+}
+
+:root[data-theme="dark"] .map-legend {
+  background: var(--theme-surface);
+  color: var(--theme-text);
+}
+
+:root[data-theme="dark"] .user-detail-modal {
+  border-color: var(--theme-border);
+  background: var(--theme-surface);
+  color: var(--theme-text);
+}
+
+:root[data-theme="dark"] :is(
+  .discussion-reply textarea,
+  .issue-modal-footer-actions .secondary-button,
+  .login-theme-picker,
+  .login-theme-option.selected,
+  .profile-dropdown-item:hover:not(:disabled),
+  .profile-theme-picker,
+  .profile-theme-option.selected,
+  .ip-map-layer-switcher,
+  .ip-map-layer-switcher button:not(.active),
+  .appearance-detail-option,
+  .appearance-contrast-control,
+  .user-detail-modal .user-modal-close,
+  .user-detail-modal .verification-image-frame,
+  .user-detail-modal .verification-approve-button:disabled,
+  .user-detail-modal .report-icon,
+  .user-detail-modal .selected-action-block select,
+  .user-detail-modal .selected-action-block textarea,
+  .advisory-composer .type-picker button:not(.selected),
+  .advisory-editor-modal .type-picker button:not(.selected),
+  .advisory-composer .media-picker button:not(.attached),
+  .advisory-editor-modal .media-picker button:not(.attached)
+) {
+  border-color: var(--theme-border);
+  background: var(--theme-control);
+  color: var(--theme-text);
+}
+
+:root[data-theme="dark"] .advisory-composer input,
+:root[data-theme="dark"] .advisory-composer textarea,
+:root[data-theme="dark"] .advisory-composer select,
+:root[data-theme="dark"] .advisory-editor-modal input,
+:root[data-theme="dark"] .advisory-editor-modal textarea,
+:root[data-theme="dark"] .advisory-editor-modal select {
+  border-color: var(--theme-border);
+  background-color: var(--theme-control);
+  color: var(--theme-text);
+}
+
+:root[data-theme="dark"] .advisory-composer :is(input, textarea)::placeholder,
+:root[data-theme="dark"] .advisory-editor-modal :is(input, textarea)::placeholder,
+:root[data-theme="dark"] .advisory-composer > label,
+:root[data-theme="dark"] .advisory-editor-modal label,
+:root[data-theme="dark"] .news-carousel-manager-heading p,
+:root[data-theme="dark"] .news-carousel-preview-heading span,
+:root[data-theme="dark"] .news-carousel-preview-copy span,
+:root[data-theme="dark"] .news-carousel-card-setting small,
+:root[data-theme="dark"] .news-carousel-preview-empty,
+:root[data-theme="dark"] .user-detail-modal .user-modal-identity h2,
+:root[data-theme="dark"] .user-detail-modal .report-section-title,
+:root[data-theme="dark"] .user-detail-modal .trust-title,
+:root[data-theme="dark"] .user-detail-modal .moderation-box h3,
+:root[data-theme="dark"] .user-detail-modal .verification-review-heading h3,
+:root[data-theme="dark"] .user-detail-modal .verification-image-card > strong {
+  color: var(--theme-muted);
+}
+
+:root[data-theme="dark"] .full-map .card-head > .map-category-filters > .map-category-filter:not(.active),
+:root[data-theme="dark"] .full-map .card-head > .map-category-filters > .map-category-filter:hover:not(.active),
+:root[data-theme="dark"] .published-advisory-cards .advisory-card-footer button:hover:not(:disabled),
+:root[data-theme="dark"] .user-detail-modal .user-modal-close:hover,
+:root[data-theme="dark"] .ip-map-layer-switcher button:hover:not(.active),
+:root[data-theme="dark"] .advisory-composer .type-picker button:not(.selected):hover,
+:root[data-theme="dark"] .advisory-editor-modal .type-picker button:not(.selected):hover,
+:root[data-theme="dark"] .advisory-composer .media-picker button:not(.attached):hover,
+:root[data-theme="dark"] .advisory-editor-modal .media-picker button:not(.attached):hover {
+  border-color: var(--theme-border);
+  background: var(--theme-control);
+  color: var(--theme-text);
+}
+
 :root[data-contrast="high"] {
   --ink: #111111;
   --muted: #303030;
@@ -12045,6 +12160,12 @@ tbody tr:last-child td {
 }
 
 :root[data-theme="dark"][data-contrast="high"] {
+  --theme-page: #071216;
+  --theme-surface: #071216;
+  --theme-control: #071216;
+  --theme-border: #aebfc2;
+  --theme-text: #ffffff;
+  --theme-muted: #e2e8e9;
   --ink: #ffffff;
   --muted: #e2e8e9;
   --line: #aebfc2;
