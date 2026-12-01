@@ -14,7 +14,10 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   final _mobileController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
-  String _barangay = 'Barangay Central';
+  MatiCityBarangay _selectedBarangay = const MatiCityBarangay(
+    label: 'Central (City Proper)',
+    value: 'Barangay Central',
+  );
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
 
@@ -63,11 +66,23 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
           name: _nameController.text.trim(),
           email: _emailController.text.trim(),
           mobile: _mobileController.text.trim(),
-          barangay: _barangay,
+          barangay: _selectedBarangay.value,
           password: _passwordController.text,
         ),
       ),
     );
+  }
+
+  Future<void> _selectBarangay() async {
+    final selectedBarangay = await showModalBottomSheet<MatiCityBarangay>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _BarangayPickerSheet(selectedBarangay: _selectedBarangay),
+    );
+    if (!mounted || selectedBarangay == null) return;
+    setState(() => _selectedBarangay = selectedBarangay);
   }
 
   @override
@@ -235,29 +250,33 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                                   validator: _mobileValidator,
                                 ),
                                 const _SignupLabel('Barangay'),
-                                DropdownButtonFormField<String>(
-                                  initialValue: _barangay,
-                                  decoration: const InputDecoration(
-                                    prefixIcon: Icon(
-                                      Icons.place_outlined,
-                                      color: inkSoft,
+                                InkWell(
+                                  key: const ValueKey('barangay-picker-field'),
+                                  onTap: _selectBarangay,
+                                  borderRadius: BorderRadius.circular(14),
+                                  child: InputDecorator(
+                                    decoration: const InputDecoration(
+                                      prefixIcon: Icon(
+                                        Icons.place_outlined,
+                                        color: inkSoft,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            _selectedBarangay.label,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                        const Icon(
+                                          Icons.keyboard_arrow_down_rounded,
+                                          color: inkSoft,
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                  items:
-                                      const [
-                                        'Barangay Central',
-                                        'Purok 3',
-                                        'Dawan',
-                                        'Sainz',
-                                        'Bobon',
-                                      ].map((barangay) {
-                                        return DropdownMenuItem(
-                                          value: barangay,
-                                          child: Text(barangay),
-                                        );
-                                      }).toList(),
-                                  onChanged: (value) =>
-                                      setState(() => _barangay = value!),
                                 ),
                                 const SizedBox(height: 14),
                                 const _SignupGroupHeading(
@@ -425,6 +444,160 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
       ],
     ),
   );
+}
+
+class _BarangayPickerSheet extends StatefulWidget {
+  const _BarangayPickerSheet({required this.selectedBarangay});
+
+  final MatiCityBarangay selectedBarangay;
+
+  @override
+  State<_BarangayPickerSheet> createState() => _BarangayPickerSheetState();
+}
+
+class _BarangayPickerSheetState extends State<_BarangayPickerSheet> {
+  final _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mediaQuery = MediaQuery.of(context);
+    final maxHeight = math.min(
+      (mediaQuery.size.height - mediaQuery.viewInsets.bottom) * .74,
+      620.0,
+    );
+    final results = filterMatiCityBarangays(_query);
+
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
+      padding: EdgeInsets.only(bottom: mediaQuery.viewInsets.bottom),
+      child: Material(
+        key: const ValueKey('barangay-picker-panel'),
+        color: Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        clipBehavior: Clip.antiAlias,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            child: Column(
+              children: [
+                Container(
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: line,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                const SizedBox(height: 17),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Select barangay',
+                        style: TextStyle(
+                          color: navy,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Close',
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close_rounded, color: inkSoft),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  key: const ValueKey('barangay-search'),
+                  controller: _searchController,
+                  onChanged: (value) => setState(() => _query = value),
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: 'Search barangays',
+                    prefixIcon: const Icon(
+                      Icons.search_rounded,
+                      color: inkSoft,
+                    ),
+                    suffixIcon: _query.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Clear search',
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _query = '');
+                            },
+                            icon: const Icon(Icons.close_rounded),
+                          ),
+                    filled: true,
+                    fillColor: sand.withValues(alpha: .55),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: results.isEmpty
+                      ? const Center(
+                          child: Text(
+                            'No barangays found',
+                            style: TextStyle(color: inkSoft),
+                          ),
+                        )
+                      : ListView.separated(
+                          itemCount: results.length,
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          separatorBuilder: (_, _) =>
+                              const Divider(height: 1, color: line),
+                          itemBuilder: (context, index) {
+                            final barangay = results[index];
+                            final selected =
+                                barangay.label == widget.selectedBarangay.label;
+                            return ListTile(
+                              dense: true,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                              title: Text(
+                                barangay.label,
+                                style: TextStyle(
+                                  color: navy,
+                                  fontWeight: selected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                ),
+                              ),
+                              trailing: selected
+                                  ? const Icon(
+                                      Icons.check_circle_rounded,
+                                      color: teal,
+                                    )
+                                  : null,
+                              onTap: () => Navigator.of(context).pop(barangay),
+                            );
+                          },
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class VerifyIdPage extends StatefulWidget {
