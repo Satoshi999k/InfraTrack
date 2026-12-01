@@ -9,7 +9,7 @@ const matiCityBarangays = <MatiCityBarangay>[
   MatiCityBarangay(label: 'Badas', value: 'Badas'),
   MatiCityBarangay(label: 'Bobon', value: 'Bobon'),
   MatiCityBarangay(label: 'Buso', value: 'Buso'),
-  MatiCityBarangay(label: 'Cabuaya', value: 'Dawan'),
+  MatiCityBarangay(label: 'Cabuaya', value: 'Cabuaya'),
   MatiCityBarangay(label: 'Central', value: 'Barangay Central'),
   MatiCityBarangay(label: 'Culian', value: 'Culian'),
   MatiCityBarangay(label: 'Dahican', value: 'Dahican'),

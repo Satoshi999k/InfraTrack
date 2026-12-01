@@ -110,7 +110,7 @@ void main() {
     final verificationPage = tester.widget<VerifyIdPage>(
       find.byType(VerifyIdPage),
     );
-    expect(verificationPage.barangay, 'Dawan');
+    expect(verificationPage.barangay, 'Cabuaya');
 
     await tester.pageBack();
     await tester.pumpAndSettle();
