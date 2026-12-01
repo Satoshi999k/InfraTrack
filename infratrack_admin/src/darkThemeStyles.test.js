@@ -60,6 +60,22 @@ test("dark page, cards, and controls use distinct neutral surfaces", () => {
   );
 });
 
+test("dark modal backdrops leave page context visible", () => {
+  const backdrop = getStyles(':root[data-theme="dark"] .modal-backdrop');
+  const opacity = Number(
+    backdrop.background?.match(/^rgba\(\s*0,\s*0,\s*0,\s*([\d.]+)\s*\)$/)?.[1],
+  );
+
+  assert.ok(
+    Number.isFinite(opacity),
+    "dark backdrop should use black with alpha",
+  );
+  assert.ok(
+    opacity >= 0.35 && opacity <= 0.55,
+    `dark backdrop opacity ${opacity} should keep the page visible`,
+  );
+});
+
 test("dark sidebar is visually separated from the page surface", () => {
   const sidebar = getStyles(':root[data-theme="dark"] .sidebar');
 

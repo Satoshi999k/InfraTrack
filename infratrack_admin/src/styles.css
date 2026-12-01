@@ -9872,7 +9872,7 @@ tbody tr:last-child td {
 
 :root[data-theme="dark"] .modal-backdrop,
 :root[data-theme="dark"] .staff-form-backdrop {
-  background: rgba(0, 0, 0, 0.72);
+  background: rgba(0, 0, 0, 0.45);
 }
 
 .issue-modal-body {
