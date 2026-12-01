@@ -639,8 +639,10 @@ a:focus-visible,
   padding: 22px 14px;
   display: flex;
   flex-direction: column;
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  width: 248px;
   height: 100vh;
   z-index: 1001;
 }
@@ -664,7 +666,7 @@ a:focus-visible,
   cursor: pointer;
 }
 .sidebar-toggle svg {
-  transform: translateX(1px);
+  transform: none;
 }
 .sidebar-toggle:hover {
   background: var(--user-action-accent-hover, #14756f);
@@ -9230,6 +9232,7 @@ tbody tr:last-child td {
   }
 
   .sidebar-collapsed .sidebar {
+    width: 76px;
     padding-right: 10px;
     padding-left: 10px;
   }
