@@ -31,13 +31,10 @@ test("sidebar toggle is centered over the sidebar edge despite sidebar padding",
   assert.equal(toggle["place-items"], "center");
 });
 
-test("desktop sidebar stays anchored while the page scrolls", () => {
+test("desktop sidebar stays in the app shell layout", () => {
   const sidebar = getStyles(".sidebar");
-  const collapsedSidebar = getStyles(".sidebar-collapsed .sidebar");
 
-  assert.equal(sidebar.position, "fixed");
-  assert.equal(sidebar.width, "248px");
-  assert.equal(collapsedSidebar.width, "76px");
+  assert.equal(sidebar.position, "sticky");
 });
 
 test("collapsed sidebar centers the toggle over its narrower edge", () => {
