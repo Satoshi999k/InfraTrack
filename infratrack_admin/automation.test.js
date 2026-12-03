@@ -124,6 +124,16 @@ test('reports without shared GPS use the reporter barangay when location is city
   );
 });
 
+test('legacy unverified city locations use the reporter barangay when GPS is unavailable', () => {
+  assert.equal(
+    resolveReportLocation({
+      location: 'Mati City (barangay unverified)',
+      reporterBarangay: 'Barangay Central',
+    }),
+    'Brgy. Central',
+  );
+});
+
 test('city fallback accepts Mati locations not covered by a barangay polygon', () => {
   assert.equal(
     validateBarangayCoordinates({

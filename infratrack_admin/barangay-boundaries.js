@@ -126,7 +126,10 @@ export function resolveReportLocation({
 
   const providedLocation = String(location || barangay || "").trim();
   const isGenericCityLocation =
-    !providedLocation || /^(?:mati(?:\s+city)?|mati city)$/i.test(providedLocation);
+    !providedLocation ||
+    /^(?:mati(?:\s+city)?|mati city \(barangay unverified\))$/i.test(
+      providedLocation,
+    );
   const hasCoordinates =
     latitude != null &&
     latitude !== "" &&

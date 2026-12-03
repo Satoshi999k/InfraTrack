@@ -2739,6 +2739,12 @@ app.get("/api/issues", async (req, res) => {
   res.json({
     issues: issues.map((issue) => ({
       ...issue,
+      location: resolveReportLocation({
+        latitude: issue.latitude,
+        longitude: issue.longitude,
+        location: issue.location,
+        reporterBarangay: issue.reporter_barangay,
+      }),
       media_url: publicMediaUrl(req, issue.media_url),
       media_thumbnail_url:
         publicMediaUrl(req, issue.media_thumbnail_url) ||
