@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
 import net from "node:net";
+import { lookupIpLocation } from "./ipLocation.js";
 import mysql from "mysql2/promise";
 import multer from "multer";
 import fs from "node:fs";
@@ -2561,29 +2562,11 @@ app.get("/api/ip-location/:ip", async (req, res) => {
   const ip = normalizeClientIp(req.params.ip);
   if (ip === "unknown") return res.status(400).json({ error: "Invalid IP address" });
   if (!isPublicIp(ip)) return res.json({ available: false, reason: "Private or local IP address" });
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 5000);
   try {
-    const response = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}`, { signal: controller.signal });
-    const data = await response.json();
-    if (!response.ok || data.success === false) return res.status(502).json({ error: data.message || "IP location provider unavailable" });
-    res.json({
-      available: true,
-      ip,
-      source: "ipwho.is",
-      latitude: Number(data.latitude),
-      longitude: Number(data.longitude),
-      city: data.city || null,
-      region: data.region || null,
-      country: data.country || null,
-      isp: data.connection?.isp || data.isp || null,
-      org: data.connection?.org || data.org || null,
-    });
+    res.json(await lookupIpLocation(ip));
   } catch (error) {
     console.error("Unable to retrieve IP location:", error.message);
     res.status(502).json({ error: "IP location provider unavailable" });
-  } finally {
-    clearTimeout(timeout);
   }
 });
 app.get("/api/settings", async (req, res) => {

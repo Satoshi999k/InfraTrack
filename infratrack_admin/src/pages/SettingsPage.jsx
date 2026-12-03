@@ -808,7 +808,7 @@ function IpLocationModal({ log, onClose }) {
     apiFetch(`/ip-location/${encodeURIComponent(ip)}`, { signal: controller.signal })
       .then(async (response) => {
         const data = await response.json();
-        if (!response.ok || data.success === false) throw new Error(data.message || "Could not locate this IP address.");
+        if (!response.ok || data.success === false) throw new Error(data.message || data.error || "Could not locate this IP address.");
         return data;
       })
       .then(setLocation)
@@ -821,8 +821,10 @@ function IpLocationModal({ log, onClose }) {
     return () => controller.abort();
   }, [ip]);
 
-  const coordinates = location?.latitude && location?.longitude
-    ? [Number(location.latitude), Number(location.longitude)]
+  const latitude = Number(location?.latitude);
+  const longitude = Number(location?.longitude);
+  const coordinates = Number.isFinite(latitude) && Number.isFinite(longitude)
+    ? [latitude, longitude]
     : null;
   const mapCoordinates = coordinates;
   const mapUrl = mapCoordinates ? `https://www.openstreetmap.org/?mlat=${mapCoordinates[0]}&mlon=${mapCoordinates[1]}#map=15/${mapCoordinates[0]}/${mapCoordinates[1]}` : "";
