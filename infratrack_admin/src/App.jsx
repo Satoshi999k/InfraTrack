@@ -67,6 +67,12 @@ import {
   getAnalyticsCategoryRows,
 } from "./analyticsDisplay.js";
 import { getSidebarToggle } from "./sidebarToggle.js";
+import {
+  getNewestResidentId,
+  getResidentBadgeCursor,
+  getVisibleNewResidentCount,
+  saveResidentBadgeCursor,
+} from "./newResidentBadge.js";
 
 const navIcons = {
   overview: LayoutDashboard,
@@ -178,6 +184,10 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
   const [advisoryActivity, setAdvisoryActivity] = useState([]);
   const [applicationNotifications, setApplicationNotifications] = useState([]);
   const [users, setUsers] = useState([]);
+  const [residentsLoaded, setResidentsLoaded] = useState(false);
+  const [lastSeenResidentId, setLastSeenResidentId] = useState(() =>
+    getResidentBadgeCursor(localStorage, user.id),
+  );
   const [teams, setTeams] = useState([]);
   const [overviewData, setOverviewData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -232,6 +242,7 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
         const overviewData = await overviewResponse.json();
         if (active) {
           setUsers(userData.users ?? []);
+          setResidentsLoaded(true);
           setTeams(teamData.teams ?? []);
           setAdvisoryActivity(activityData.activity ?? []);
           setOverviewData(overviewData);
@@ -318,6 +329,23 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
   }, [isBarangayStaff, sessionExpired, user.id]);
 
   useEffect(() => {
+    if (!residentsLoaded) return;
+
+    const newestResidentId = getNewestResidentId(users);
+    if (
+      lastSeenResidentId === null ||
+      (page === "users" && newestResidentId > lastSeenResidentId)
+    ) {
+      const cursor = saveResidentBadgeCursor(
+        localStorage,
+        user.id,
+        newestResidentId,
+      );
+      setLastSeenResidentId(cursor);
+    }
+  }, [lastSeenResidentId, page, residentsLoaded, user.id, users]);
+
+  useEffect(() => {
     if (!toast) return undefined;
     const timeoutId = window.setTimeout(() => setToast(null), 3000);
     return () => window.clearTimeout(timeoutId);
@@ -365,6 +393,11 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
   const pendingIssueCount = useMemo(
     () => countIssueQueueStatuses(issues).pending,
     [issues],
+  );
+  const newResidentCount = getVisibleNewResidentCount(
+    users,
+    lastSeenResidentId,
+    page === "users",
   );
 
   const notifications = useMemo(() => {
@@ -551,6 +584,15 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
 
   const navigate = (next) => {
     if (!canAccessAdminPage(user.role, next)) return;
+    if (next === "users") {
+      setLastSeenResidentId(
+        saveResidentBadgeCursor(
+          localStorage,
+          user.id,
+          getNewestResidentId(users),
+        ),
+      );
+    }
     setPage(next);
     setDrawer(false);
   };
@@ -678,17 +720,22 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
                 key={id}
                 title={sidebarCollapsed ? label : undefined}
                 aria-label={
-                  sidebarCollapsed
-                    ? id === "queue" && pendingIssueCount > 0
-                      ? `${label}, ${pendingIssueCount} pending reports`
-                      : label
-                    : undefined
+                  id === "users" && newResidentCount > 0
+                    ? `${label}, ${newResidentCount} new resident sign-ups`
+                    : sidebarCollapsed
+                      ? id === "queue" && pendingIssueCount > 0
+                        ? `${label}, ${pendingIssueCount} pending reports`
+                        : label
+                      : undefined
                 }
                 onClick={() => navigate(id)}
               >
                 <Icon icon={navIcons[id]} />
                 <span>{label}</span>
                 {id === "queue" && <b>{pendingIssueCount}</b>}
+                {id === "users" && newResidentCount > 0 && (
+                  <b>{newResidentCount}</b>
+                )}
               </button>
             ))}
           </div>
