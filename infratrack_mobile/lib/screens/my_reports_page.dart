@@ -883,7 +883,7 @@ class MyReportDetailsPage extends StatelessWidget {
                   Text(
                     'Issue details',
                     style: infraHeading(
-                      color: navy,
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 22,
                       weight: FontWeight.w800,
                     ),
@@ -896,7 +896,7 @@ class MyReportDetailsPage extends StatelessWidget {
               Text(
                 report.title,
                 style: infraHeading(
-                  color: navy,
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontSize: 20,
                   weight: FontWeight.w800,
                 ),
@@ -904,16 +904,19 @@ class MyReportDetailsPage extends StatelessWidget {
               const SizedBox(height: 7),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.location_on_outlined,
                     size: 15,
-                    color: inkSoft,
+                    color: infraMutedTextColor(context),
                   ),
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
                       _locationFor(report),
-                      style: const TextStyle(color: inkSoft, fontSize: 11),
+                      style: TextStyle(
+                        color: infraMutedTextColor(context),
+                        fontSize: 11,
+                      ),
                     ),
                   ),
                 ],
@@ -922,13 +925,19 @@ class MyReportDetailsPage extends StatelessWidget {
               if (report.coordinates.isNotEmpty) ...[
                 Text(
                   'GPS coordinates · ${report.coordinates}',
-                  style: infraMono(fontSize: 9, color: inkSoft),
+                  style: infraMono(
+                    fontSize: 9,
+                    color: infraMutedTextColor(context),
+                  ),
                 ),
                 const SizedBox(height: 6),
               ],
               Text(
                 'Report ID: ${report.reportId} ? Filed ${_formatReportDate(report.age)}',
-                style: infraMono(fontSize: 9, color: inkSoft),
+                style: infraMono(
+                  fontSize: 9,
+                  color: infraMutedTextColor(context),
+                ),
               ),
               const SizedBox(height: 12),
               Wrap(
@@ -973,12 +982,12 @@ class MyReportDetailsPage extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 18),
-              const Divider(color: line),
+              Divider(color: Theme.of(context).colorScheme.outlineVariant),
               const SizedBox(height: 14),
               Text(
                 'Description',
                 style: infraHeading(
-                  color: navy,
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontSize: 16,
                   weight: FontWeight.w800,
                 ),
@@ -988,14 +997,17 @@ class MyReportDetailsPage extends StatelessWidget {
                 report.description.isEmpty
                     ? 'No description was provided.'
                     : report.description,
-                style: const TextStyle(color: inkSoft, height: 1.45),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
+                  height: 1.45,
+                ),
               ),
               if (report.assignedTeam.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Text(
                   'Assigned to ${report.assignedTeam}',
-                  style: const TextStyle(
-                    color: navy,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -1005,7 +1017,7 @@ class MyReportDetailsPage extends StatelessWidget {
                 Text(
                   'Resolution note',
                   style: infraHeading(
-                    color: navy,
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 16,
                     weight: FontWeight.w800,
                   ),
@@ -1013,7 +1025,10 @@ class MyReportDetailsPage extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   report.resolutionNote,
-                  style: const TextStyle(color: inkSoft, height: 1.45),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
+                    height: 1.45,
+                  ),
                 ),
               ],
             ],
@@ -2387,27 +2402,42 @@ class _DetailMetaChip extends StatelessWidget {
   final String? category;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-    decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: .68),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: Colors.white.withValues(alpha: .9)),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        CategoryIcon(
-          category: category,
-          size: 14,
-          fallbackIcon: icon,
-          color: teal,
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: dark ? infraDarkControl : Colors.white.withValues(alpha: .68),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: dark
+              ? theme.colorScheme.outline
+              : Colors.white.withValues(alpha: .9),
         ),
-        const SizedBox(width: 5),
-        Text(label, style: const TextStyle(color: inkSoft, fontSize: 10)),
-      ],
-    ),
-  );
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CategoryIcon(
+            category: category,
+            size: 14,
+            fallbackIcon: icon,
+            color: teal,
+          ),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              color: dark ? theme.colorScheme.onSurface : inkSoft,
+              fontSize: 10,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _DetailsHero extends StatelessWidget {

@@ -77,7 +77,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String welcomeTitle(String name) {
-    return 'Welcome, $name';
+    return 'Mabuhay, $name';
   }
 
   @override
@@ -449,7 +449,7 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
 
   @override
   String welcomeTitle(String name) {
-    return 'Welcome, $name';
+    return 'Mabuhay, $name';
   }
 
   @override

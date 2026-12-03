@@ -22,7 +22,7 @@
   "appGuide": "GIYA SA APP",
   "takeTour": "Tan-awa ang giya",
   "takeTourSubtitle": "Ilha ang mga nag-unang feature sa InfraTrack",
-  "welcomeTitle": "Maayong pag-abot, {name}",
+  "welcomeTitle": "Mabuhay, {name}",
   "@welcomeTitle": {
     "placeholders": {
       "name": {

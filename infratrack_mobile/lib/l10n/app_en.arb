@@ -22,7 +22,7 @@
   "appGuide": "APP GUIDE",
   "takeTour": "Take a tour",
   "takeTourSubtitle": "See the main features of InfraTrack",
-  "welcomeTitle": "Welcome, {name}",
+  "welcomeTitle": "Mabuhay, {name}",
   "@welcomeTitle": {
     "placeholders": {
       "name": {

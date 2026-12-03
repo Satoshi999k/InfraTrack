@@ -78,7 +78,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String welcomeTitle(String name) {
-    return 'Maligayang pagdating, $name';
+    return 'Mabuhay, $name';
   }
 
   @override
@@ -456,7 +456,7 @@ class AppLocalizationsFilPh extends AppLocalizationsFil {
 
   @override
   String welcomeTitle(String name) {
-    return 'Maligayang pagdating, $name';
+    return 'Mabuhay, $name';
   }
 
   @override

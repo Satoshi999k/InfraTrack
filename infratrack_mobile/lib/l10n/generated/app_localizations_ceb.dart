@@ -78,7 +78,7 @@ class AppLocalizationsCeb extends AppLocalizations {
 
   @override
   String welcomeTitle(String name) {
-    return 'Maayong pag-abot, $name';
+    return 'Mabuhay, $name';
   }
 
   @override
@@ -455,7 +455,7 @@ class AppLocalizationsCebPh extends AppLocalizationsCeb {
 
   @override
   String welcomeTitle(String name) {
-    return 'Maayong pag-abot, $name';
+    return 'Mabuhay, $name';
   }
 
   @override

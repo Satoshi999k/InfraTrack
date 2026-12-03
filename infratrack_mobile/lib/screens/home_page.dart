@@ -469,53 +469,61 @@ class _HomeMetricCard extends StatelessWidget {
   final bool dark;
 
   @override
-  Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(minHeight: 105),
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: dark ? infraDarkSurface : Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(
-        color: dark ? infraDarkBorder : line.withValues(alpha: .8),
-      ),
-      boxShadow: [
-        BoxShadow(
-          color: navy.withValues(alpha: .045),
-          blurRadius: 16,
-          offset: const Offset(0, 5),
+  Widget build(BuildContext context) {
+    final darkSurface = dark || Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      constraints: const BoxConstraints(minHeight: 105),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: darkSurface ? infraDarkSurface : Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: darkSurface ? infraDarkBorder : line.withValues(alpha: .8),
         ),
-      ],
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Row(
-          children: [
-            Icon(icon, size: 17, color: dark ? const Color(0xFF8BE0D4) : teal),
-            const Spacer(),
-            Text(
-              number,
-              style: infraHeading(
-                color: dark ? infraDarkText : navy,
-                fontSize: 25,
-                weight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 11),
-        Text(
-          label,
-          style: TextStyle(
-            color: dark ? const Color(0xFF8BE0D4) : inkSoft,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
+        boxShadow: [
+          BoxShadow(
+            color: navy.withValues(alpha: .045),
+            blurRadius: 16,
+            offset: const Offset(0, 5),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              Icon(
+                icon,
+                size: 17,
+                color: darkSurface ? const Color(0xFF8BE0D4) : teal,
+              ),
+              const Spacer(),
+              Text(
+                number,
+                style: infraHeading(
+                  color: darkSurface ? infraDarkText : navy,
+                  fontSize: 25,
+                  weight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 11),
+          Text(
+            label,
+            style: TextStyle(
+              color: darkSurface ? const Color(0xFF8BE0D4) : inkSoft,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _TrakoWelcomeCard extends StatelessWidget {
@@ -840,47 +848,61 @@ class _ReportFilter extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => FilterChip(
-    label: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        CategoryIcon(
-          category: category,
-          size: 14,
-          fallbackIcon: icon,
-          color: selected
-              ? Theme.of(context).colorScheme.onPrimary
-              : infraMutedTextColor(context),
-        ),
-        const SizedBox(width: 5),
-        Text(label),
-      ],
-    ),
-    selected: selected,
-    onSelected: (_) => onTap(),
-    showCheckmark: false,
-    backgroundColor: Colors.white.withValues(alpha: .56),
-    selectedColor: Theme.of(context).colorScheme.primary,
-    labelStyle: TextStyle(
-      color: selected
-          ? Theme.of(context).colorScheme.onPrimary
-          : infraMutedTextColor(context),
-      fontSize: 11.5,
-      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-    ),
-    side: BorderSide(
-      color: selected
-          ? Theme.of(context).colorScheme.primary
-          : (infraAppearance.value.highContrast
-                ? Theme.of(context).colorScheme.outline
-                : Colors.white.withValues(alpha: .9)),
-      width: infraAppearance.value.highContrast ? 2 : 1,
-    ),
-    shape: const StadiumBorder(),
-    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-    visualDensity: const VisualDensity(horizontal: -2, vertical: -2),
-  );
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final labelColor = dark
+        ? theme.colorScheme.onSurface
+        : infraMutedTextColor(context);
+    final selectedLabelColor = dark
+        ? Colors.white
+        : theme.colorScheme.onPrimary;
+    final selectedColor = dark
+        ? Color.lerp(theme.colorScheme.primary, Colors.black, .16)!
+        : theme.colorScheme.primary;
+
+    return FilterChip(
+      label: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CategoryIcon(
+            category: category,
+            size: 14,
+            fallbackIcon: icon,
+            color: selected ? selectedLabelColor : labelColor,
+          ),
+          const SizedBox(width: 5),
+          Text(label),
+        ],
+      ),
+      selected: selected,
+      onSelected: (_) => onTap(),
+      showCheckmark: false,
+      backgroundColor: dark
+          ? infraDarkControl
+          : Colors.white.withValues(alpha: .56),
+      selectedColor: selectedColor,
+      labelStyle: TextStyle(
+        color: selected ? selectedLabelColor : labelColor,
+        fontSize: 11.5,
+        fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+      ),
+      side: BorderSide(
+        color: selected
+            ? selectedColor
+            : (infraAppearance.value.highContrast
+                  ? theme.colorScheme.outline
+                  : (dark
+                        ? infraDarkBorder
+                        : Colors.white.withValues(alpha: .9))),
+        width: infraAppearance.value.highContrast ? 2 : 1,
+      ),
+      shape: const StadiumBorder(),
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      visualDensity: const VisualDensity(horizontal: -2, vertical: -2),
+    );
+  }
 }
 
 class _HeroUpdate extends StatelessWidget {

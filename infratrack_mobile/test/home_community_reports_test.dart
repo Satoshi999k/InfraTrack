@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:infatrack/api_service.dart';
+import 'package:infatrack/appearance_preferences.dart';
 import 'package:infatrack/language_preferences.dart';
 import 'package:infatrack/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -114,12 +115,57 @@ void main() {
         infraLocale.value = const Locale('fil', 'PH');
         addTearDown(() => infraLocale.value = const Locale('en', 'US'));
         await tester.pumpWidget(
-          infraLocalizedTestApp(home: const Scaffold(body: HomePage())),
+          infraLocalizedTestApp(
+            theme: buildInfraTheme(const InfraAppearance(), Brightness.light),
+            darkTheme: buildInfraTheme(
+              const InfraAppearance(theme: 'dark'),
+              Brightness.dark,
+            ),
+            themeMode: ThemeMode.dark,
+            home: const Scaffold(body: HomePage()),
+          ),
         );
         await tester.pumpAndSettle();
 
+        expect(find.text('Mabuhay, Test'), findsOneWidget);
         expect(find.text('Mga ulat na malapit sa iyo'), findsOneWidget);
         expect(find.text('Mga kalsada'), findsOneWidget);
+        final reportsHeading = tester.widget<Text>(
+          find.text('Mga ulat na malapit sa iyo'),
+        );
+        expect(reportsHeading.style?.color, infraDarkText);
+        final roadsChip = tester.widget<FilterChip>(
+          find.ancestor(
+            of: find.text('Mga kalsada'),
+            matching: find.byType(FilterChip),
+          ),
+        );
+        expect(roadsChip.labelStyle?.color, infraDarkText);
+        expect(roadsChip.backgroundColor, infraDarkControl);
+        final selectedCategoryChip = tester.widget<FilterChip>(
+          find.byType(FilterChip).first,
+        );
+        expect(selectedCategoryChip.selected, isTrue);
+        expect(selectedCategoryChip.labelStyle?.color, Colors.white);
+        final communityResolvedLabel = tester.widget<Text>(
+          find.text('Mga nalutas sa komunidad'),
+        );
+        final communityResolvedCard = tester.widget<Container>(
+          find.ancestor(
+            of: find.text('Mga nalutas sa komunidad'),
+            matching: find.byWidgetPredicate((widget) {
+              if (widget is! Container) return false;
+              final decoration = widget.decoration;
+              return decoration is BoxDecoration &&
+                  decoration.borderRadius == BorderRadius.circular(18);
+            }),
+          ),
+        );
+        expect(
+          (communityResolvedCard.decoration! as BoxDecoration).color,
+          infraDarkSurface,
+        );
+        expect(communityResolvedLabel.style?.color, const Color(0xFF8BE0D4));
         final openReportsLabel = tester.widget<Text>(
           find.text('Mga bukas mong ulat'),
         );

@@ -3080,7 +3080,7 @@ class SectionTitle extends StatelessWidget {
         Text(
           title,
           style: infraHeading(
-            color: navy,
+            color: Theme.of(context).colorScheme.onSurface,
             fontSize: 17,
             weight: FontWeight.w800,
           ),
@@ -3090,8 +3090,10 @@ class SectionTitle extends StatelessWidget {
             onTap: onActionTap,
             child: Text(
               action!,
-              style: const TextStyle(
-                color: teal,
+              style: TextStyle(
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFF8BE0D4)
+                    : teal,
                 fontWeight: FontWeight.w700,
                 fontSize: 12,
               ),

@@ -39,6 +39,52 @@ void main() {
     }
   });
 
+  testWidgets('issue details text remains readable in dark mode', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final originalClientFactory = ApiService.httpClientFactory;
+    ApiService.httpClientFactory = () => MockClient(
+      (_) async => http.Response(jsonEncode({'comments': []}), 200),
+    );
+
+    try {
+      await tester.pumpWidget(
+        infraLocalizedTestApp(
+          theme: buildInfraTheme(const InfraAppearance(), Brightness.light),
+          darkTheme: buildInfraTheme(
+            const InfraAppearance(theme: 'dark'),
+            Brightness.dark,
+          ),
+          themeMode: ThemeMode.dark,
+          home: MyReportDetailsPage(
+            report: _report(
+              reportId: 'MT-2026-242',
+              title: 'Dark-mode road report',
+              status: 'Reported',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      for (final text in [
+        'Issue details',
+        'Dark-mode road report',
+        'Description',
+        'A reported infrastructure issue.',
+        'Roads',
+      ]) {
+        expect(
+          tester.widget<Text>(find.text(text)).style?.color,
+          infraDarkText,
+        );
+      }
+    } finally {
+      ApiService.httpClientFactory = originalClientFactory;
+    }
+  });
+
   testWidgets('report owner can read, expand, and reply to follow-up', (
     WidgetTester tester,
   ) async {

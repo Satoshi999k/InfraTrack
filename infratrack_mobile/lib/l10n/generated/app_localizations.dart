@@ -238,7 +238,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeTitle.
   ///
   /// In en_US, this message translates to:
-  /// **'Welcome, {name}'**
+  /// **'Mabuhay, {name}'**
   String welcomeTitle(String name);
 
   /// No description provided for @welcomeSubtitle.
