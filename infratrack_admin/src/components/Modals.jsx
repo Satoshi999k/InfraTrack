@@ -2001,6 +2001,12 @@ export function UserModal({
   };
 
   useEffect(() => {
+    if (!imagePreview) return undefined;
+    imagePreviewCloseRef.current?.focus();
+    return () => imagePreviewTriggerRef.current?.focus();
+  }, [imagePreview]);
+
+  useEffect(() => {
     const previousFocus = document.activeElement;
     closeButtonRef.current?.focus();
 
@@ -2499,22 +2505,22 @@ export function UserModal({
       {imagePreview &&
         createPortal(
           <div
-            className="verification-image-viewer"
+            className="issue-photo-viewer"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Verification image: ${imagePreview.label}`}
             onClick={(event) => {
               event.stopPropagation();
               setImagePreview(null);
             }}
           >
-            <section
-              className="verification-image-viewer-content"
-              role="dialog"
-              aria-modal="true"
-              aria-label={`Full image: ${imagePreview.label}`}
+            <div
+              className="issue-photo-viewer-content"
               onClick={(event) => event.stopPropagation()}
             >
               <button
                 ref={imagePreviewCloseRef}
-                className="verification-image-viewer-close"
+                className="issue-photo-viewer-close"
                 type="button"
                 aria-label="Close full image"
                 onClick={() => setImagePreview(null)}
@@ -2526,7 +2532,7 @@ export function UserModal({
                 alt={`${imagePreview.label} submitted for verification`}
               />
               <p>{imagePreview.label}</p>
-            </section>
+            </div>
           </div>,
           document.body,
         )}
