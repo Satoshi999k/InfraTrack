@@ -4,6 +4,8 @@ import 'package:infatrack/appearance_preferences.dart';
 import 'package:infatrack/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'infra_localized_test_app.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -38,9 +40,10 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     infraAppearance.value = const InfraAppearance();
     await tester.pumpWidget(
-      MaterialApp(
+      infraLocalizedTestApp(
         theme: buildInfraTheme(infraAppearance.value, Brightness.light),
         darkTheme: buildInfraTheme(infraAppearance.value, Brightness.dark),
+        themeMode: ThemeMode.light,
         home: const AppearanceSettingsPage(),
       ),
     );
@@ -80,9 +83,10 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     infraAppearance.value = const InfraAppearance();
     await tester.pumpWidget(
-      MaterialApp(
+      infraLocalizedTestApp(
         theme: buildInfraTheme(infraAppearance.value, Brightness.light),
         darkTheme: buildInfraTheme(infraAppearance.value, Brightness.dark),
+        themeMode: ThemeMode.light,
         home: const AppearanceSettingsPage(),
       ),
     );
@@ -120,9 +124,10 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     infraAppearance.value = const InfraAppearance();
     await tester.pumpWidget(
-      MaterialApp(
+      infraLocalizedTestApp(
         theme: buildInfraTheme(infraAppearance.value, Brightness.light),
         darkTheme: buildInfraTheme(infraAppearance.value, Brightness.dark),
+        themeMode: ThemeMode.light,
         home: const AppearanceSettingsPage(),
       ),
     );

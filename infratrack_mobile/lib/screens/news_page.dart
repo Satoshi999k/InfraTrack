@@ -218,9 +218,9 @@ class _NewsPageState extends State<NewsPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const AppHeader(
+              AppHeader(
                 eyebrow: 'MATI CITY · COMMUNITY INFORMATION',
-                title: 'City updates',
+                title: AppLocalizations.of(context).cityUpdates,
                 subtitle:
                     'Local reports and official notices, all in one place.',
               ),
@@ -236,7 +236,7 @@ class _NewsPageState extends State<NewsPage> {
               const SizedBox(height: 14),
               _NewsSectionHeading(
                 eyebrow: 'COMMUNITY FEED',
-                title: 'Report updates',
+                title: AppLocalizations.of(context).reportUpdates,
                 count: _loading ? null : visibleIssues.length,
                 icon: Icons.location_city_outlined,
               ),
@@ -319,7 +319,7 @@ class _NewsPageState extends State<NewsPage> {
                   ),
                 _NewsSectionHeading(
                   eyebrow: 'OFFICIAL BULLETINS',
-                  title: 'City advisories',
+                  title: AppLocalizations.of(context).cityAdvisories,
                   count: _visibleAdvisories.length,
                   icon: Icons.campaign_outlined,
                 ),
@@ -1033,7 +1033,7 @@ class _PublicAdvisoryCardState extends State<_PublicAdvisoryCard> {
                 TextButton.icon(
                   onPressed: widget.onTap,
                   icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
-                  label: const Text('Comment'),
+                  label: Text(AppLocalizations.of(context).comment),
                   style: TextButton.styleFrom(
                     foregroundColor: muted,
                     textStyle: const TextStyle(
@@ -1051,7 +1051,7 @@ class _PublicAdvisoryCardState extends State<_PublicAdvisoryCard> {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  child: const Text('Read more'),
+                  child: Text(AppLocalizations.of(context).readMore),
                 ),
               ],
             ),
@@ -1320,7 +1320,7 @@ class _AdvisoryDetailsPageState extends State<AdvisoryDetailsPage> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('City advisory'),
+        title: Text(AppLocalizations.of(context).cityAdvisory),
         titleTextStyle: infraHeading(
           color: theme.colorScheme.onSurface,
           fontSize: 17,
@@ -1329,7 +1329,7 @@ class _AdvisoryDetailsPageState extends State<AdvisoryDetailsPage> {
         backgroundColor: theme.scaffoldBackgroundColor,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: AppLocalizations.of(context).back,
           onPressed: () => Navigator.of(context).pop(),
           icon: const Icon(Icons.arrow_back_rounded),
         ),
@@ -1505,7 +1505,8 @@ class _AdvisoryDetailsPageState extends State<AdvisoryDetailsPage> {
                                 ),
                               ),
                               IconButton(
-                                tooltip: 'Refresh comments',
+                                tooltip: AppLocalizations.of(context)
+                                    .refreshFollowUp,
                                 onPressed: _loading ? null : _loadSocial,
                                 visualDensity: VisualDensity.compact,
                                 icon: const Icon(
@@ -1605,7 +1606,7 @@ class _AdvisoryDetailsPageState extends State<AdvisoryDetailsPage> {
                             ),
                           ),
                           IconButton(
-                            tooltip: 'Cancel reply',
+                            tooltip: AppLocalizations.of(context).cancelReply,
                             visualDensity: VisualDensity.compact,
                             onPressed: () {
                               setState(() => _replyingTo = null);
@@ -1934,7 +1935,7 @@ class _AdvisoryCommentCard extends StatelessWidget {
                         child: TextButton.icon(
                           onPressed: onReply,
                           icon: const Icon(Icons.reply_rounded, size: 15),
-                          label: const Text('Reply'),
+                          label: Text(AppLocalizations.of(context).reply),
                           style: TextButton.styleFrom(
                             foregroundColor: muted,
                             visualDensity: VisualDensity.compact,
@@ -1975,7 +1976,10 @@ class _AdvisoryInlineError extends StatelessWidget {
             style: const TextStyle(color: clay, fontSize: 11),
           ),
         ),
-        TextButton(onPressed: onRetry, child: const Text('Retry')),
+        TextButton(
+          onPressed: onRetry,
+          child: Text(AppLocalizations.of(context).retry),
+        ),
       ],
     ),
   );
@@ -2126,7 +2130,10 @@ class _AdvisoryMediaState extends State<_AdvisoryMedia> {
                     fontSize: 11,
                   ),
                 ),
-                TextButton(onPressed: _retryMedia, child: const Text('Retry')),
+                TextButton(
+                  onPressed: _retryMedia,
+                  child: Text(AppLocalizations.of(context).retry),
+                ),
               ],
             )
           : Center(

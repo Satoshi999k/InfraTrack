@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:infatrack/api_service.dart';
 import 'package:infatrack/main.dart';
 
+import 'infra_localized_test_app.dart';
+
 void main() {
   test('InfraTrack app shell is constructible', () {
     expect(const InfraTrackApp(), isA<InfraTrackApp>());
@@ -58,7 +60,9 @@ void main() {
   testWidgets('notification header and filters stay in a pinned sliver', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: NotificationsPage()));
+    await tester.pumpWidget(
+      infraLocalizedTestApp(home: const NotificationsPage()),
+    );
     await tester.pumpAndSettle();
 
     final header = tester.widget<SliverPersistentHeader>(
@@ -78,7 +82,7 @@ void main() {
   testWidgets('my reports header stays pinned and filters show status icons', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: MyReportsPage()));
+    await tester.pumpWidget(infraLocalizedTestApp(home: const MyReportsPage()));
     await tester.pumpAndSettle();
 
     final stickyHeader = tester.widget<SliverPersistentHeader>(
@@ -186,7 +190,7 @@ void main() {
   testWidgets('chat intro keeps its thumbs-up mascot pose', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: ChatbotPage()));
+    await tester.pumpWidget(infraLocalizedTestApp(home: const ChatbotPage()));
 
     expect(
       find.byWidgetPredicate(
@@ -213,7 +217,7 @@ void main() {
   testWidgets('chat composer grows to multiple lines for longer messages', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: ChatbotPage()));
+    await tester.pumpWidget(infraLocalizedTestApp(home: const ChatbotPage()));
 
     final composerFinder = find.byWidgetPredicate(
       (widget) =>

@@ -143,8 +143,9 @@ class _HomePageState extends State<HomePage> {
                 children: [
                   AppHeader(
                     eyebrow: 'MATI CITY · DAVAO ORIENTAL',
-                    title: 'Welcome, $_firstName',
-                    subtitle: 'Let’s make our community better, together.',
+                    title: AppLocalizations.of(context)
+                        .welcomeTitle(_firstName),
+                    subtitle: AppLocalizations.of(context).welcomeSubtitle,
                     trailing: IconButton(
                       style: IconButton.styleFrom(
                         backgroundColor: Colors.white.withValues(alpha: .62),
@@ -157,7 +158,7 @@ class _HomePageState extends State<HomePage> {
                           ),
                         ),
                       ),
-                      tooltip: 'Notifications',
+                      tooltip: AppLocalizations.of(context).notifications,
                       icon: Badge(
                         isLabelVisible: _notifications.any(
                           (item) => item['read_at'] == null,
@@ -196,7 +197,7 @@ class _HomePageState extends State<HomePage> {
                         child: _HomeMetricCard(
                           number:
                               '${_myReports.where((issue) => !['Resolved', 'Rejected', 'Archived'].contains(issue['status'])).length}',
-                          label: 'Your open reports',
+                          label: AppLocalizations.of(context).yourOpenReports,
                           icon: Icons.assignment_outlined,
                           dark: true,
                         ),
@@ -206,15 +207,15 @@ class _HomePageState extends State<HomePage> {
                         child: _HomeMetricCard(
                           number:
                               '${(_overview?['summary'] as Map?)?['resolved'] ?? '—'}',
-                          label: 'Community resolved',
+                          label: AppLocalizations.of(context).communityResolved,
                           icon: Icons.task_alt_rounded,
                         ),
                       ),
                     ],
                   ),
                   SectionTitle(
-                    title: 'Reports near you',
-                    action: 'See map',
+                    title: AppLocalizations.of(context).reportsNearYou,
+                    action: AppLocalizations.of(context).seeMap,
                     onActionTap: () => _openMap(context),
                   ),
                   SingleChildScrollView(
@@ -223,21 +224,22 @@ class _HomePageState extends State<HomePage> {
                     child: Row(
                       children: [
                         _ReportFilter(
-                          label: 'All',
+                          label: AppLocalizations.of(context).allCategories,
                           icon: Icons.apps_rounded,
                           selected: _activeFilter == 'All',
                           onTap: () => setState(() => _activeFilter = 'All'),
                         ),
                         const SizedBox(width: 8),
                         _ReportFilter(
-                          label: 'Roads',
+                          label: AppLocalizations.of(context).categoryRoads,
                           category: 'Roads',
                           selected: _activeFilter == 'Roads',
                           onTap: () => setState(() => _activeFilter = 'Roads'),
                         ),
                         const SizedBox(width: 8),
                         _ReportFilter(
-                          label: 'Public Buildings',
+                          label: AppLocalizations.of(context)
+                              .categoryPublicBuildings,
                           category: 'Public Buildings',
                           selected: _activeFilter == 'Public Buildings',
                           onTap: () => setState(
@@ -246,7 +248,7 @@ class _HomePageState extends State<HomePage> {
                         ),
                         const SizedBox(width: 8),
                         _ReportFilter(
-                          label: 'Drainage',
+                          label: AppLocalizations.of(context).categoryDrainage,
                           category: 'Drainage',
                           selected: _activeFilter == 'Drainage',
                           onTap: () =>
@@ -254,7 +256,8 @@ class _HomePageState extends State<HomePage> {
                         ),
                         const SizedBox(width: 8),
                         _ReportFilter(
-                          label: 'Streetlights',
+                          label: AppLocalizations.of(context)
+                              .categoryStreetlights,
                           category: 'Streetlights',
                           selected: _activeFilter == 'Streetlights',
                           onTap: () =>
@@ -262,7 +265,8 @@ class _HomePageState extends State<HomePage> {
                         ),
                         const SizedBox(width: 8),
                         _ReportFilter(
-                          label: 'Electric Poles',
+                          label: AppLocalizations.of(context)
+                              .categoryElectricPoles,
                           category: 'Electric Poles',
                           selected: _activeFilter == 'Electric Poles',
                           onTap: () =>
@@ -504,7 +508,7 @@ class _HomeMetricCard extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            color: dark ? infraDarkMutedText : inkSoft,
+            color: dark ? const Color(0xFF8BE0D4) : inkSoft,
             fontSize: 11,
             fontWeight: FontWeight.w600,
           ),

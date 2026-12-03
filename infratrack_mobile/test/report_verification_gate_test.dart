@@ -8,6 +8,8 @@ import 'package:infatrack/api_service.dart';
 import 'package:infatrack/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'infra_localized_test_app.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -54,7 +56,7 @@ void main() {
 
     try {
       await ApiService.login('resident@example.test', 'test-password');
-      await tester.pumpWidget(const MaterialApp(home: ReportPage()));
+      await tester.pumpWidget(infraLocalizedTestApp(home: const ReportPage()));
       await tester.pumpAndSettle();
 
       expect(find.text('REPORTING ACCESS'), findsOneWidget);
@@ -157,7 +159,7 @@ void main() {
 
       try {
         await ApiService.login('resident@example.test', 'test-password');
-        await tester.pumpWidget(const MaterialApp(home: MainShell()));
+        await tester.pumpWidget(infraLocalizedTestApp(home: const MainShell()));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
 

@@ -668,7 +668,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
     Widget build(BuildContext context) => Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Privacy & security'),
+        title: Text(AppLocalizations.of(context).privacySecurity),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         foregroundColor: Theme.of(context).colorScheme.onSurface,
         elevation: 0,
@@ -764,14 +764,18 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const _ProfileSectionTitle(title: 'YOUR ACTIVITY'),
+                  _ProfileSectionTitle(
+                    title: AppLocalizations.of(context).yourActivity,
+                  ),
                   _CommunityImpactCard(resolvedCount: resolved),
                 ],
               );
             },
           ),
           const SizedBox(height: 24),
-          const _ProfileSectionTitle(title: 'ACCOUNT STATUS'),
+          _ProfileSectionTitle(
+            title: AppLocalizations.of(context).accountStatus,
+          ),
           _VerificationCard(
             verification:
                 _profile['verification']?.toString() ?? 'Not submitted',
@@ -785,7 +789,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
             },
           ),
           const SizedBox(height: 20),
-          const _ProfileSectionTitle(title: 'QUICK ACCESS'),
+          _ProfileSectionTitle(title: AppLocalizations.of(context).quickAccess),
           _SettingsGroup(
             reportCount: _reports.length,
             openReportCount: _reports
@@ -807,8 +811,13 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                 .push(MaterialPageRoute(builder: (_) => const ChatbotPage())),
           ),
           const SizedBox(height: 20),
-          const _ProfileSectionTitle(title: 'ACCOUNT SETTINGS'),
+          _ProfileSectionTitle(
+            title: AppLocalizations.of(context).accountSettings,
+          ),
           _TrustSettingsGroup(
+            onLanguageTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const LanguageSettingsPage()),
+            ),
             onAppearanceTap: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const AppearanceSettingsPage()),
             ),
@@ -818,7 +827,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
           ),
           if (widget.onStartGuide != null) ...[
             const SizedBox(height: 20),
-            const _ProfileSectionTitle(title: 'APP GUIDE'),
+            _ProfileSectionTitle(title: AppLocalizations.of(context).appGuide),
             MenuRow(
               icon: Icons.explore_outlined,
               title: 'Take a tour',
@@ -827,7 +836,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
             ),
           ],
           const SizedBox(height: 20),
-          const _ProfileSectionTitle(title: 'SESSION'),
+          _ProfileSectionTitle(title: AppLocalizations.of(context).session),
           MenuRow(
             icon: Icons.logout,
             title: 'Log out',
@@ -1469,63 +1478,70 @@ class _SettingsGroup extends StatelessWidget {
   final int openReportCount;
   final int unreadNotificationCount;
   @override
-  Widget build(BuildContext context) => Material(
-    clipBehavior: Clip.antiAlias,
-    color: Theme.of(context).brightness == Brightness.dark
-        ? infraDarkSurface
-        : Colors.white.withValues(alpha: .58),
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(22),
-      side: BorderSide(
-        color: Theme.of(context).brightness == Brightness.dark
-            ? infraDarkBorder
-            : Colors.white.withValues(alpha: .86),
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context);
+    return Material(
+      clipBehavior: Clip.antiAlias,
+      color: Theme.of(context).brightness == Brightness.dark
+          ? infraDarkSurface
+          : Colors.white.withValues(alpha: .58),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: BorderSide(
+          color: Theme.of(context).brightness == Brightness.dark
+              ? infraDarkBorder
+              : Colors.white.withValues(alpha: .86),
+        ),
       ),
-    ),
-    child: Column(
-      children: [
-        MenuRow(
-          icon: Icons.description_outlined,
-          title: 'My reports',
-          subtitle:
-              '$openReportCount open · ${reportCount - openReportCount} resolved',
-          badge: '$reportCount',
-          accentColor: teal,
-          inGroup: true,
-          onTap: onMyReportsTap,
-        ),
-        MenuRow(
-          icon: Icons.notifications_none,
-          title: 'Notifications',
-          subtitle: '$unreadNotificationCount unread',
-          badge: '$unreadNotificationCount',
-          accentColor: amber,
-          inGroup: true,
-          onTap: onNotificationsTap,
-        ),
-        MenuRow(
-          icon: Icons.chat_outlined,
-          title: 'Chatbot assistant',
-          subtitle: 'Ask about reports and city updates',
-          badge: 'Chat',
-          accentColor: Theme.of(context).brightness == Brightness.dark
-              ? Theme.of(context).colorScheme.primary
-              : navy,
-          inGroup: true,
-          lastInGroup: true,
-          onTap: onChatbotTap,
-        ),
-      ],
-    ),
-  );
+      child: Column(
+        children: [
+          MenuRow(
+            icon: Icons.description_outlined,
+            title: localizations.myReports,
+            subtitle: localizations.reportsCountSummary(
+              openReportCount,
+              reportCount - openReportCount,
+            ),
+            badge: '$reportCount',
+            accentColor: teal,
+            inGroup: true,
+            onTap: onMyReportsTap,
+          ),
+          MenuRow(
+            icon: Icons.notifications_none,
+            title: localizations.notifications,
+            subtitle: localizations.unreadCount(unreadNotificationCount),
+            badge: '$unreadNotificationCount',
+            accentColor: amber,
+            inGroup: true,
+            onTap: onNotificationsTap,
+          ),
+          MenuRow(
+            icon: Icons.chat_outlined,
+            title: localizations.chatbotAssistant,
+            subtitle: localizations.chatbotSubtitle,
+            badge: localizations.chatBadge,
+            accentColor: Theme.of(context).brightness == Brightness.dark
+                ? Theme.of(context).colorScheme.primary
+                : navy,
+            inGroup: true,
+            lastInGroup: true,
+            onTap: onChatbotTap,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _TrustSettingsGroup extends StatelessWidget {
   const _TrustSettingsGroup({
+    required this.onLanguageTap,
     required this.onAppearanceTap,
     required this.onPrivacyTap,
   });
 
+  final VoidCallback onLanguageTap;
   final VoidCallback onAppearanceTap;
   final VoidCallback onPrivacyTap;
 
@@ -1546,17 +1562,25 @@ class _TrustSettingsGroup extends StatelessWidget {
     child: Column(
       children: [
         MenuRow(
+          icon: Icons.translate_rounded,
+          title: AppLocalizations.of(context).language,
+          subtitle: AppLocalizations.of(context).chooseAppLanguage,
+          accentColor: teal,
+          inGroup: true,
+          onTap: onLanguageTap,
+        ),
+        MenuRow(
           icon: Icons.palette_outlined,
-          title: 'Appearance',
-          subtitle: 'Theme, color, text, and layout',
+          title: AppLocalizations.of(context).appearance,
+          subtitle: AppLocalizations.of(context).appearanceSubtitle,
           accentColor: teal,
           inGroup: true,
           onTap: onAppearanceTap,
         ),
         MenuRow(
           icon: Icons.lock_outline,
-          title: 'Privacy & security',
-          subtitle: 'Password and account access',
+          title: AppLocalizations.of(context).privacySecurity,
+          subtitle: AppLocalizations.of(context).privacySecuritySubtitle,
           accentColor: clay,
           inGroup: true,
           lastInGroup: true,
@@ -1565,6 +1589,106 @@ class _TrustSettingsGroup extends StatelessWidget {
       ],
     ),
   );
+}
+
+class LanguageSettingsPage extends StatefulWidget {
+  const LanguageSettingsPage({super.key});
+
+  @override
+  State<LanguageSettingsPage> createState() => _LanguageSettingsPageState();
+}
+
+class _LanguageSettingsPageState extends State<LanguageSettingsPage> {
+  bool _saving = false;
+
+  Future<void> _selectLanguage(Locale locale) async {
+    if (_saving || infraLocale.value == locale) return;
+
+    setState(() => _saving = true);
+    try {
+      await saveInfraLocale(locale);
+      if (mounted) {
+        showInfraNotice(
+          context,
+          AppLocalizations.of(context).languageUpdated,
+          kind: InfraNoticeKind.success,
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        showInfraNotice(
+          context,
+          '${AppLocalizations.of(context).languageSaveFailed} $error',
+          kind: InfraNoticeKind.error,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  String _languageLabel(AppLocalizations localizations, Locale locale) {
+    if (locale == const Locale('fil', 'PH')) {
+      return localizations.languageTagalog;
+    }
+    if (locale == const Locale('ceb', 'PH')) {
+      return localizations.languageCebuano;
+    }
+    return localizations.languageEnglishUS;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(localizations.appLanguage)),
+      body: AppScroll(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              localizations.chooseAppLanguage,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 13,
+                height: 1.5,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Card(
+              child: ValueListenableBuilder<Locale>(
+                valueListenable: infraLocale,
+                builder: (context, selectedLocale, _) => Column(
+                  children: [
+                    RadioGroup<Locale>(
+                      groupValue: selectedLocale,
+                      onChanged: (value) {
+                        if (!_saving && value != null) {
+                          _selectLanguage(value);
+                        }
+                      },
+                      child: Column(
+                        children: [
+                          for (final locale in infraSupportedLocales)
+                            RadioListTile<Locale>(
+                              key: ValueKey('language-${locale.languageCode}'),
+                              value: locale,
+                              title: Text(
+                                _languageLabel(localizations, locale),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class AppearanceSettingsPage extends StatefulWidget {
@@ -1631,7 +1755,7 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-    appBar: AppBar(title: const Text('Appearance')),
+    appBar: AppBar(title: Text(AppLocalizations.of(context).appearance)),
     body: AppScroll(
       child: ValueListenableBuilder<InfraAppearance>(
         valueListenable: infraAppearance,

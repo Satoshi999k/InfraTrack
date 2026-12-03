@@ -8,6 +8,8 @@ import 'package:infatrack/api_service.dart';
 import 'package:infatrack/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'infra_localized_test_app.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -75,7 +77,7 @@ void main() {
           AppLifecycleState.resumed,
         );
         await tester.pumpWidget(
-          const MaterialApp(home: Scaffold(body: ProfilePage())),
+          infraLocalizedTestApp(home: const Scaffold(body: ProfilePage())),
         );
         await tester.pumpAndSettle();
         expect(find.text('1 unread'), findsOneWidget);

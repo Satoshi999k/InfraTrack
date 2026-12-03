@@ -231,9 +231,9 @@ class _MyReportsPageState extends State<MyReportsPage> {
                 else if (visible.isEmpty)
                   SliverFillRemaining(
                     hasScrollBody: false,
-                    child: const _EmptyReports(
+                    child: _EmptyReports(
                       icon: Icons.filter_alt_off_outlined,
-                      title: 'No reports match this filter',
+                      title: AppLocalizations.of(context).noReportsMatchFilter,
                       message: 'Try another status filter to see your reports.',
                     ),
                   )
@@ -359,7 +359,7 @@ class _MyReportsHeaderDelegate extends SliverPersistentHeaderDelegate {
                 shape: const CircleBorder(),
                 child: IconButton(
                   onPressed: onBack,
-                  tooltip: 'Back',
+                  tooltip: AppLocalizations.of(context).back,
                   icon: Icon(
                     Icons.arrow_back,
                     color: Theme.of(context).brightness == Brightness.dark
@@ -417,7 +417,7 @@ class _MyReportsHeaderDelegate extends SliverPersistentHeaderDelegate {
               Expanded(
                 child: _ReportSummary(
                   number: '$totalCount',
-                  label: 'Total',
+                  label: AppLocalizations.of(context).total,
                   color: navy,
                 ),
               ),
@@ -425,7 +425,7 @@ class _MyReportsHeaderDelegate extends SliverPersistentHeaderDelegate {
               Expanded(
                 child: _ReportSummary(
                   number: '$openCount',
-                  label: 'Open',
+                  label: AppLocalizations.of(context).open,
                   color: clay,
                 ),
               ),
@@ -433,7 +433,7 @@ class _MyReportsHeaderDelegate extends SliverPersistentHeaderDelegate {
               Expanded(
                 child: _ReportSummary(
                   number: '$resolvedCount',
-                  label: 'Resolved',
+                  label: AppLocalizations.of(context).resolved,
                   color: green,
                 ),
               ),
@@ -1104,7 +1104,7 @@ class _ReportResolutionEvidenceSection extends StatelessWidget {
             children: [
               Expanded(
                 child: _ResolutionEvidencePhoto(
-                  label: 'BEFORE',
+                  label: AppLocalizations.of(context).before,
                   imageUrl: beforeImage,
                   accent: clay,
                 ),
@@ -1112,7 +1112,7 @@ class _ReportResolutionEvidenceSection extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: _ResolutionEvidencePhoto(
-                  label: 'AFTER',
+                  label: AppLocalizations.of(context).after,
                   imageUrl: afterImage,
                   accent: teal,
                 ),
@@ -1440,7 +1440,7 @@ class _ReportDiscussionSectionState extends State<_ReportDiscussionSection> {
               ),
               const SizedBox(width: 2),
               IconButton(
-                tooltip: 'Refresh follow-up',
+                tooltip: AppLocalizations.of(context).refreshFollowUp,
                 style: IconButton.styleFrom(
                   foregroundColor: Theme.of(context).colorScheme.primary,
                 ),
@@ -1494,7 +1494,7 @@ class _ReportDiscussionSectionState extends State<_ReportDiscussionSection> {
                   ),
                   TextButton(
                     onPressed: _loading ? null : _loadDiscussion,
-                    child: const Text('Retry'),
+                    child: Text(AppLocalizations.of(context).retry),
                   ),
                 ],
               ),
@@ -1586,7 +1586,7 @@ class _ReportDiscussionSectionState extends State<_ReportDiscussionSection> {
               },
               decoration: InputDecoration(
                 labelText: 'Reply to the follow-up',
-                hintText: 'Ask a question or share an update…',
+                hintText: AppLocalizations.of(context).updatePrompt,
                 alignLabelWithHint: true,
                 counterStyle: const TextStyle(fontSize: 9, color: inkSoft),
                 filled: true,
@@ -1972,7 +1972,7 @@ class _ReportRatingSectionState extends State<_ReportRatingSection> {
                   ),
                   TextButton(
                     onPressed: _loading ? null : _loadRating,
-                    child: const Text('Retry'),
+                    child: Text(AppLocalizations.of(context).retry),
                   ),
                 ],
               ),
@@ -2033,7 +2033,7 @@ class _ReportRatingSectionState extends State<_ReportRatingSection> {
               maxLength: reportRatingCommentMaxLength,
               decoration: InputDecoration(
                 labelText: 'Optional feedback',
-                hintText: 'Tell us what went well or could be better',
+                hintText: AppLocalizations.of(context).feedbackPrompt,
                 alignLabelWithHint: true,
                 counterStyle: const TextStyle(fontSize: 9, color: inkSoft),
                 filled: true,
@@ -2194,17 +2194,26 @@ class _ReportProgressCard extends StatelessWidget {
         const SizedBox(height: 16),
         Row(
           children: [
-            _ReportProgressStage(label: 'Reported', complete: true),
+            _ReportProgressStage(
+              label: AppLocalizations.of(context).reported,
+              complete: true,
+            ),
             _ReportProgressConnector(complete: true),
-            _ReportProgressStage(label: 'Inspected', complete: _wasInspected),
+            _ReportProgressStage(
+              label: AppLocalizations.of(context).inspected,
+              complete: _wasInspected,
+            ),
             _ReportProgressConnector(complete: _wasInspected),
-            const _ReportProgressStage(
-              label: 'In progress',
+            _ReportProgressStage(
+              label: AppLocalizations.of(context).inProgress,
               complete: true,
               active: true,
             ),
             const _ReportProgressConnector(complete: false),
-            const _ReportProgressStage(label: 'Resolved', complete: false),
+            _ReportProgressStage(
+              label: AppLocalizations.of(context).resolved,
+              complete: false,
+            ),
           ],
         ),
         const SizedBox(height: 16),

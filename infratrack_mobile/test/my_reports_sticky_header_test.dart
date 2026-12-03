@@ -8,6 +8,9 @@ import 'package:http/testing.dart';
 import 'package:infatrack/api_service.dart';
 import 'package:infatrack/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'infra_localized_test_app.dart';
+
 import 'package:video_player/video_player.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart'
     as video_platform;
@@ -62,7 +65,9 @@ void main() {
 
     try {
       await ApiService.login('resident@example.test', 'test-password');
-      await tester.pumpWidget(const MaterialApp(home: MyReportsPage()));
+      await tester.pumpWidget(
+        infraLocalizedTestApp(home: const MyReportsPage()),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Central Mati, near the public market'), findsOneWidget);
@@ -150,7 +155,9 @@ void main() {
 
     try {
       await ApiService.login('resident@example.test', 'test-password');
-      await tester.pumpWidget(const MaterialApp(home: MyReportsPage()));
+      await tester.pumpWidget(
+        infraLocalizedTestApp(home: const MyReportsPage()),
+      );
       await tester.pumpAndSettle();
 
       final headerLabel = find.text('ACTIVITY CENTER');

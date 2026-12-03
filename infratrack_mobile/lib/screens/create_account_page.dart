@@ -217,20 +217,23 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                                 ),
                                 const SizedBox(height: 22),
                                 _SignupField(
-                                  label: 'Full legal name',
-                                  hint: 'As shown on your ID',
+                                  label: AppLocalizations.of(context)
+                                      .fullLegalName,
+                                  hint: AppLocalizations.of(context).nameHint,
                                   icon: Icons.badge_outlined,
                                   controller: _nameController,
                                   validator: (value) =>
                                       _required(value, 'Full legal name'),
                                 ),
-                                const _SignupGroupHeading(
-                                  title: 'ACCOUNT DETAILS',
-                                  subtitle:
-                                      'Use contact details the city can reach.',
+                                _SignupGroupHeading(
+                                  title: AppLocalizations.of(context)
+                                      .accountDetails,
+                                  subtitle: AppLocalizations.of(context)
+                                      .contactDetailsSubtitle,
                                 ),
                                 _SignupField(
-                                  label: 'Email address',
+                                  label: AppLocalizations.of(context)
+                                      .emailAddress,
                                   hint: 'you@example.com',
                                   icon: Icons.mail_outline,
                                   controller: _emailController,
@@ -238,7 +241,8 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                                   validator: _emailValidator,
                                 ),
                                 _SignupField(
-                                  label: 'Mobile number',
+                                  label: AppLocalizations.of(context)
+                                      .mobileNumber,
                                   hint: '09XXXXXXXXX',
                                   icon: Icons.call_outlined,
                                   controller: _mobileController,
@@ -279,14 +283,17 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                                   ),
                                 ),
                                 const SizedBox(height: 14),
-                                const _SignupGroupHeading(
-                                  title: 'SECURE YOUR ACCOUNT',
-                                  subtitle:
-                                      'Create a password only you can access.',
+                                _SignupGroupHeading(
+                                  title: AppLocalizations.of(context)
+                                      .secureAccount,
+                                  subtitle: AppLocalizations.of(context)
+                                      .createPasswordSubtitle,
                                 ),
                                 _SignupField(
-                                  label: 'Password',
-                                  hint: 'Min. 8 characters',
+                                  label: AppLocalizations.of(context)
+                                      .passwordLabel,
+                                  hint: AppLocalizations.of(context)
+                                      .passwordHint,
                                   icon: Icons.key_outlined,
                                   controller: _passwordController,
                                   obscureText: _obscurePassword,
@@ -328,8 +335,10 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                                   hasNumber: _hasNumber,
                                 ),
                                 _SignupField(
-                                  label: 'Confirm password',
-                                  hint: 'Repeat your password',
+                                  label: AppLocalizations.of(context)
+                                      .confirmPassword,
+                                  hint: AppLocalizations.of(context)
+                                      .repeatPasswordHint,
                                   icon: Icons.key_outlined,
                                   controller: _confirmController,
                                   obscureText: _obscureConfirm,
@@ -524,7 +533,7 @@ class _BarangayPickerSheetState extends State<_BarangayPickerSheet> {
                   onChanged: (value) => setState(() => _query = value),
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
-                    hintText: 'Search barangays',
+                    hintText: AppLocalizations.of(context).searchBarangays,
                     prefixIcon: const Icon(
                       Icons.search_rounded,
                       color: inkSoft,
@@ -896,8 +905,9 @@ class _VerifyIdPageState extends State<VerifyIdPage> {
                             children: [
                               Expanded(
                                 child: _IdUploadBox(
-                                  label: 'Front side',
-                                  sublabel: 'Clear, no glare',
+                                  label: AppLocalizations.of(context).idFront,
+                                  sublabel: AppLocalizations.of(context)
+                                      .idFrontHint,
                                   image: _frontImage,
                                   onTap: () => _pickImage(front: true),
                                 ),
@@ -905,8 +915,9 @@ class _VerifyIdPageState extends State<VerifyIdPage> {
                               const SizedBox(width: 10),
                               Expanded(
                                 child: _IdUploadBox(
-                                  label: 'Back side',
-                                  sublabel: 'Required, no glare',
+                                  label: AppLocalizations.of(context).idBack,
+                                  sublabel: AppLocalizations.of(context)
+                                      .idBackHint,
                                   image: _backImage,
                                   onTap: () => _pickImage(front: false),
                                 ),

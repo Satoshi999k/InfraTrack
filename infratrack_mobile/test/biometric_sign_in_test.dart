@@ -10,6 +10,8 @@ import 'package:infatrack/appearance_preferences.dart';
 import 'package:infatrack/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'infra_localized_test_app.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -183,7 +185,7 @@ void main() {
     try {
       await ApiService.login('resident@example.test', 'test-password');
       await tester.pumpWidget(
-        MaterialApp(
+        infraLocalizedTestApp(
           home: PrivacySecurityPage(
             biometricService: _AvailableBiometricService(),
           ),
@@ -259,7 +261,9 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({});
 
-    await tester.pumpWidget(const MaterialApp(home: PrivacySecurityPage()));
+    await tester.pumpWidget(
+      infraLocalizedTestApp(home: const PrivacySecurityPage()),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Biometric sign-in'), findsOneWidget);
@@ -275,7 +279,7 @@ void main() {
     final darkTheme = buildInfraTheme(appearance, Brightness.dark);
 
     await tester.pumpWidget(
-      MaterialApp(
+      infraLocalizedTestApp(
         theme: darkTheme,
         darkTheme: darkTheme,
         themeMode: ThemeMode.dark,
@@ -324,7 +328,9 @@ void main() {
 
     try {
       await tester.pumpWidget(
-        MaterialApp(home: PrivacySecurityPage(biometricService: service)),
+        infraLocalizedTestApp(
+          home: PrivacySecurityPage(biometricService: service),
+        ),
       );
       await tester.pumpAndSettle();
 

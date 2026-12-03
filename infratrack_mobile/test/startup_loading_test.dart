@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infatrack/main.dart';
+
+import 'infra_localized_test_app.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -11,7 +14,9 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({});
 
-    await tester.pumpWidget(const MaterialApp(home: AppLoadingPage()));
+    await tester.pumpWidget(
+      infraLocalizedTestApp(home: const AppLoadingPage()),
+    );
     await tester.pump(const Duration(milliseconds: 120));
 
     expect(find.text('InfraTrack'), findsOneWidget);

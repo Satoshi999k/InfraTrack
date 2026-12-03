@@ -297,7 +297,7 @@ class _ReportPageState extends State<ReportPage> with WidgetsBindingObserver {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Not now'),
+              child: Text(AppLocalizations.of(context).notNow),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
@@ -347,12 +347,12 @@ class _ReportPageState extends State<ReportPage> with WidgetsBindingObserver {
           children: [
             ListTile(
               leading: const Icon(Icons.camera_alt_outlined, color: teal),
-              title: const Text('Take a photo'),
+              title: Text(AppLocalizations.of(context).takePhoto),
               onTap: () => Navigator.pop(context, _CaptureMode.photo),
             ),
             ListTile(
               leading: const Icon(Icons.videocam_outlined, color: clay),
-              title: const Text('Record a video'),
+              title: Text(AppLocalizations.of(context).recordVideo),
               onTap: () => Navigator.pop(context, _CaptureMode.video),
             ),
           ],
@@ -397,9 +397,9 @@ class _ReportPageState extends State<ReportPage> with WidgetsBindingObserver {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const AppHeader(
-                eyebrow: 'NEW SUBMISSION',
-                title: 'Report an issue',
+              AppHeader(
+                eyebrow: AppLocalizations.of(context).newSubmission,
+                title: AppLocalizations.of(context).reportIssue,
               ),
               const SizedBox(height: 12),
               _ReportingSuspendedNotice(suspendedUntil: _suspendedUntil),
@@ -414,11 +414,11 @@ class _ReportPageState extends State<ReportPage> with WidgetsBindingObserver {
           builder: (context, constraints) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
                 child: AppHeader(
-                  eyebrow: 'NEW SUBMISSION',
-                  title: 'Report an issue',
+                  eyebrow: AppLocalizations.of(context).newSubmission,
+                  title: AppLocalizations.of(context).reportIssue,
                 ),
               ),
               Expanded(
@@ -470,18 +470,17 @@ class _ReportPageState extends State<ReportPage> with WidgetsBindingObserver {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const AppHeader(
-              eyebrow: 'NEW SUBMISSION',
-              title: 'Report an issue',
-              subtitle:
-                  'Help improve Mati City by sharing a clear, accurate report.',
+            AppHeader(
+              eyebrow: AppLocalizations.of(context).newSubmission,
+              title: AppLocalizations.of(context).reportIssue,
+              subtitle: AppLocalizations.of(context).reportHelpSubtitle,
             ),
             const _ReportIntroCard(),
             const SizedBox(height: 20),
-            const _ReportSectionHeading(
+            _ReportSectionHeading(
               step: '01',
-              title: 'Add evidence',
-              detail: 'Optional, but a photo helps the team assess the issue.',
+              title: AppLocalizations.of(context).addEvidence,
+              detail: AppLocalizations.of(context).evidenceDetail,
             ),
             Card(
               margin: EdgeInsets.zero,
@@ -509,10 +508,10 @@ class _ReportPageState extends State<ReportPage> with WidgetsBindingObserver {
               ),
             ),
             const SizedBox(height: 22),
-            const _ReportSectionHeading(
+            _ReportSectionHeading(
               step: '02',
-              title: 'Choose a category',
-              detail: 'Pick the type that best describes the issue.',
+              title: AppLocalizations.of(context).chooseCategory,
+              detail: AppLocalizations.of(context).categoryDetail,
             ),
             GridView.count(
               crossAxisCount: 2,
@@ -523,7 +522,7 @@ class _ReportPageState extends State<ReportPage> with WidgetsBindingObserver {
               childAspectRatio: 2.55,
               children: [
                 _CategoryButton(
-                  label: 'Roads',
+                  label: AppLocalizations.of(context).categoryRoads,
                   icon: Icons.add_road_rounded,
                   color: clay,
                   selected: category == 'Roads',
@@ -532,7 +531,7 @@ class _ReportPageState extends State<ReportPage> with WidgetsBindingObserver {
                       : () => setState(() => category = 'Roads'),
                 ),
                 _CategoryButton(
-                  label: 'Public Buildings',
+                  label: AppLocalizations.of(context).categoryPublicBuildings,
                   icon: Icons.apartment_rounded,
                   color: teal,
                   selected: category == 'Public Buildings',
@@ -541,7 +540,7 @@ class _ReportPageState extends State<ReportPage> with WidgetsBindingObserver {
                       : () => setState(() => category = 'Public Buildings'),
                 ),
                 _CategoryButton(
-                  label: 'Drainage',
+                  label: AppLocalizations.of(context).categoryDrainage,
                   icon: Icons.water_damage_outlined,
                   color: amber,
                   selected: category == 'Drainage',
@@ -550,7 +549,7 @@ class _ReportPageState extends State<ReportPage> with WidgetsBindingObserver {
                       : () => setState(() => category = 'Drainage'),
                 ),
                 _CategoryButton(
-                  label: 'Streetlights',
+                  label: AppLocalizations.of(context).categoryStreetlights,
                   icon: Icons.lightbulb_outline_rounded,
                   color: navy,
                   selected: category == 'Streetlights',
@@ -559,7 +558,7 @@ class _ReportPageState extends State<ReportPage> with WidgetsBindingObserver {
                       : () => setState(() => category = 'Streetlights'),
                 ),
                 _CategoryButton(
-                  label: 'Electric Poles',
+                  label: AppLocalizations.of(context).categoryElectricPoles,
                   icon: Icons.electric_bolt_rounded,
                   color: amber,
                   selected: category == 'Electric Poles',
@@ -570,10 +569,10 @@ class _ReportPageState extends State<ReportPage> with WidgetsBindingObserver {
               ],
             ),
             const SizedBox(height: 22),
-            const _ReportSectionHeading(
+            _ReportSectionHeading(
               step: '03',
-              title: 'Confirm the location',
-              detail: 'Your current location helps crews find the issue.',
+              title: AppLocalizations.of(context).confirmLocation,
+              detail: AppLocalizations.of(context).locationDetail,
             ),
             _CoordinatesCard(
               position: _position,
@@ -582,11 +581,10 @@ class _ReportPageState extends State<ReportPage> with WidgetsBindingObserver {
               onRefresh: _submitting ? null : _refreshLocation,
             ),
             const SizedBox(height: 22),
-            const _ReportSectionHeading(
+            _ReportSectionHeading(
               step: '04',
-              title: 'Describe the issue',
-              detail:
-                  'Include what happened and a nearby landmark if possible.',
+              title: AppLocalizations.of(context).describeIssue,
+              detail: AppLocalizations.of(context).descriptionDetail,
             ),
             Container(
               decoration: BoxDecoration(
@@ -601,7 +599,7 @@ class _ReportPageState extends State<ReportPage> with WidgetsBindingObserver {
                 minLines: 4,
                 maxLength: 1000,
                 decoration: InputDecoration(
-                  hintText: 'What needs attention? Add details such as the condition, size, or a nearby landmark.',
+                  hintText: AppLocalizations.of(context).issueDetailsPrompt,
                   filled: true,
                   fillColor: Colors.transparent,
                   contentPadding: const EdgeInsets.all(16),
@@ -619,11 +617,10 @@ class _ReportPageState extends State<ReportPage> with WidgetsBindingObserver {
               ),
             ),
             const SizedBox(height: 16),
-            const _ReportSectionHeading(
+            _ReportSectionHeading(
               step: '05',
-              title: 'AI assessment',
-              detail:
-                  'An admin reviews the findings and sets the report priority.',
+              title: AppLocalizations.of(context).aiAssessment,
+              detail: AppLocalizations.of(context).assessmentDetail,
             ),
             Container(
               padding: const EdgeInsets.all(14),
@@ -971,7 +968,7 @@ class _ReportSubmissionProgress extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         _SubmissionStep(
-          label: 'Confirm location',
+          label: AppLocalizations.of(context).confirmLocationProgress,
           state: activeStep > 0
               ? _SubmissionStepState.complete
               : activeStep == 0
@@ -980,7 +977,7 @@ class _ReportSubmissionProgress extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         _SubmissionStep(
-          label: 'Analyze report',
+          label: AppLocalizations.of(context).analyzeReport,
           state: activeStep > 1
               ? _SubmissionStepState.complete
               : activeStep == 1
@@ -990,7 +987,7 @@ class _ReportSubmissionProgress extends StatelessWidget {
         const SizedBox(height: 10),
         if (hasEvidence) ...[
           _SubmissionStep(
-            label: 'Upload evidence',
+            label: AppLocalizations.of(context).uploadEvidence,
             state: activeStep > evidenceStep
                 ? _SubmissionStepState.complete
                 : activeStep == evidenceStep
@@ -1001,7 +998,7 @@ class _ReportSubmissionProgress extends StatelessWidget {
         ],
         const SizedBox(height: 10),
         _SubmissionStep(
-          label: 'Send report',
+          label: AppLocalizations.of(context).sendReport,
           state: activeStep == submitStep
               ? _SubmissionStepState.active
               : activeStep > submitStep
@@ -1140,7 +1137,7 @@ class _ReportSubmissionSuccess extends StatelessWidget {
         child: FilledButton.icon(
           onPressed: onViewReports,
           icon: const Icon(Icons.description_outlined, size: 18),
-          label: const Text('View my reports'),
+          label: Text(AppLocalizations.of(context).viewMyReports),
           style: FilledButton.styleFrom(
             backgroundColor: navy,
             foregroundColor: Colors.white,
@@ -1151,7 +1148,10 @@ class _ReportSubmissionSuccess extends StatelessWidget {
           ),
         ),
       ),
-      TextButton(onPressed: onDone, child: const Text('Done')),
+      TextButton(
+        onPressed: onDone,
+        child: Text(AppLocalizations.of(context).done),
+      ),
     ],
   );
 }

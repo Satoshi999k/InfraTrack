@@ -12,6 +12,8 @@ import 'package:infatrack/appearance_preferences.dart';
 import 'package:infatrack/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'infra_localized_test_app.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -143,7 +145,7 @@ void main() {
     });
 
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: ReportPage())),
+      infraLocalizedTestApp(home: const Scaffold(body: ReportPage())),
     );
     await tester.pump(const Duration(seconds: 1));
 
@@ -172,7 +174,7 @@ void main() {
     const appearance = InfraAppearance(accent: 'rose');
 
     await tester.pumpWidget(
-      MaterialApp(
+      infraLocalizedTestApp(
         theme: buildInfraTheme(appearance, Brightness.light),
         home: const Scaffold(body: ReportPage()),
       ),
@@ -367,7 +369,7 @@ void main() {
 
 Future<void> _openReportForm(WidgetTester tester) async {
   await tester.pumpWidget(
-    const MaterialApp(home: Scaffold(body: ReportPage())),
+    infraLocalizedTestApp(home: const Scaffold(body: ReportPage())),
   );
   await tester.pumpAndSettle();
   expect(find.text('Submit report'), findsOneWidget);

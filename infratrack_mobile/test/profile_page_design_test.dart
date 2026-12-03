@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:infatrack/api_service.dart';
+import 'package:infatrack/infratrack_localizations.dart';
+import 'package:infatrack/language_preferences.dart';
 import 'package:infatrack/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -70,12 +72,17 @@ void main() {
       try {
         await ApiService.login('resident@example.test', 'test-password');
         await tester.pumpWidget(
-          const MaterialApp(home: Scaffold(body: ProfilePage())),
+          MaterialApp(
+            localizationsDelegates: infraLocalizationsDelegates,
+            supportedLocales: infraSupportedLocales,
+            home: const Scaffold(body: ProfilePage()),
+          ),
         );
         await tester.pumpAndSettle();
 
         expect(find.text('YOUR ACCOUNT'), findsOneWidget);
         expect(find.text('Edit profile'), findsOneWidget);
+        expect(find.text('Language'), findsOneWidget);
         expect(find.text('Active account'), findsOneWidget);
         expect(find.text('Verification in review'), findsOneWidget);
         expect(find.text('IN REVIEW'), findsOneWidget);
@@ -95,6 +102,23 @@ void main() {
         expect(find.text('Identity verification'), findsOneWidget);
         expect(find.text('PENDING REVIEW'), findsOneWidget);
         expect(tester.takeException(), isNull);
+
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        final languageSetting = find.text('Language');
+        await tester.ensureVisible(languageSetting);
+        await tester.tap(languageSetting);
+        await tester.pumpAndSettle();
+
+        expect(find.text('English (US)'), findsOneWidget);
+        expect(find.text('Tagalog'), findsOneWidget);
+        expect(find.text('Cebuano (Bisaya)'), findsOneWidget);
+
+        await tester.tap(find.text('Tagalog'));
+        await tester.pumpAndSettle();
+        expect(infraLocale.value, const Locale('fil', 'PH'));
+        final preferences = await SharedPreferences.getInstance();
+        expect(preferences.getString(languagePreferenceKey), 'fil_PH');
       } finally {
         ApiService.httpClientFactory = originalClientFactory;
         await ApiService.signOutForExpiredSession();

@@ -9,13 +9,15 @@ import 'package:infatrack/api_service.dart';
 import 'package:infatrack/main.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'infra_localized_test_app.dart';
+
 void main() {
   testWidgets('map falls back to a land-based Mati City center', (
     tester,
   ) async {
     ApiService.currentUser = null;
 
-    await tester.pumpWidget(const MaterialApp(home: MapPage()));
+    await tester.pumpWidget(infraLocalizedTestApp(home: const MapPage()));
 
     final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
     expect(map.options.initialCenter, const LatLng(6.9612515, 126.2069944));
@@ -27,7 +29,7 @@ void main() {
     ApiService.currentUser = {'barangay': 'Barangay Central'};
     addTearDown(() => ApiService.currentUser = null);
 
-    await tester.pumpWidget(const MaterialApp(home: MapPage()));
+    await tester.pumpWidget(infraLocalizedTestApp(home: const MapPage()));
 
     final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
     expect(map.options.initialCenter, const LatLng(6.9612515, 126.2069944));
@@ -39,7 +41,7 @@ void main() {
     ApiService.currentUser = {'barangay': 'Dawan'};
     addTearDown(() => ApiService.currentUser = null);
 
-    await tester.pumpWidget(const MaterialApp(home: MapPage()));
+    await tester.pumpWidget(infraLocalizedTestApp(home: const MapPage()));
 
     final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
     expect(map.options.initialCenter, const LatLng(6.8993278, 126.1510600));
@@ -80,7 +82,7 @@ void main() {
     });
 
     try {
-      await tester.pumpWidget(const MaterialApp(home: MapPage()));
+      await tester.pumpWidget(infraLocalizedTestApp(home: const MapPage()));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
@@ -169,7 +171,7 @@ void main() {
       });
 
       try {
-        await tester.pumpWidget(const MaterialApp(home: MapPage()));
+        await tester.pumpWidget(infraLocalizedTestApp(home: const MapPage()));
         await tester.pumpAndSettle();
 
         expect(find.text('5 matching reports'), findsOneWidget);
@@ -263,7 +265,7 @@ void main() {
     });
 
     try {
-      await tester.pumpWidget(const MaterialApp(home: MapPage()));
+      await tester.pumpWidget(infraLocalizedTestApp(home: const MapPage()));
       await tester.pumpAndSettle();
 
       final markers = tester
@@ -322,7 +324,7 @@ void main() {
     });
 
     try {
-      await tester.pumpWidget(const MaterialApp(home: MapPage()));
+      await tester.pumpWidget(infraLocalizedTestApp(home: const MapPage()));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 

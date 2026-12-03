@@ -86,7 +86,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
       titleSpacing: 0,
       leading: IconButton(
         onPressed: () => Navigator.pop(context),
-        tooltip: 'Back',
+        tooltip: AppLocalizations.of(context).back,
         icon: const Icon(Icons.arrow_back),
       ),
       title: const Row(
@@ -118,7 +118,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
       actions: [
         IconButton(
           onPressed: () {},
-          tooltip: 'More options',
+          tooltip: AppLocalizations.of(context).moreOptions,
           icon: const Icon(Icons.more_vert),
         ),
       ],
@@ -369,9 +369,9 @@ class _Composer extends StatelessWidget {
             keyboardType: TextInputType.multiline,
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.newline,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               counterText: '',
-              hintText: 'Ask the assistant...',
+              hintText: AppLocalizations.of(context).assistantPrompt,
               prefixIcon: Icon(Icons.edit_outlined, size: 18, color: inkSoft),
               contentPadding: EdgeInsets.symmetric(
                 horizontal: 12,
@@ -386,7 +386,7 @@ class _Composer extends StatelessWidget {
           shape: const CircleBorder(),
           child: IconButton(
             onPressed: onSend,
-            tooltip: 'Send message',
+            tooltip: AppLocalizations.of(context).sendMessage,
             color: Colors.white,
             icon: const Icon(Icons.arrow_upward),
           ),

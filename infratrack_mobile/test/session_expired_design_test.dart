@@ -6,6 +6,8 @@ import 'package:infatrack/api_service.dart';
 import 'package:infatrack/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'infra_localized_test_app.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -24,7 +26,9 @@ void main() {
     tester.view.devicePixelRatio = 1;
 
     try {
-      await tester.pumpWidget(const MaterialApp(home: AppLoadingPage()));
+      await tester.pumpWidget(
+        infraLocalizedTestApp(home: const AppLoadingPage()),
+      );
       await tester.pumpAndSettle(
         const Duration(milliseconds: 100),
         EnginePhase.sendSemanticsUpdate,

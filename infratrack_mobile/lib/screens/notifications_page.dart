@@ -402,7 +402,7 @@ class _NotificationHeaderDelegate extends SliverPersistentHeaderDelegate {
                   ? TextButton.icon(
                       onPressed: onMarkAllRead,
                       icon: const Icon(Icons.done_all_rounded, size: 16),
-                      label: const Text('Mark all as read'),
+                      label: Text(AppLocalizations.of(context).markAllRead),
                       style: TextButton.styleFrom(
                         foregroundColor: Theme.of(context).colorScheme.primary,
                         padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -549,7 +549,7 @@ class _NotificationBackButton extends StatelessWidget {
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     child: IconButton(
       onPressed: onPressed,
-      tooltip: 'Back',
+      tooltip: AppLocalizations.of(context).back,
       icon: Icon(
         Icons.arrow_back,
         color: Theme.of(context).brightness == Brightness.dark

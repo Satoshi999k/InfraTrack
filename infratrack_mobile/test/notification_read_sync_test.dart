@@ -8,6 +8,8 @@ import 'package:infatrack/api_service.dart';
 import 'package:infatrack/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'infra_localized_test_app.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -67,7 +69,7 @@ void main() {
     try {
       await ApiService.login('resident@example.test', 'test-password');
       await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: HomePage())),
+        infraLocalizedTestApp(home: const Scaffold(body: HomePage())),
       );
       await tester.pumpAndSettle();
 
@@ -153,7 +155,9 @@ void main() {
 
     try {
       await ApiService.login('resident@example.test', 'test-password');
-      await tester.pumpWidget(const MaterialApp(home: NotificationsPage()));
+      await tester.pumpWidget(
+        infraLocalizedTestApp(home: const NotificationsPage()),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Mark all as read'), findsOneWidget);
@@ -277,7 +281,7 @@ void main() {
 
     try {
       await ApiService.login('resident@example.test', 'test-password');
-      await tester.pumpWidget(const MaterialApp(home: MainShell()));
+      await tester.pumpWidget(infraLocalizedTestApp(home: const MainShell()));
       await tester.pumpAndSettle();
       final initialAdvisoryRequests = advisoryRequests;
 

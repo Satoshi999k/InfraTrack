@@ -9,6 +9,8 @@ import 'package:infatrack/api_service.dart';
 import 'package:infatrack/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'infra_localized_test_app.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -82,7 +84,7 @@ Future<void> _expectFeedSkeleton(
 
   try {
     await ApiService.login('resident@example.test', 'test-password');
-    await tester.pumpWidget(MaterialApp(home: page));
+    await tester.pumpWidget(infraLocalizedTestApp(home: page));
     await tester.pump();
 
     expect(find.byType(SkeletonShimmer), findsWidgets);

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infatrack/main.dart';
 
+import 'infra_localized_test_app.dart';
+
 void main() {
   testWidgets(
     'barangay picker searches all 26 options in a height-limited list',
@@ -10,7 +12,9 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(const MaterialApp(home: CreateAccountPage()));
+      await tester.pumpWidget(
+        infraLocalizedTestApp(home: const CreateAccountPage()),
+      );
 
       final pickerField = find.byKey(const ValueKey('barangay-picker-field'));
       expect(pickerField, findsOneWidget);
@@ -83,7 +87,9 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const MaterialApp(home: CreateAccountPage()));
+    await tester.pumpWidget(
+      infraLocalizedTestApp(home: const CreateAccountPage()),
+    );
 
     final pickerField = find.byKey(const ValueKey('barangay-picker-field'));
     expect(pickerField, findsOneWidget);
@@ -126,6 +132,6 @@ void main() {
     final centralVerificationPage = tester.widget<VerifyIdPage>(
       find.byType(VerifyIdPage),
     );
-    expect(centralVerificationPage.barangay, 'Barangay Central');
+    expect(centralVerificationPage.barangay, 'Central');
   });
 }

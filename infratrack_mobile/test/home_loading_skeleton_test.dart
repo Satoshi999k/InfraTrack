@@ -9,6 +9,8 @@ import 'package:infatrack/api_service.dart';
 import 'package:infatrack/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'infra_localized_test_app.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -46,7 +48,7 @@ void main() {
     try {
       await ApiService.login('resident@example.test', 'test-password');
       await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: HomePage())),
+        infraLocalizedTestApp(home: const Scaffold(body: HomePage())),
       );
       await tester.pump();
 

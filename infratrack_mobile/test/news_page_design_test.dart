@@ -8,6 +8,8 @@ import 'package:infatrack/api_service.dart';
 import 'package:infatrack/appearance_preferences.dart';
 import 'package:infatrack/main.dart';
 
+import 'infra_localized_test_app.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -21,8 +23,8 @@ void main() {
 
     try {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        infraLocalizedTestApp(
+          home: const Scaffold(
             body: SafeArea(
               child: AppScroll(
                 child: SizedBox(
@@ -94,7 +96,7 @@ void main() {
     });
 
     try {
-      await tester.pumpWidget(const MaterialApp(home: NewsPage()));
+      await tester.pumpWidget(infraLocalizedTestApp(home: const NewsPage()));
       await tester.pumpAndSettle();
 
       expect(find.text('Report updates'), findsOneWidget);
@@ -177,7 +179,7 @@ void main() {
 
       try {
         await tester.pumpWidget(
-          MaterialApp(
+          infraLocalizedTestApp(
             theme: darkTheme,
             darkTheme: darkTheme,
             themeMode: ThemeMode.dark,
@@ -282,7 +284,7 @@ void main() {
     });
 
     try {
-      await tester.pumpWidget(const MaterialApp(home: NewsPage()));
+      await tester.pumpWidget(infraLocalizedTestApp(home: const NewsPage()));
       await tester.pumpAndSettle();
 
       await tester.dragUntilVisible(
@@ -326,7 +328,7 @@ void main() {
       final commentField = tester.widget<TextField>(find.byType(TextField));
       expect(commentField.controller!.text, '@Mati Resident ');
 
-      await tester.pageBack();
+      await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Read more'));
       await tester.pumpAndSettle();
@@ -373,7 +375,7 @@ void main() {
     });
 
     try {
-      await tester.pumpWidget(const MaterialApp(home: NewsPage()));
+      await tester.pumpWidget(infraLocalizedTestApp(home: const NewsPage()));
       await tester.pumpAndSettle();
 
       expect(find.text('Media could not be loaded'), findsOneWidget);
@@ -420,7 +422,7 @@ void main() {
     });
 
     try {
-      await tester.pumpWidget(const MaterialApp(home: NewsPage()));
+      await tester.pumpWidget(infraLocalizedTestApp(home: const NewsPage()));
       await tester.pumpAndSettle();
 
       expect(requestedVerifiedFeed, isTrue);
@@ -497,7 +499,7 @@ void main() {
     });
 
     try {
-      await tester.pumpWidget(const MaterialApp(home: NewsPage()));
+      await tester.pumpWidget(infraLocalizedTestApp(home: const NewsPage()));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Central road repair update'));
       await tester.pumpAndSettle();
@@ -538,7 +540,7 @@ void main() {
     });
 
     try {
-      await tester.pumpWidget(const MaterialApp(home: NewsPage()));
+      await tester.pumpWidget(infraLocalizedTestApp(home: const NewsPage()));
       await tester.pumpAndSettle();
 
       expect(find.text('No verified report updates yet'), findsOneWidget);
@@ -573,7 +575,7 @@ void main() {
     });
 
     try {
-      await tester.pumpWidget(const MaterialApp(home: NewsPage()));
+      await tester.pumpWidget(infraLocalizedTestApp(home: const NewsPage()));
       await tester.pumpAndSettle();
 
       expect(

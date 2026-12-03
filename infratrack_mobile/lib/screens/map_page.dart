@@ -413,12 +413,12 @@ class _MapPageState extends State<MapPage> {
               onChanged: (_) => setState(() => _selectedReport = null),
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'Search reports by title or category',
+                hintText: AppLocalizations.of(context).mapSearchReports,
                 prefixIcon: const Icon(Icons.search_rounded, color: teal),
                 suffixIcon: _searchController.text.isEmpty
                     ? null
                     : IconButton(
-                        tooltip: 'Clear search',
+                        tooltip: AppLocalizations.of(context).clearSearch,
                         onPressed: () {
                           _searchController.clear();
                           setState(() {});
@@ -450,7 +450,23 @@ class _MapPageState extends State<MapPage> {
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: _MapFilterChip(
-                      label: category,
+                      label: switch (category) {
+                        'All' => AppLocalizations.of(context).allCategories,
+                        'Roads' => AppLocalizations.of(context).categoryRoads,
+                        'Public Buildings' => AppLocalizations.of(
+                          context,
+                        ).categoryPublicBuildings,
+                        'Drainage' => AppLocalizations.of(
+                          context,
+                        ).categoryDrainage,
+                        'Streetlights' => AppLocalizations.of(
+                          context,
+                        ).categoryStreetlights,
+                        'Electric Poles' => AppLocalizations.of(
+                          context,
+                        ).categoryElectricPoles,
+                        _ => category,
+                      },
                       icon: _mapCategoryIcon(category),
                       color: category == 'All'
                           ? navy
@@ -477,7 +493,9 @@ class _MapPageState extends State<MapPage> {
           Positioned(
             top: 130,
             left: 16,
-            child: _MapStatusPill(label: 'Loading reports'),
+            child: _MapStatusPill(
+              label: AppLocalizations.of(context).loadingReports,
+            ),
           ),
         Positioned(
           right: 16,
@@ -496,13 +514,13 @@ class _MapPageState extends State<MapPage> {
                 children: [
                   _MapControlButton(
                     icon: Icons.add,
-                    tooltip: 'Zoom in',
+                    tooltip: AppLocalizations.of(context).zoomIn,
                     onPressed: () => _changeZoom(1),
                   ),
                   const SizedBox(height: 4),
                   _MapControlButton(
                     icon: Icons.remove,
-                    tooltip: 'Zoom out',
+                    tooltip: AppLocalizations.of(context).zoomOut,
                     onPressed: () => _changeZoom(-1),
                   ),
                   Padding(
@@ -516,15 +534,15 @@ class _MapPageState extends State<MapPage> {
                     icon: _locatingMe
                         ? Icons.location_searching
                         : Icons.my_location,
-                    tooltip: 'Locate me',
+                    tooltip: AppLocalizations.of(context).locateMe,
                     onPressed: _centerOnCurrentLocation,
                   ),
                   const SizedBox(height: 4),
                   _MapControlButton(
                     icon: Icons.satellite_alt,
                     tooltip: _satelliteView
-                        ? 'Switch to street view'
-                        : 'Switch to satellite view',
+                        ? AppLocalizations.of(context).switchStreetView
+                        : AppLocalizations.of(context).switchSatelliteView,
                     selected: _satelliteView,
                     onPressed: () => setState(() {
                       _satelliteView = !_satelliteView;
@@ -850,7 +868,7 @@ class _MapLoadError extends StatelessWidget {
                 fontWeight: FontWeight.w800,
               ),
             ),
-            child: const Text('Retry'),
+            child: Text(AppLocalizations.of(context).retry),
           ),
         ],
       ),

@@ -21,6 +21,9 @@ import 'appearance_preferences.dart';
 import 'biometric_sign_in.dart';
 import 'category_icon.dart';
 import 'data/mati_barangays.dart';
+import 'infratrack_localizations.dart';
+import 'language_preferences.dart';
+import 'l10n/generated/app_localizations.dart';
 import 'push_notifications.dart';
 import 'report_categories.dart';
 
@@ -194,67 +197,75 @@ class _InfraTrackAppState extends State<InfraTrackApp> {
   void initState() {
     super.initState();
     unawaited(loadInfraAppearance());
+    unawaited(loadInfraLocale());
   }
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<InfraAppearance>(
     valueListenable: infraAppearance,
-    builder: (context, appearance, _) {
-      final textScale = switch (appearance.textSize) {
-        'compact' => .9,
-        'large' => 1.12,
-        _ => 1.0,
-      };
-      return MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'InfraTrack',
-        theme: buildInfraTheme(appearance, Brightness.light),
-        darkTheme: buildInfraTheme(appearance, Brightness.dark),
-        themeMode: switch (appearance.theme) {
-          'dark' => ThemeMode.dark,
-          'system' => ThemeMode.system,
-          _ => ThemeMode.light,
-        },
-        builder: (context, child) {
-          final brightness = Theme.of(context).brightness;
-          final systemBarBackground = Theme.of(context).scaffoldBackgroundColor;
-          return AnnotatedRegion<SystemUiOverlayStyle>(
-            value: SystemUiOverlayStyle(
-              statusBarColor: systemBarBackground,
-              statusBarIconBrightness: brightness == Brightness.dark
-                  ? Brightness.light
-                  : Brightness.dark,
-              statusBarBrightness: brightness,
-            ),
-            child: ColoredBox(
-              color: systemBarBackground,
-              child: MediaQuery(
-                data: MediaQuery.of(context).copyWith(
-                  textScaler: TextScaler.linear(
-                    MediaQuery.textScalerOf(context).scale(1) * textScale,
+    builder: (context, appearance, _) => ValueListenableBuilder<Locale>(
+      valueListenable: infraLocale,
+      builder: (context, locale, _) {
+        final textScale = switch (appearance.textSize) {
+          'compact' => .9,
+          'large' => 1.12,
+          _ => 1.0,
+        };
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'InfraTrack',
+          locale: locale,
+          supportedLocales: infraSupportedLocales,
+          localizationsDelegates: infraLocalizationsDelegates,
+          theme: buildInfraTheme(appearance, Brightness.light),
+          darkTheme: buildInfraTheme(appearance, Brightness.dark),
+          themeMode: switch (appearance.theme) {
+            'dark' => ThemeMode.dark,
+            'system' => ThemeMode.system,
+            _ => ThemeMode.light,
+          },
+          builder: (context, child) {
+            final brightness = Theme.of(context).brightness;
+            final systemBarBackground = Theme.of(context)
+                .scaffoldBackgroundColor;
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: SystemUiOverlayStyle(
+                statusBarColor: systemBarBackground,
+                statusBarIconBrightness: brightness == Brightness.dark
+                    ? Brightness.light
+                    : Brightness.dark,
+                statusBarBrightness: brightness,
+              ),
+              child: ColoredBox(
+                color: systemBarBackground,
+                child: MediaQuery(
+                  data: MediaQuery.of(context).copyWith(
+                    textScaler: TextScaler.linear(
+                      MediaQuery.textScalerOf(context).scale(1) * textScale,
+                    ),
                   ),
-                ),
-                child: ValueListenableBuilder<String?>(
-                  valueListenable: ApiService.connectionIssue,
-                  builder: (context, issue, _) => Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ?child,
-                      if (issue != null)
-                        _ConnectionUnavailablePage(
-                          message: issue,
-                          onRetry: ApiService.checkServerConnection,
-                        ),
-                    ],
+                  child: ValueListenableBuilder<String?>(
+                    valueListenable: ApiService.connectionIssue,
+                    builder: (context, issue, _) => Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ?child,
+                        if (issue != null)
+                          _ConnectionUnavailablePage(
+                            message: issue,
+                            onRetry: ApiService.checkServerConnection,
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          );
-        },
-        home: const AppLoadingPage(),
-      );
-    },
+            );
+          },
+          home: const AppLoadingPage(),
+        );
+      },
+    ),
   );
 }
 
@@ -2392,31 +2403,31 @@ class _MainShellState extends State<MainShell> {
                             key: _guideDestinationKeys[0],
                             icon: Icon(Icons.home_outlined),
                             selectedIcon: Icon(Icons.home),
-                            label: 'Home',
+                            label: AppLocalizations.of(context).home,
                           ),
                           NavigationDestination(
                             key: _guideDestinationKeys[1],
                             icon: Icon(Icons.map_outlined),
                             selectedIcon: Icon(Icons.map),
-                            label: 'Map',
+                            label: AppLocalizations.of(context).map,
                           ),
                           NavigationDestination(
                             key: _guideDestinationKeys[2],
                             icon: SizedBox(width: 24, height: 24),
                             selectedIcon: SizedBox(width: 24, height: 24),
-                            label: 'Report',
+                            label: AppLocalizations.of(context).report,
                           ),
                           NavigationDestination(
                             key: _guideDestinationKeys[3],
                             icon: Icon(Icons.newspaper_outlined),
                             selectedIcon: Icon(Icons.newspaper),
-                            label: 'News',
+                            label: AppLocalizations.of(context).news,
                           ),
                           NavigationDestination(
                             key: _guideDestinationKeys[4],
                             icon: Icon(Icons.person_outline),
                             selectedIcon: Icon(Icons.person),
-                            label: 'Profile',
+                            label: AppLocalizations.of(context).profile,
                           ),
                         ],
                       ),

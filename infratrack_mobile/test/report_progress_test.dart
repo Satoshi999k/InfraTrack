@@ -1,12 +1,13 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:infatrack/api_service.dart';
 import 'package:infatrack/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'infra_localized_test_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -70,7 +71,9 @@ void main() {
 
     try {
       await ApiService.login('resident@example.test', 'test-password');
-      await tester.pumpWidget(const MaterialApp(home: MyReportsPage()));
+      await tester.pumpWidget(
+        infraLocalizedTestApp(home: const MyReportsPage()),
+      );
       await tester.pumpAndSettle();
 
       await tester.ensureVisible(find.text('Blocked drainage by the school'));
@@ -148,7 +151,9 @@ void main() {
 
     try {
       await ApiService.login('resident@example.test', 'test-password');
-      await tester.pumpWidget(const MaterialApp(home: MyReportsPage()));
+      await tester.pumpWidget(
+        infraLocalizedTestApp(home: const MyReportsPage()),
+      );
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Rejected issue'));
       await tester.tap(find.text('Rejected issue'));

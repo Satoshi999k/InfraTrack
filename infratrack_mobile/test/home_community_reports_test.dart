@@ -6,8 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:infatrack/api_service.dart';
+import 'package:infatrack/language_preferences.dart';
 import 'package:infatrack/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'infra_localized_test_app.dart';
+
 import 'package:video_player/video_player.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart'
     as video_platform;
@@ -107,11 +111,22 @@ void main() {
 
       try {
         await ApiService.login('resident@example.test', 'test-password');
+        infraLocale.value = const Locale('fil', 'PH');
+        addTearDown(() => infraLocale.value = const Locale('en', 'US'));
         await tester.pumpWidget(
-          const MaterialApp(home: Scaffold(body: HomePage())),
+          infraLocalizedTestApp(home: const Scaffold(body: HomePage())),
         );
         await tester.pumpAndSettle();
 
+        expect(find.text('Mga ulat na malapit sa iyo'), findsOneWidget);
+        expect(find.text('Mga kalsada'), findsOneWidget);
+        final openReportsLabel = tester.widget<Text>(
+          find.text('Mga bukas mong ulat'),
+        );
+        final openReportsIcon = tester.widget<Icon>(
+          find.byIcon(Icons.assignment_outlined),
+        );
+        expect(openReportsLabel.style?.color, openReportsIcon.color);
         final reportCards = tester
             .widgetList<ReportCard>(find.byType(ReportCard))
             .toList();
@@ -168,7 +183,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(ChatbotPage), findsOneWidget);
         expect(find.text('Trako'), findsOneWidget);
-        await tester.pageBack();
+        await tester.tap(find.byTooltip('Bumalik'));
         await tester.pumpAndSettle();
 
         expect(
