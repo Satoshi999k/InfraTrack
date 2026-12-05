@@ -169,5 +169,9 @@ test("report matching routes generic city reports by GPS location, not reporter 
 
   assert.equal(centralScope.allows(report), true);
   assert.equal(dawanScope.allows(report), false);
-  assert.match(centralScope.sql, /ST_Contains/);
+  assert.match(centralScope.sql, /MOD\(/);
+  assert.doesNotMatch(
+    centralScope.sql,
+    /ST_Contains|ST_GeomFromText|POINT\(/,
+  );
 });

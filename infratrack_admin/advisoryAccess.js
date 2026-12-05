@@ -41,11 +41,16 @@ function normalizedBarangaySql(value) {
   return `TRIM(REPLACE(REPLACE(REPLACE(LOWER(TRIM(${value})), 'barangay ', ''), 'brgy. ', ''), 'brgy ', ''))`;
 }
 
-function getPolygonSql(tableAlias, polygon) {
-  const points = polygon
-    .map(([latitude, longitude]) => `${longitude} ${latitude}`)
-    .join(", ");
-  return `ST_Contains(ST_GeomFromText('POLYGON((${points}))'), POINT(${tableAlias}.longitude, ${tableAlias}.latitude))`;
+function getPointInPolygonSql(tableAlias, polygon) {
+  const crossings = polygon.map(([latitude, longitude], index) => {
+    const [previousLatitude, previousLongitude] =
+      polygon[(index + polygon.length - 1) % polygon.length];
+    const crossesLatitude = `((${latitude} > ${tableAlias}.latitude) <> (${previousLatitude} > ${tableAlias}.latitude))`;
+    const crossesLongitude = `${tableAlias}.longitude < (${longitude} + ((${previousLongitude} - ${longitude}) * (${tableAlias}.latitude - ${latitude}) / NULLIF(${previousLatitude} - ${latitude}, 0)))`;
+    return `CASE WHEN ${crossesLatitude} AND ${crossesLongitude} THEN 1 ELSE 0 END`;
+  });
+
+  return `MOD(${crossings.join(" + ")}, 2) = 1`;
 }
 
 function getCoordinateBarangaySql(tableAlias, barangay) {
@@ -56,9 +61,9 @@ function getCoordinateBarangaySql(tableAlias, barangay) {
   if (targetIndex < 0) return "";
 
   const [targetName, targetPolygon] = entries[targetIndex];
-  const targetPolygonSql = getPolygonSql(tableAlias, targetPolygon);
+  const targetPolygonSql = getPointInPolygonSql(tableAlias, targetPolygon);
   const allPolygonSql = entries
-    .map(([, polygon]) => getPolygonSql(tableAlias, polygon))
+    .map(([, polygon]) => getPointInPolygonSql(tableAlias, polygon))
     .join(" OR ");
   const centroid = (polygon) =>
     polygon.reduce(
