@@ -44,6 +44,7 @@ import {
 import { apiFetch } from "../api";
 import { normalizeBarangayName } from "../barangayMap.js";
 import { BrandMark } from "./BrandMark";
+import IssueAddress from "./IssueAddress.jsx";
 import { progressUpdateError } from "../../progressWorkflow.js";
 import {
   isReportDiscussionOpen,
@@ -1341,6 +1342,7 @@ export function IssueModal({ data, onClose, onSave }) {
               <p className="issue-location">
                 <MapPin size={15} /> {data.location} · {coordinates}
               </p>
+              <IssueAddress issue={data} linkToMap />
             </div>
           </div>
           <div className="issue-modal-metadata" aria-label="Report information">

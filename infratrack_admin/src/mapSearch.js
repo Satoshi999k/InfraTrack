@@ -126,6 +126,29 @@ export function formatReverseGeocodedAddress(result) {
     : null;
 }
 
+export function buildIssueMapUrl(latitude, longitude) {
+  const lat =
+    typeof latitude === "number" ||
+    (typeof latitude === "string" && latitude.trim())
+      ? Number(latitude)
+      : Number.NaN;
+  const lon =
+    typeof longitude === "number" ||
+    (typeof longitude === "string" && longitude.trim())
+      ? Number(longitude)
+      : Number.NaN;
+  if (
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lon) ||
+    Math.abs(lat) > 90 ||
+    Math.abs(lon) > 180
+  ) {
+    return null;
+  }
+
+  return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=18/${lat}/${lon}`;
+}
+
 export function reverseGeocodeCoordinates(
   latitude,
   longitude,

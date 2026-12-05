@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import {
+  buildIssueMapUrl,
   formatReverseGeocodedAddress,
   reverseGeocodeCoordinates,
 } from "../mapSearch.js";
 
-export default function IssueAddress({ issue }) {
+export default function IssueAddress({ issue, linkToMap = false }) {
   const latitude = Number(issue.latitude);
   const longitude = Number(issue.longitude);
   const hasCoordinateValues = [issue.latitude, issue.longitude].every(
@@ -25,6 +26,9 @@ export default function IssueAddress({ issue }) {
   const cacheKey = hasCoordinates
     ? `${latitude.toFixed(7)},${longitude.toFixed(7)}`
     : "no-coordinates";
+  const mapUrl = linkToMap
+    ? buildIssueMapUrl(issue.latitude, issue.longitude)
+    : null;
   const [lookup, setLookup] = useState(null);
 
   useEffect(() => {
@@ -85,7 +89,19 @@ export default function IssueAddress({ issue }) {
       aria-live="polite"
       title={currentLookup.message}
     >
-      {addressText}
+      {mapUrl ? (
+        <a
+          className="issue-address-map-link"
+          href={mapUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Open report location in OpenStreetMap: ${addressText}`}
+        >
+          {addressText}
+        </a>
+      ) : (
+        addressText
+      )}
     </small>
   );
 }

@@ -9814,6 +9814,24 @@ tbody tr:last-child td {
   color: var(--teal);
 }
 
+.issue-address-detail {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: calc((12px) * var(--appearance-text-scale, 1));
+}
+
+.issue-address-map-link {
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.issue-address-map-link:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
 .issue-modal-metadata {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  buildIssueMapUrl,
   formatReverseGeocodedAddress,
   reverseGeocodeCoordinates,
   searchAddressLocations,
@@ -88,6 +89,18 @@ test("labels street-only reverse geocoding results as approximate", () => {
 
 test("returns no address when the map has no street or locality details", () => {
   assert.equal(formatReverseGeocodedAddress({ address: {} }), null);
+});
+
+test("builds a map link with the report coordinates pinned", () => {
+  assert.equal(
+    buildIssueMapUrl(6.95323, 126.21224),
+    "https://www.openstreetmap.org/?mlat=6.95323&mlon=126.21224#map=18/6.95323/126.21224",
+  );
+});
+
+test("does not build a map link without valid report coordinates", () => {
+  assert.equal(buildIssueMapUrl(null, 126.21224), null);
+  assert.equal(buildIssueMapUrl(91, 126.21224), null);
 });
 
 test("reverse geocodes report coordinates with OpenStreetMap address details", async () => {
