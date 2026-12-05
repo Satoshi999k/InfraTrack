@@ -1,7 +1,12 @@
 import { ChevronRight, Users, Video } from "lucide-react";
 import { getIssueMediaPreview } from "../issuePreview.js";
+import IssueAddress from "./IssueAddress.jsx";
 
-export default function IssueTable({ issues, onOpenIssue }) {
+export default function IssueTable({
+  issues,
+  onOpenIssue,
+  showAddress = true,
+}) {
   return (
     <div className="card table-card queue-issue-table">
       <div className="table-wrap">
@@ -90,6 +95,7 @@ export default function IssueTable({ issues, onOpenIssue }) {
                         <small>
                           #{issue.public_id || issue.id} · {issue.location}
                         </small>
+                        {showAddress && <IssueAddress issue={issue} />}
                         {!!automationFlags.length && (
                           <small className="queue-automation-flags">
                             {automationFlags.map((flag) => (

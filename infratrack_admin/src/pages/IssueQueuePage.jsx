@@ -172,7 +172,7 @@ export default function IssueQueuePage({ issues, onOpenIssue }) {
       </div>
       {!!filteredIssues.length && (
         <div className="queue-print-results" aria-hidden="true">
-          <IssueTable issues={filteredIssues} />
+          <IssueTable issues={filteredIssues} showAddress={false} />
         </div>
       )}
       <div className="queue-footer">

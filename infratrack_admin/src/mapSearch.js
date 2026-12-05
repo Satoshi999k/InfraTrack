@@ -1,10 +1,41 @@
+const NOMINATIM_MIN_INTERVAL_MS = 1000;
+const reverseGeocodeCache = new Map();
+let lastNominatimRequestAt = 0;
+let nominatimRequestQueue = Promise.resolve();
+
+function fetchNominatim(url, options, fetchImpl) {
+  const request = async () => {
+    const wait = Math.max(
+      0,
+      lastNominatimRequestAt + NOMINATIM_MIN_INTERVAL_MS - Date.now(),
+    );
+    if (wait) {
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+
+    lastNominatimRequestAt = Date.now();
+    return fetchImpl(url, options);
+  };
+
+  const result = nominatimRequestQueue.then(request, request);
+  nominatimRequestQueue = result.then(
+    () => undefined,
+    () => undefined,
+  );
+  return result;
+}
+
 export function buildLocalIssueMatches(issues, term) {
   const normalized = term.trim();
   if (!normalized) return [];
 
   const lower = normalized.toLowerCase();
   return issues
-    .filter((issue) => `${issue.title} ${issue.location} ${issue.public_id ?? ""}`.toLowerCase().includes(lower))
+    .filter((issue) =>
+      `${issue.title} ${issue.location} ${issue.public_id ?? ""}`
+        .toLowerCase()
+        .includes(lower),
+    )
     .map((issue) => ({
       display_name: `Issue report: ${issue.title} · ${issue.location}`,
       lat: issue.latitude,
@@ -13,7 +44,11 @@ export function buildLocalIssueMatches(issues, term) {
     }));
 }
 
-export async function searchAddressLocations(term, issues, { fetchImpl = fetch, timeoutMs = 6000 } = {}) {
+export async function searchAddressLocations(
+  term,
+  issues,
+  { fetchImpl = fetch, timeoutMs = 6000 } = {},
+) {
   const normalized = term.trim();
   if (!normalized) return [];
 
@@ -22,15 +57,22 @@ export async function searchAddressLocations(term, issues, { fetchImpl = fetch, 
   let timeout = null;
 
   try {
-    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    timeout = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
-    const response = await fetchImpl(url, {
-      headers: {
-        Accept: "application/json",
-        "Accept-Language": "en",
+    const controller =
+      typeof AbortController !== "undefined" ? new AbortController() : null;
+    timeout = controller
+      ? setTimeout(() => controller.abort(), timeoutMs)
+      : null;
+    const response = await fetchNominatim(
+      url,
+      {
+        headers: {
+          Accept: "application/json",
+          "Accept-Language": "en",
+        },
+        signal: controller?.signal,
       },
-      signal: controller?.signal,
-    });
+      fetchImpl,
+    );
 
     if (!response.ok) {
       throw new Error(`Geocoder request failed with status ${response.status}`);
@@ -51,4 +93,99 @@ export async function searchAddressLocations(term, issues, { fetchImpl = fetch, 
   }
 
   return buildLocalIssueMatches(issues, normalized);
+}
+
+export function formatReverseGeocodedAddress(result) {
+  const address =
+    result?.address && typeof result.address === "object" ? result.address : {};
+  const road = [
+    address.road,
+    address.pedestrian,
+    address.residential,
+    address.footway,
+  ].find((value) => typeof value === "string" && value.trim());
+  const houseNumber =
+    typeof address.house_number === "string" ? address.house_number.trim() : "";
+
+  if (road && houseNumber) {
+    return { text: `${houseNumber} ${road}`, approximate: false };
+  }
+
+  const nearbyPlace =
+    road ||
+    [
+      address.neighbourhood,
+      address.suburb,
+      address.village,
+      address.hamlet,
+      address.locality,
+    ].find((value) => typeof value === "string" && value.trim());
+
+  return nearbyPlace
+    ? { text: `Near ${nearbyPlace} (approx.)`, approximate: true }
+    : null;
+}
+
+export function reverseGeocodeCoordinates(
+  latitude,
+  longitude,
+  { fetchImpl = fetch, timeoutMs = 6000 } = {},
+) {
+  const lat =
+    typeof latitude === "number" ||
+    (typeof latitude === "string" && latitude.trim())
+      ? Number(latitude)
+      : Number.NaN;
+  const lon =
+    typeof longitude === "number" ||
+    (typeof longitude === "string" && longitude.trim())
+      ? Number(longitude)
+      : Number.NaN;
+  if (
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lon) ||
+    Math.abs(lat) > 90 ||
+    Math.abs(lon) > 180
+  ) {
+    return Promise.reject(
+      new TypeError("Valid latitude and longitude are required."),
+    );
+  }
+
+  const cacheKey = `${lat.toFixed(7)},${lon.toFixed(7)}`;
+  if (reverseGeocodeCache.has(cacheKey)) {
+    return reverseGeocodeCache.get(cacheKey);
+  }
+
+  const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`;
+  const controller =
+    typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timeout = controller
+    ? setTimeout(() => controller.abort(), timeoutMs)
+    : null;
+  const request = fetchNominatim(
+    url,
+    {
+      headers: {
+        Accept: "application/json",
+        "Accept-Language": "en",
+      },
+      signal: controller?.signal,
+    },
+    fetchImpl,
+  )
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(
+          `Reverse geocoding failed with status ${response.status}`,
+        );
+      }
+      return response.json();
+    })
+    .finally(() => {
+      if (timeout) clearTimeout(timeout);
+    });
+
+  reverseGeocodeCache.set(cacheKey, request);
+  return request;
 }
