@@ -98,12 +98,9 @@ export async function searchAddressLocations(
 export function formatReverseGeocodedAddress(result) {
   const address =
     result?.address && typeof result.address === "object" ? result.address : {};
-  const road = [
-    address.road,
-    address.pedestrian,
-    address.residential,
-    address.footway,
-  ].find((value) => typeof value === "string" && value.trim());
+  const road = [address.road, address.pedestrian, address.footway].find(
+    (value) => typeof value === "string" && value.trim(),
+  );
   const houseNumber =
     typeof address.house_number === "string" ? address.house_number.trim() : "";
 
@@ -111,15 +108,16 @@ export function formatReverseGeocodedAddress(result) {
     return { text: `${houseNumber} ${road}`, approximate: false };
   }
 
-  const nearbyPlace =
-    road ||
-    [
-      address.neighbourhood,
-      address.suburb,
-      address.village,
-      address.hamlet,
-      address.locality,
-    ].find((value) => typeof value === "string" && value.trim());
+  const locality = [
+    address.neighbourhood,
+    address.suburb,
+    address.village,
+    address.hamlet,
+    address.locality,
+  ].find((value) => typeof value === "string" && value.trim());
+  if (locality) return { text: locality, approximate: true };
+
+  const nearbyPlace = road;
 
   return nearbyPlace
     ? { text: `Near ${nearbyPlace} (approx.)`, approximate: true }

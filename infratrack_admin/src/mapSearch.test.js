@@ -88,6 +88,29 @@ test("labels street-only reverse geocoding results as approximate", () => {
   );
 });
 
+test("prefers the mapped locality over a nearby residential area name", () => {
+  assert.deepEqual(
+    formatReverseGeocodedAddress({
+      address: {
+        residential: "Don Luis Village",
+        suburb: "Magapo",
+      },
+    }),
+    { text: "Magapo", approximate: true },
+  );
+});
+
+test("does not present a residential area as a street when locality is missing", () => {
+  assert.equal(
+    formatReverseGeocodedAddress({
+      address: {
+        residential: "Don Luis Village",
+      },
+    }),
+    null,
+  );
+});
+
 test("returns no address when the map has no street or locality details", () => {
   assert.equal(formatReverseGeocodedAddress({ address: {} }), null);
 });
