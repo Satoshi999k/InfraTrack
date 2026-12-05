@@ -1951,7 +1951,11 @@ a:focus-visible,
   gap: 6px;
   max-width: 100%;
   overflow-x: auto;
+  scrollbar-width: none;
   margin: 0;
+}
+.queue-filters::-webkit-scrollbar {
+  display: none;
 }
 .queue-filters .filter {
   display: inline-flex;

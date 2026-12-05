@@ -42,3 +42,17 @@ test("issue queue status filters remain in one horizontally scrollable row", () 
 
   assert.equal(getStyles(".queue-filters .filter", 390).flex, "0 0 auto");
 });
+
+test("issue queue status filters hide the scrollbar without losing scrolling", () => {
+  for (const viewportWidth of [390, 1024]) {
+    const filterStyles = getStyles(".queue-filters", viewportWidth);
+
+    assert.equal(filterStyles["overflow-x"], "auto");
+    assert.equal(filterStyles["scrollbar-width"], "none");
+  }
+
+  assert.equal(
+    getStyles(".queue-filters::-webkit-scrollbar", 390).display,
+    "none",
+  );
+});
