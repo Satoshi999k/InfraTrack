@@ -15,7 +15,7 @@ test("FCM tokens are split into Firebase multicast batches", () => {
   assert.equal(batches[1].length, 1);
 });
 
-test("Android pushes are high-priority data messages with image data", () => {
+test("Android pushes show an alert and preserve its notification data", () => {
   const tokens = ["resident-token"];
   const data = {
     title: "Road maintenance",
@@ -25,6 +25,10 @@ test("Android pushes are high-priority data messages with image data", () => {
 
   assert.deepEqual(createAndroidPushMessage(tokens, data), {
     tokens,
+    notification: {
+      title: "Road maintenance",
+      body: "Repairs begin today.",
+    },
     data,
     android: { priority: "high" },
   });
