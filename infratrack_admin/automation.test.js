@@ -1,11 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { normalizeIssueText, computeDuplicateMatch, escalateIssueSeverity } from './automation.js';
 import {
   getBarangayForCoordinates,
   resolveReportLocation,
   validateBarangayCoordinates,
 } from './barangay-boundaries.js';
+
+test('mobile community feed resolves the issue location from report coordinates', async () => {
+  const server = await readFile(new URL('./server.js', import.meta.url), 'utf8');
+  const routeStart = server.indexOf('app.get("/api/mobile/issues"');
+  const routeEnd = server.indexOf('app.get("/api/mobile/overview"', routeStart);
+  const mobileIssueRoute = server.slice(routeStart, routeEnd);
+
+  assert.match(mobileIssueRoute, /location:\s*resolveReportLocation\(\{/);
+  assert.match(mobileIssueRoute, /reporterBarangay:\s*issue\.reporter_barangay/);
+});
 
 test('duplicate detection catches same-issue reports in the same barangay', () => {
   const existing = {
