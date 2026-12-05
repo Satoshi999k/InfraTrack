@@ -1,13 +1,21 @@
-import { useEffect, useMemo, useRef } from "react";
-import { CircleMarker, MapContainer, Popup, TileLayer } from "react-leaflet";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  CircleMarker,
+  MapContainer,
+  Popup,
+  TileLayer,
+  ZoomControl,
+} from "react-leaflet";
 import { MapPin, X } from "lucide-react";
-import { getIssueCoordinates } from "../mapSearch.js";
+import { getIssueCoordinates, getIssueMapLayerConfig } from "../mapSearch.js";
 
 export default function IssueLocationMapModal({ issue, address, onClose }) {
   const coordinates = useMemo(
     () => getIssueCoordinates(issue.latitude, issue.longitude),
     [issue.latitude, issue.longitude],
   );
+  const [mapLayer, setMapLayer] = useState("street");
+  const tileLayer = getIssueMapLayerConfig(mapLayer);
   const closeButtonRef = useRef(null);
 
   useEffect(() => {
@@ -75,12 +83,11 @@ export default function IssueLocationMapModal({ issue, address, onClose }) {
             center={coordinates}
             zoom={18}
             scrollWheelZoom
+            zoomControl={false}
             className="issue-location-map-leaflet"
           >
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
+            <ZoomControl position="topright" />
+            <TileLayer {...tileLayer} />
             <CircleMarker
               center={coordinates}
               radius={9}
@@ -98,6 +105,28 @@ export default function IssueLocationMapModal({ issue, address, onClose }) {
               </Popup>
             </CircleMarker>
           </MapContainer>
+          <div
+            className="map-layer-switcher issue-location-map-layer-switcher"
+            role="group"
+            aria-label="Map layer"
+          >
+            <button
+              type="button"
+              className={mapLayer === "street" ? "active" : ""}
+              aria-pressed={mapLayer === "street"}
+              onClick={() => setMapLayer("street")}
+            >
+              Street
+            </button>
+            <button
+              type="button"
+              className={mapLayer === "satellite" ? "active" : ""}
+              aria-pressed={mapLayer === "satellite"}
+              onClick={() => setMapLayer("satellite")}
+            >
+              Satellite
+            </button>
+          </div>
         </div>
       </section>
     </div>

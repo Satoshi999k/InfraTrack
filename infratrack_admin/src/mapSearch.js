@@ -149,6 +149,22 @@ export function getIssueCoordinates(latitude, longitude) {
   return [lat, lon];
 }
 
+export function getIssueMapLayerConfig(layer) {
+  if (layer === "satellite") {
+    return {
+      attribution:
+        "Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community",
+      url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    };
+  }
+
+  return {
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+  };
+}
+
 export function reverseGeocodeCoordinates(
   latitude,
   longitude,

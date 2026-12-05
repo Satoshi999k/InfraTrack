@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   formatReverseGeocodedAddress,
   getIssueCoordinates,
+  getIssueMapLayerConfig,
   reverseGeocodeCoordinates,
   searchAddressLocations,
 } from "./mapSearch.js";
@@ -102,6 +103,22 @@ test("rejects missing and out-of-range report coordinates for the issue map", ()
   assert.equal(getIssueCoordinates(null, 126.21224), null);
   assert.equal(getIssueCoordinates(" ", 126.21224), null);
   assert.equal(getIssueCoordinates(91, 126.21224), null);
+});
+
+test("satellite issue maps use Esri imagery tiles and attribution", () => {
+  assert.deepEqual(getIssueMapLayerConfig("satellite"), {
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    attribution:
+      "Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community",
+  });
+});
+
+test("street issue maps keep OpenStreetMap tiles", () => {
+  assert.deepEqual(getIssueMapLayerConfig("street"), {
+    url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  });
 });
 
 test("reverse geocodes report coordinates with OpenStreetMap address details", async () => {

@@ -9916,12 +9916,25 @@ tbody tr:last-child td {
 }
 
 .issue-location-map-canvas {
+  position: relative;
   height: min(62vh, 600px);
   min-height: 280px;
   margin-top: 16px;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 12px;
+}
+
+.issue-location-map-layer-switcher {
+  top: 10px;
+  left: 10px;
+}
+
+.issue-location-map-layer-switcher button:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid #8ce5db;
+  outline-offset: -2px;
 }
 
 .issue-location-map-leaflet {
