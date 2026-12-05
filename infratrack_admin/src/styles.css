@@ -9822,14 +9822,111 @@ tbody tr:last-child td {
 }
 
 .issue-address-map-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--teal);
+  font: inherit;
+  text-align: left;
   text-decoration: underline;
   text-underline-offset: 2px;
+  cursor: pointer;
 }
 
 .issue-address-map-link:focus-visible {
   outline: 2px solid var(--teal);
   outline-offset: 2px;
+}
+
+.issue-location-map-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10002;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(3, 15, 19, 0.78);
+  animation: backdrop-enter 0.16s ease-out both;
+}
+
+.issue-location-map-dialog {
+  width: min(940px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--theme-surface, #fff);
+  color: var(--ink);
+  box-shadow: 0 30px 80px rgba(3, 15, 19, 0.35);
+  animation: modal-enter 0.2s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.issue-location-map-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.issue-location-map-header h2 {
+  margin: 0;
+  color: var(--navy);
+  font-size: calc(20px * var(--appearance-text-scale, 1));
+}
+
+.issue-location-map-address {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 8px 0 0;
+  color: var(--ink);
+  font-size: calc(13px * var(--appearance-text-scale, 1));
+}
+
+.issue-location-map-address svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--teal);
+}
+
+.issue-location-map-coordinates {
+  margin: 5px 0 0 21px;
+  color: var(--muted);
+  font-size: calc(11px * var(--appearance-text-scale, 1));
+}
+
+.issue-location-map-close {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--theme-control, #f3efe6);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.issue-location-map-close:focus-visible {
+  outline: 3px solid #e5a029;
+  outline-offset: 3px;
+}
+
+.issue-location-map-canvas {
+  height: min(62vh, 600px);
+  min-height: 280px;
+  margin-top: 16px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.issue-location-map-leaflet {
+  width: 100%;
+  height: 100%;
 }
 
 .issue-modal-metadata {
@@ -10802,6 +10899,21 @@ tbody tr:last-child td {
 @media (max-width: 480px) {
   .issue-photo-viewer {
     padding: 16px;
+  }
+
+  .issue-location-map-backdrop {
+    padding: 10px;
+  }
+
+  .issue-location-map-dialog {
+    max-height: calc(100dvh - 20px);
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .issue-location-map-canvas {
+    height: min(58dvh, 520px);
+    min-height: 240px;
   }
 
   .issue-photo-viewer-content img,

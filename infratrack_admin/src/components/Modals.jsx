@@ -1,5 +1,6 @@
 import {
   Component,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -45,6 +46,7 @@ import { apiFetch } from "../api";
 import { normalizeBarangayName } from "../barangayMap.js";
 import { BrandMark } from "./BrandMark";
 import IssueAddress from "./IssueAddress.jsx";
+import IssueLocationMapModal from "./IssueLocationMapModal.jsx";
 import { progressUpdateError } from "../../progressWorkflow.js";
 import {
   isReportDiscussionOpen,
@@ -1022,6 +1024,12 @@ export function IssueModal({ data, onClose, onSave }) {
   const [isUploadingAfterPhoto, setIsUploadingAfterPhoto] = useState(false);
   const [mediaError, setMediaError] = useState(false);
   const [imagePreviewOpen, setImagePreviewOpen] = useState(false);
+  const [locationMapOpen, setLocationMapOpen] = useState(false);
+  const [locationMapAddress, setLocationMapAddress] = useState(
+    "Looking up street address...",
+  );
+  const openLocationMap = useCallback(() => setLocationMapOpen(true), []);
+  const closeLocationMap = useCallback(() => setLocationMapOpen(false), []);
   const isVideoMedia =
     data.media_kind === "video" ||
     /\.(mp4|mov|m4v|webm|mkv)(?:[?#]|$)/i.test(data.media_url || "");
@@ -1342,7 +1350,11 @@ export function IssueModal({ data, onClose, onSave }) {
               <p className="issue-location">
                 <MapPin size={15} /> {data.location} · {coordinates}
               </p>
-              <IssueAddress issue={data} linkToMap />
+              <IssueAddress
+                issue={data}
+                onOpenMap={openLocationMap}
+                onAddressChange={setLocationMapAddress}
+              />
             </div>
           </div>
           <div className="issue-modal-metadata" aria-label="Report information">
@@ -1964,6 +1976,15 @@ export function IssueModal({ data, onClose, onSave }) {
               </p>
             </div>
           </div>,
+          document.body,
+        )}
+      {locationMapOpen &&
+        createPortal(
+          <IssueLocationMapModal
+            issue={data}
+            address={locationMapAddress}
+            onClose={closeLocationMap}
+          />,
           document.body,
         )}
     </div>

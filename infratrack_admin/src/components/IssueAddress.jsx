@@ -1,34 +1,17 @@
 import { useEffect, useState } from "react";
 import {
-  buildIssueMapUrl,
   formatReverseGeocodedAddress,
+  getIssueCoordinates,
   reverseGeocodeCoordinates,
 } from "../mapSearch.js";
 
-export default function IssueAddress({ issue, linkToMap = false }) {
-  const latitude = Number(issue.latitude);
-  const longitude = Number(issue.longitude);
-  const hasCoordinateValues = [issue.latitude, issue.longitude].every(
-    (value) =>
-      (typeof value === "number" || typeof value === "string") &&
-      String(value).trim() !== "",
-  );
-  const hasCoordinates =
-    hasCoordinateValues &&
-    issue.latitude != null &&
-    issue.latitude !== "" &&
-    issue.longitude != null &&
-    issue.longitude !== "" &&
-    Number.isFinite(latitude) &&
-    Number.isFinite(longitude) &&
-    Math.abs(latitude) <= 90 &&
-    Math.abs(longitude) <= 180;
+export default function IssueAddress({ issue, onOpenMap, onAddressChange }) {
+  const coordinates = getIssueCoordinates(issue.latitude, issue.longitude);
+  const [latitude, longitude] = coordinates ?? [Number.NaN, Number.NaN];
+  const hasCoordinates = Boolean(coordinates);
   const cacheKey = hasCoordinates
     ? `${latitude.toFixed(7)},${longitude.toFixed(7)}`
     : "no-coordinates";
-  const mapUrl = linkToMap
-    ? buildIssueMapUrl(issue.latitude, issue.longitude)
-    : null;
   const [lookup, setLookup] = useState(null);
 
   useEffect(() => {
@@ -83,22 +66,25 @@ export default function IssueAddress({ issue, linkToMap = false }) {
     addressText = currentLookup.address.text;
   }
 
+  useEffect(() => {
+    onAddressChange?.(addressText);
+  }, [addressText, onAddressChange]);
+
   return (
     <small
       className="issue-address-detail"
       aria-live="polite"
       title={currentLookup.message}
     >
-      {mapUrl ? (
-        <a
+      {onOpenMap && hasCoordinates ? (
+        <button
+          type="button"
           className="issue-address-map-link"
-          href={mapUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Open report location in OpenStreetMap: ${addressText}`}
+          onClick={onOpenMap}
+          aria-label={`Open report location map for ${addressText}`}
         >
-          {addressText}
-        </a>
+          {addressText} <span aria-hidden="true">· Open map</span>
+        </button>
       ) : (
         addressText
       )}

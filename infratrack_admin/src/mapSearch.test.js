@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  buildIssueMapUrl,
   formatReverseGeocodedAddress,
+  getIssueCoordinates,
   reverseGeocodeCoordinates,
   searchAddressLocations,
 } from "./mapSearch.js";
@@ -91,16 +91,17 @@ test("returns no address when the map has no street or locality details", () => 
   assert.equal(formatReverseGeocodedAddress({ address: {} }), null);
 });
 
-test("builds a map link with the report coordinates pinned", () => {
-  assert.equal(
-    buildIssueMapUrl(6.95323, 126.21224),
-    "https://www.openstreetmap.org/?mlat=6.95323&mlon=126.21224#map=18/6.95323/126.21224",
+test("normalizes valid report coordinates for the issue map", () => {
+  assert.deepEqual(
+    getIssueCoordinates("6.95323", "126.21224"),
+    [6.95323, 126.21224],
   );
 });
 
-test("does not build a map link without valid report coordinates", () => {
-  assert.equal(buildIssueMapUrl(null, 126.21224), null);
-  assert.equal(buildIssueMapUrl(91, 126.21224), null);
+test("rejects missing and out-of-range report coordinates for the issue map", () => {
+  assert.equal(getIssueCoordinates(null, 126.21224), null);
+  assert.equal(getIssueCoordinates(" ", 126.21224), null);
+  assert.equal(getIssueCoordinates(91, 126.21224), null);
 });
 
 test("reverse geocodes report coordinates with OpenStreetMap address details", async () => {
