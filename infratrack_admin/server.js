@@ -85,6 +85,7 @@ import {
   normalizeReportCategory,
   REPORT_CATEGORIES,
 } from "./reportCategories.js";
+import { aggregateReportHotspots } from "./reportHotspots.js";
 import {
   createPasswordResetCode,
   hashPasswordResetCode,
@@ -2801,21 +2802,12 @@ app.get("/api/analytics", async (req, res) => {
     SUM(status = 'Resolved') AS resolved FROM reports r WHERE ${where}`, whereParams);
   const [categoryRows] = await pool.query(`SELECT r.category AS name, COUNT(*) AS count FROM reports r WHERE ${where} GROUP BY r.category ORDER BY count DESC`, whereParams);
   const categories = aggregateReportCategories(categoryRows);
-  const [reportsForThemes] = await pool.query(`SELECT r.title, r.description, r.category FROM reports r WHERE ${where}`, whereParams);
+  const [reportsForThemes] = await pool.query(`SELECT r.title, r.description, r.category,
+    r.location, u.barangay AS reporter_barangay, r.latitude, r.longitude
+    FROM reports r LEFT JOIN users u ON u.id = r.reporter_id
+    WHERE ${where}`, whereParams);
   const reportThemes = analyzeReportThemes(reportsForThemes);
-  const [hotspots] = await pool.query(`SELECT location_reports.name,
-    SUM(location_reports.category_count) AS count,
-    GROUP_CONCAT(location_reports.category ORDER BY location_reports.category_count DESC SEPARATOR ', ') AS categories
-    FROM (
-      SELECT COALESCE(NULLIF(TRIM(r.location), ''), 'Location not specified') AS name,
-        r.category, COUNT(*) AS category_count
-      FROM reports r
-      WHERE ${where}
-      GROUP BY COALESCE(NULLIF(TRIM(r.location), ''), 'Location not specified'), r.category
-    ) AS location_reports
-    GROUP BY location_reports.name
-    ORDER BY count DESC
-    LIMIT 5`, whereParams);
+  const hotspots = aggregateReportHotspots(reportsForThemes);
   const [trend] = await pool.query(`SELECT DATE_FORMAT(r.created_at, ?) AS label, COUNT(*) AS count FROM reports r WHERE ${where} GROUP BY label ORDER BY label`, [settings.format, ...whereParams]);
   const [[ratings]] = await pool.query(`SELECT ROUND(AVG(rr.rating), 1) AS average, COUNT(*) AS total FROM report_ratings rr JOIN reports r ON r.id = rr.report_id WHERE rr.created_at >= DATE_SUB(NOW(), INTERVAL ${settings.interval})${reportScope.sql}`, whereParams);
   res.json({ period, periodLabel: settings.label, summary: { total: Number(summary.total || 0), reported: Number(summary.reported || 0), inProgress: Number(summary.in_progress || 0), resolved: Number(summary.resolved || 0) }, categories, themes: reportThemes, hotspots, trend, ratings: { average: Number(ratings.average || 0), total: Number(ratings.total || 0) } });

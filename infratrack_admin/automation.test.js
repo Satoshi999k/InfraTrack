@@ -18,6 +18,22 @@ test('mobile community feed resolves the issue location from report coordinates'
   assert.match(mobileIssueRoute, /reporterBarangay:\s*issue\.reporter_barangay/);
 });
 
+test('analytics hotspots resolve report locations from coordinates', async () => {
+  const server = await readFile(new URL('./server.js', import.meta.url), 'utf8');
+  const routeStart = server.indexOf('app.get("/api/analytics"');
+  const routeEnd = server.indexOf('app.get("/api/users"', routeStart);
+  const analyticsRoute = server.slice(routeStart, routeEnd);
+
+  assert.match(
+    analyticsRoute,
+    /SELECT r\.title,\s*r\.description,\s*r\.category,\s*r\.location,\s*u\.barangay AS reporter_barangay,\s*r\.latitude,\s*r\.longitude/,
+  );
+  assert.match(
+    analyticsRoute,
+    /aggregateReportHotspots\(reportsForThemes\)/,
+  );
+});
+
 test('duplicate detection catches same-issue reports in the same barangay', () => {
   const existing = {
     id: 42,
