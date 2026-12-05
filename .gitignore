@@ -22,3 +22,6 @@
 **/build/
 **/.flutter-plugins-dependencies
 **/.packages
+
+# Local worktrees
+.worktrees/
