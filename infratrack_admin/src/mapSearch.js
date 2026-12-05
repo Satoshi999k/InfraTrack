@@ -109,6 +109,7 @@ export function formatReverseGeocodedAddress(result) {
   }
 
   const locality = [
+    address.quarter,
     address.neighbourhood,
     address.suburb,
     address.village,

@@ -100,6 +100,19 @@ test("prefers the mapped locality over a nearby residential area name", () => {
   );
 });
 
+test("prefers the mapped quarter over a nested neighborhood", () => {
+  assert.deepEqual(
+    formatReverseGeocodedAddress({
+      address: {
+        neighbourhood: "Don Luis Village",
+        quarter: "Magapo",
+        suburb: "Sainz",
+      },
+    }),
+    { text: "Magapo", approximate: true },
+  );
+});
+
 test("does not present a residential area as a street when locality is missing", () => {
   assert.equal(
     formatReverseGeocodedAddress({
