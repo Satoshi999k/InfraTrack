@@ -1,3 +1,8 @@
+import {
+  barangayPolygons,
+  resolveReportLocation,
+} from "./barangay-boundaries.js";
+
 export function getAdvisoryScope(user, tableAlias = "advisories") {
   if (user?.role !== "barangay_staff") {
     return { sql: "", params: [], allows: () => true };
@@ -36,24 +41,65 @@ function normalizedBarangaySql(value) {
   return `TRIM(REPLACE(REPLACE(REPLACE(LOWER(TRIM(${value})), 'barangay ', ''), 'brgy. ', ''), 'brgy ', ''))`;
 }
 
-function isGenericCityLocation(value) {
-  const location = String(value ?? "").trim().toLowerCase();
-  return location === "" || location === "mati" || location === "mati city";
+function getPolygonSql(tableAlias, polygon) {
+  const points = polygon
+    .map(([latitude, longitude]) => `${longitude} ${latitude}`)
+    .join(", ");
+  return `ST_Contains(ST_GeomFromText('POLYGON((${points}))'), POINT(${tableAlias}.longitude, ${tableAlias}.latitude))`;
+}
+
+function getCoordinateBarangaySql(tableAlias, barangay) {
+  const entries = Object.entries(barangayPolygons);
+  const targetIndex = entries.findIndex(
+    ([name]) => normalizeBarangayName(name) === normalizeBarangayName(barangay),
+  );
+  if (targetIndex < 0) return "";
+
+  const [targetName, targetPolygon] = entries[targetIndex];
+  const targetPolygonSql = getPolygonSql(tableAlias, targetPolygon);
+  const allPolygonSql = entries
+    .map(([, polygon]) => getPolygonSql(tableAlias, polygon))
+    .join(" OR ");
+  const centroid = (polygon) =>
+    polygon.reduce(
+      (total, [latitude, longitude]) => [
+        total[0] + latitude / polygon.length,
+        total[1] + longitude / polygon.length,
+      ],
+      [0, 0],
+    );
+  const [targetLatitude, targetLongitude] = centroid(targetPolygon);
+  const targetDistance = `(POW(${tableAlias}.latitude - ${targetLatitude}, 2) + POW(${tableAlias}.longitude - ${targetLongitude}, 2))`;
+  const nearestConditions = entries
+    .filter(([name]) => name !== targetName)
+    .map(([name, polygon]) => {
+      const otherIndex = entries.findIndex(([entryName]) => entryName === name);
+      const [otherLatitude, otherLongitude] = centroid(polygon);
+      const otherDistance = `(POW(${tableAlias}.latitude - ${otherLatitude}, 2) + POW(${tableAlias}.longitude - ${otherLongitude}, 2))`;
+      return `${targetDistance} ${otherIndex < targetIndex ? "<" : "<="} ${otherDistance}`;
+    })
+    .join(" AND ");
+
+  return `(
+    (${targetPolygonSql})
+    OR (
+      ${tableAlias}.latitude BETWEEN 6.86 AND 7.05
+      AND ${tableAlias}.longitude BETWEEN 126.14 AND 126.35
+      AND NOT (${allPolygonSql})
+      AND ${nearestConditions}
+    )
+  )`;
 }
 
 export function reportMatchesBarangay(report, barangay) {
   if (!normalizeBarangayName(barangay)) return false;
-  const location = normalizeBarangayName(report?.location);
-  const hasCoordinates =
-    report?.latitude != null &&
-    report?.latitude !== "" &&
-    report?.longitude != null &&
-    report?.longitude !== "";
-  const reportBarangay =
-    isGenericCityLocation(report?.location) && !hasCoordinates
-    ? report?.reporter_barangay
-    : location;
-  return normalizeBarangayName(reportBarangay) === normalizeBarangayName(barangay);
+  const location = resolveReportLocation({
+    latitude: report?.latitude,
+    longitude: report?.longitude,
+    location: report?.location,
+    reporterBarangay: report?.reporter_barangay,
+  });
+  return normalizeBarangayName(location) === normalizeBarangayName(barangay);
 }
 
 export function getResidentScope(user, column = "u.barangay") {
@@ -76,11 +122,21 @@ export function getReportScope(user, tableAlias = "r") {
     return { sql: "", params: [], allows: () => true };
   }
 
+  const coordinateBarangaySql = getCoordinateBarangaySql(
+    tableAlias,
+    user.barangay,
+  );
+  const coordinateScope = coordinateBarangaySql
+    ? ` OR (${coordinateBarangaySql})`
+    : "";
+
   return {
     sql: ` AND (
       ${normalizedBarangaySql(`${tableAlias}.location`)} = ${normalizedBarangaySql("?")}
       OR (
-        LOWER(TRIM(${tableAlias}.location)) IN ('', 'mati', 'mati city')
+        LOWER(TRIM(${tableAlias}.location)) IN (
+          '', 'mati', 'mati city', 'mati city (barangay unverified)'
+        )
         AND ${tableAlias}.latitude IS NULL
         AND ${tableAlias}.longitude IS NULL
         AND EXISTS (
@@ -89,6 +145,7 @@ export function getReportScope(user, tableAlias = "r") {
             AND ${normalizedBarangaySql("report_owner.barangay")} = ${normalizedBarangaySql("?")}
         )
       )
+      ${coordinateScope}
     )`,
     params: [user.barangay, user.barangay],
     allows: (report) => reportMatchesBarangay(report, user.barangay),

@@ -131,6 +131,7 @@ test("report matching uses reporter barangay only for generic city locations", (
 
   assert.equal(scope.allows(reports[2]), true);
   assert.equal(scope.allows(reports[3]), false);
+  assert.match(scope.sql, /mati city \(barangay unverified\)/);
   assert.equal(
     scope.allows({
       location: "Brgy. Dawan",
@@ -148,4 +149,25 @@ test("report matching uses reporter barangay only for generic city locations", (
     false,
   );
   assert.match(scope.sql, /r\.latitude IS NULL/);
+});
+
+test("report matching routes generic city reports by GPS location, not reporter home", () => {
+  const centralScope = getReportScope({
+    role: "barangay_staff",
+    barangay: "Brgy. Central",
+  });
+  const dawanScope = getReportScope({
+    role: "barangay_staff",
+    barangay: "Brgy. Dawan",
+  });
+  const report = {
+    location: "Mati City",
+    latitude: 6.9632,
+    longitude: 126.2103,
+    reporter_barangay: "Brgy. Dawan",
+  };
+
+  assert.equal(centralScope.allows(report), true);
+  assert.equal(dawanScope.allows(report), false);
+  assert.match(centralScope.sql, /ST_Contains/);
 });
