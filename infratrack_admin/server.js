@@ -66,6 +66,10 @@ import {
 } from "./progressWorkflow.js";
 import { verificationApprovalNotification } from "./verificationNotifications.js";
 import {
+  createLguSupportRequest,
+  notifyLguSupportAdmins,
+} from "./lguSupportRequest.js";
+import {
   isNewsCarouselOnlyUpdate,
   validateNewsCarouselFeature,
 } from "./src/advisoryForm.js";
@@ -939,6 +943,7 @@ async function initializeDatabase() {
     location VARCHAR(255) NOT NULL DEFAULT 'Mati City', latitude DECIMAL(10,7), longitude DECIMAL(10,7),
     severity VARCHAR(30) NOT NULL DEFAULT 'Medium', status VARCHAR(40) NOT NULL DEFAULT 'Reported',
     duplicate_of INT UNSIGNED NULL, duplicate_reason VARCHAR(255) NULL, escalated_at TIMESTAMP NULL,
+    lgu_support_requested_at TIMESTAMP NULL, lgu_support_requested_by INT UNSIGNED NULL,
     reporter_id INT UNSIGNED NULL, assigned_team VARCHAR(160), resolution_note TEXT,
     progress_percentage TINYINT UNSIGNED NOT NULL DEFAULT 0,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -948,6 +953,8 @@ async function initializeDatabase() {
   await pool.query("ALTER TABLE reports ADD COLUMN IF NOT EXISTS duplicate_of INT UNSIGNED NULL");
   await pool.query("ALTER TABLE reports ADD COLUMN IF NOT EXISTS duplicate_reason VARCHAR(255) NULL");
   await pool.query("ALTER TABLE reports ADD COLUMN IF NOT EXISTS escalated_at TIMESTAMP NULL");
+  await pool.query("ALTER TABLE reports ADD COLUMN IF NOT EXISTS lgu_support_requested_at TIMESTAMP NULL");
+  await pool.query("ALTER TABLE reports ADD COLUMN IF NOT EXISTS lgu_support_requested_by INT UNSIGNED NULL");
   await pool.query("ALTER TABLE reports ADD COLUMN IF NOT EXISTS progress_percentage TINYINT UNSIGNED NOT NULL DEFAULT 0");
   await pool.query("ALTER TABLE reports ADD COLUMN IF NOT EXISTS ai_severity VARCHAR(30) NULL");
   await pool.query("ALTER TABLE reports ADD COLUMN IF NOT EXISTS ai_analysis VARCHAR(320) NULL");
@@ -3850,6 +3857,39 @@ app.post("/api/reports", async (req, res) => {
   await evaluateIssueAutomation(report);
   await writeAuditLog(req, { actorId: req.auth?.id ?? reporterId, action: "report_created", resourceType: "report", resourceId: id, details: { title, category: normalizedCategory, location: resolvedLocation } });
   res.status(201).json({ report });
+});
+app.post("/api/issues/:id/lgu-support-request", async (req, res) => {
+  if (req.auth.role !== "barangay_staff") {
+    return res.status(403).json({ error: "Barangay staff access required" });
+  }
+  const [rows] = await pool.query(
+    `SELECT r.*, u.barangay AS reporter_barangay
+     FROM reports r
+     LEFT JOIN users u ON u.id = r.reporter_id
+     WHERE r.public_id = ? OR r.id = ?`,
+    [req.params.id, Number(req.params.id)],
+  );
+  const report = rows[0];
+  if (!report) return res.status(404).json({ error: "Report not found" });
+  if (!getReportScope(req.auth).allows(report)) {
+    return res.status(403).json({
+      error: "You can only request LGU support for issues in your barangay",
+    });
+  }
+
+  const request = await createLguSupportRequest({
+    pool,
+    reportId: report.id,
+    requesterId: req.auth.id,
+    notify: notifyLguSupportAdmins,
+  });
+  res.json({
+    supportRequest: {
+      requestedAt: request.requestedAt,
+      requestedBy: request.requestedBy,
+    },
+    alreadyRequested: request.alreadyRequested,
+  });
 });
 app.patch("/api/issues/:id", async (req, res) => {
   const { status, assignedTeam, resolutionNote, severity, progressPercentage, progressNote, beforeMediaUrl, afterMediaUrl } = req.body ?? {};

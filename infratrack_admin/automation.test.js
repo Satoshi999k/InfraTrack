@@ -34,6 +34,51 @@ test('analytics hotspots resolve report locations from coordinates', async () =>
   );
 });
 
+test("LGU support request route is restricted to in-scope barangay staff", async () => {
+  const server = await readFile(new URL("./server.js", import.meta.url), "utf8");
+  const routeStart = server.indexOf(
+    'app.post("/api/issues/:id/lgu-support-request"',
+  );
+  const routeEnd = server.indexOf('app.patch("/api/issues/:id"', routeStart);
+  const supportRoute = server.slice(routeStart, routeEnd);
+
+  assert.notEqual(routeStart, -1);
+  assert.match(supportRoute, /req\.auth\.role !== "barangay_staff"/);
+  assert.match(supportRoute, /getReportScope\(req\.auth\)\.allows\(report\)/);
+  assert.match(supportRoute, /createLguSupportRequest/);
+  assert.match(supportRoute, /requesterId:\s*req\.auth\.id/);
+  assert.doesNotMatch(supportRoute, /SET\s+status\s*=|assigned_team\s*=/i);
+});
+
+test("barangay LGU support action shows request state and failures", async () => {
+  const app = await readFile(new URL("./src/App.jsx", import.meta.url), "utf8");
+  const modals = await readFile(
+    new URL("./src/components/Modals.jsx", import.meta.url),
+    "utf8",
+  );
+
+  assert.match(app, /onRequestLguSupport=\{async \(reportId\) =>/);
+  assert.match(
+    app,
+    /\/issues\/\$\{encodeURIComponent\(reportId\)\}\/lgu-support-request/,
+  );
+  assert.match(modals, /user\?\.role === "barangay_staff"/);
+  assert.match(modals, /Request LGU support/);
+  assert.match(modals, /LGU notified/);
+  assert.match(modals, /Could not notify LGU/);
+});
+
+test("LGU support notifications remain linked to the issue detail modal", async () => {
+  const app = await readFile(new URL("./src/App.jsx", import.meta.url), "utf8");
+
+  assert.match(app, /"lgu_support_request"/);
+  assert.match(
+    app,
+    /Number\(item\.id\)\s*===\s*Number\(notification\.report_id\)/,
+  );
+  assert.match(app, /setModal\(\{ type: "issue", \.\.\.issue \}\)/);
+});
+
 test('duplicate detection catches same-issue reports in the same barangay', () => {
   const existing = {
     id: 42,

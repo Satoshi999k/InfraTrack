@@ -403,9 +403,12 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
   const notifications = useMemo(() => {
     const alertNotifications = applicationNotifications
       .filter((notification) =>
-        ["new_report", "duplicate_issue", "priority_escalation"].includes(
-          notification.type,
-        ),
+        [
+          "new_report",
+          "duplicate_issue",
+          "priority_escalation",
+          "lgu_support_request",
+        ].includes(notification.type),
       )
       .map((notification) => ({
         ...notification,
@@ -1100,7 +1103,40 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
       {modal && (
         <Modal
           data={modal}
+          user={user}
           onClose={() => setModal(null)}
+          onRequestLguSupport={async (reportId) => {
+            const response = await apiFetch(
+              `/issues/${encodeURIComponent(reportId)}/lgu-support-request`,
+              { method: "POST" },
+            );
+            const result = await response.json();
+            if (!response.ok) {
+              throw new Error(result.error || "Could not notify LGU.");
+            }
+            const supportRequest = result.supportRequest;
+            if (!supportRequest?.requestedAt) {
+              throw new Error("Could not confirm the LGU support request.");
+            }
+            const requestMetadata = {
+              lgu_support_requested_at: supportRequest.requestedAt,
+              lgu_support_requested_by: supportRequest.requestedBy,
+            };
+            setIssues((current) =>
+              current.map((issue) =>
+                Number(issue.id) === Number(reportId)
+                  ? { ...issue, ...requestMetadata }
+                  : issue,
+              ),
+            );
+            setModal((current) =>
+              current?.type === "issue" &&
+              Number(current.id) === Number(reportId)
+                ? { ...current, ...requestMetadata }
+                : current,
+            );
+            return result;
+          }}
           onUserVerification={async (decision) => {
             const response = await apiFetch(
               `/users/${modal.user.id}/verification`,

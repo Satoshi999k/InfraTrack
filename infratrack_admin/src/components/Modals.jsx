@@ -63,8 +63,10 @@ import { createVerificationImagePreview } from "../verificationImagePreview.js";
 
 export function Modal({
   data,
+  user,
   onClose,
   onSave,
+  onRequestLguSupport,
   onUserSave,
   onUserVerification,
   onFetchUserReports,
@@ -88,7 +90,15 @@ export function Modal({
         <AdvisoryEngagementModal data={data} onClose={onClose} />
       </AdvisoryEngagementErrorBoundary>
     );
-  return <IssueModal data={data} onClose={onClose} onSave={onSave} />;
+  return (
+    <IssueModal
+      data={data}
+      user={user}
+      onClose={onClose}
+      onSave={onSave}
+      onRequestLguSupport={onRequestLguSupport}
+    />
+  );
 }
 
 class AdvisoryEngagementErrorBoundary extends Component {
@@ -963,7 +973,13 @@ function WalkInModal({ onClose, onSave }) {
   );
 }
 
-export function IssueModal({ data, onClose, onSave }) {
+export function IssueModal({
+  data,
+  user,
+  onClose,
+  onSave,
+  onRequestLguSupport,
+}) {
   const reportBarangay = normalizeBarangayName(data.location);
   const reporterBarangay = normalizeBarangayName(data.reporter_barangay);
   const hasCrossBarangayReporter =
@@ -1018,6 +1034,7 @@ export function IssueModal({ data, onClose, onSave }) {
   const [validationError, setValidationError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [isArchiving, setIsArchiving] = useState(false);
+  const [isRequestingLguSupport, setIsRequestingLguSupport] = useState(false);
   const [beforePhoto, setBeforePhoto] = useState(data.media_url || "");
   const [afterPhoto, setAfterPhoto] = useState(data.resolution_media_url || "");
   const [isUploadingBeforePhoto, setIsUploadingBeforePhoto] = useState(false);
@@ -1179,6 +1196,28 @@ export function IssueModal({ data, onClose, onSave }) {
     } finally {
       setIsSaving(false);
       setIsArchiving(false);
+    }
+  };
+
+  const requestLguSupport = async () => {
+    if (isRequestingLguSupport || data.lgu_support_requested_at) return;
+    if (!onRequestLguSupport) {
+      setValidationError("Could not notify LGU. Try again later.");
+      return;
+    }
+
+    setIsRequestingLguSupport(true);
+    setValidationError("");
+    try {
+      await onRequestLguSupport(data.id);
+    } catch (requestError) {
+      setValidationError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Could not notify LGU.",
+      );
+    } finally {
+      setIsRequestingLguSupport(false);
     }
   };
 
@@ -1898,6 +1937,27 @@ export function IssueModal({ data, onClose, onSave }) {
             </p>
           )}
           <div className="issue-modal-footer-actions">
+            {user?.role === "barangay_staff" && (
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => void requestLguSupport()}
+                disabled={
+                  Boolean(data.lgu_support_requested_at) ||
+                  isRequestingLguSupport ||
+                  isSaving ||
+                  isUploadingBeforePhoto ||
+                  isUploadingAfterPhoto
+                }
+              >
+                <Bell size={16} />
+                {data.lgu_support_requested_at
+                  ? "LGU notified"
+                  : isRequestingLguSupport
+                    ? "Notifying LGU..."
+                    : "Request LGU support"}
+              </button>
+            )}
             <button
               type="button"
               className="secondary-button danger-button"
