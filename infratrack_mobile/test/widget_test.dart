@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:infatrack/api_service.dart';
+import 'package:infatrack/appearance_preferences.dart';
 import 'package:infatrack/main.dart';
 
 import 'infra_localized_test_app.dart';
@@ -212,6 +213,68 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('chatbot surfaces and text use dark theme colors', (
+    WidgetTester tester,
+  ) async {
+    const appearance = InfraAppearance(theme: 'dark');
+    await tester.pumpWidget(
+      infraLocalizedTestApp(
+        home: const ChatbotPage(),
+        theme: buildInfraTheme(appearance, Brightness.light),
+        darkTheme: buildInfraTheme(appearance, Brightness.dark),
+        themeMode: ThemeMode.dark,
+      ),
+    );
+
+    final introCard = tester.widget<Container>(
+      find
+          .ancestor(
+            of: find.textContaining('Good to see you,'),
+            matching: find.byType(Container),
+          )
+          .first,
+    );
+    expect((introCard.decoration! as BoxDecoration).color, infraDarkSurface);
+    expect(
+      tester.widget<Text>(find.textContaining('Good to see you,')).style?.color,
+      infraDarkText,
+    );
+
+    final welcomeMessage = tester.widget<Container>(
+      find
+          .ancestor(
+            of: find.textContaining('I can help you track reports'),
+            matching: find.byType(Container),
+          )
+          .first,
+    );
+    expect(
+      (welcomeMessage.decoration! as BoxDecoration).color,
+      infraDarkSurface,
+    );
+    expect(
+      tester
+          .widget<Text>(find.textContaining('I can help you track reports'))
+          .style
+          ?.color,
+      infraDarkText,
+    );
+
+    final firstChip = tester.widget<ActionChip>(find.byType(ActionChip).first);
+    expect(firstChip.backgroundColor, infraDarkControl);
+    expect(firstChip.side?.color, infraDarkBorder);
+
+    final composer = tester.widget<Container>(
+      find
+          .ancestor(
+            of: find.byType(TextField),
+            matching: find.byType(Container),
+          )
+          .first,
+    );
+    expect((composer.decoration! as BoxDecoration).color, infraDarkSurface);
   });
 
   testWidgets('chat composer grows to multiple lines for longer messages', (

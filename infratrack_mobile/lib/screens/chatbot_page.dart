@@ -137,10 +137,12 @@ class _ChatbotPageState extends State<ChatbotPage> {
               children: [
                 const _ChatIntro(),
                 const SizedBox(height: 18),
-                const Text(
+                Text(
                   'SUGGESTED QUESTIONS',
                   style: TextStyle(
-                    color: inkSoft,
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? infraDarkMutedText
+                        : inkSoft,
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1,
@@ -160,13 +162,25 @@ class _ChatbotPageState extends State<ChatbotPage> {
                             (prompt) => ActionChip(
                               label: Text(prompt),
                               onPressed: () => _send(prompt),
-                              backgroundColor: Colors.white.withValues(
-                                alpha: .78,
+                              backgroundColor:
+                                  Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? infraDarkControl
+                                  : Colors.white.withValues(alpha: .78),
+                              side: BorderSide(
+                                color:
+                                    Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? infraDarkBorder
+                                    : line,
                               ),
-                              side: const BorderSide(color: line),
                               shape: const StadiumBorder(),
-                              labelStyle: const TextStyle(
-                                color: navy,
+                              labelStyle: TextStyle(
+                                color:
+                                    Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? infraDarkText
+                                    : navy,
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -255,94 +269,122 @@ class _ChatIntro extends StatelessWidget {
   const _ChatIntro();
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      _BotAvatar(size: 104, welcome: true),
-      const SizedBox(width: 11),
-      Expanded(
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: .82),
-            borderRadius: const BorderRadius.only(
-              topRight: Radius.circular(18),
-              bottomLeft: Radius.circular(18),
-              bottomRight: Radius.circular(18),
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _BotAvatar(size: 104, welcome: true),
+        const SizedBox(width: 11),
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: dark
+                  ? infraDarkSurface
+                  : Colors.white.withValues(alpha: .82),
+              borderRadius: const BorderRadius.only(
+                topRight: Radius.circular(18),
+                bottomLeft: Radius.circular(18),
+                bottomRight: Radius.circular(18),
+              ),
+              border: Border.all(
+                color: dark
+                    ? infraDarkBorder
+                    : Colors.white.withValues(alpha: .9),
+              ),
             ),
-            border: Border.all(color: Colors.white.withValues(alpha: .9)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Good to see you, ${ApiService.currentUser?['name'] ?? 'neighbor'}',
-                style: TextStyle(
-                  color: navy,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 13,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Good to see you, ${ApiService.currentUser?['name'] ?? 'neighbor'}',
+                  style: TextStyle(
+                    color: dark ? infraDarkText : navy,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 5),
-              const Text(
-                'I’m your local infrastructure guide. Ask me anything about reports and city services.',
-                style: TextStyle(color: inkSoft, fontSize: 11, height: 1.4),
-              ),
-            ],
+                const SizedBox(height: 5),
+                Text(
+                  'I’m your local infrastructure guide. Ask me anything about reports and city services.',
+                  style: TextStyle(
+                    color: dark ? infraDarkMutedText : inkSoft,
+                    fontSize: 11,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 class _MessageBubble extends StatelessWidget {
   const _MessageBubble({required this.message});
   final _ChatMessage message;
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: message.fromUser ? Alignment.centerRight : Alignment.centerLeft,
-    child: Container(
-      constraints: const BoxConstraints(maxWidth: 290),
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-      decoration: BoxDecoration(
-        color: message.fromUser ? navy : Colors.white.withValues(alpha: .84),
-        borderRadius: BorderRadius.only(
-          topLeft: const Radius.circular(17),
-          topRight: const Radius.circular(17),
-          bottomLeft: Radius.circular(message.fromUser ? 17 : 4),
-          bottomRight: Radius.circular(message.fromUser ? 4 : 17),
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Align(
+      alignment: message.fromUser
+          ? Alignment.centerRight
+          : Alignment.centerLeft,
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 290),
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        decoration: BoxDecoration(
+          color: message.fromUser
+              ? (dark ? teal : navy)
+              : (dark ? infraDarkSurface : Colors.white.withValues(alpha: .84)),
+          borderRadius: BorderRadius.only(
+            topLeft: const Radius.circular(17),
+            topRight: const Radius.circular(17),
+            bottomLeft: Radius.circular(message.fromUser ? 17 : 4),
+            bottomRight: Radius.circular(message.fromUser ? 4 : 17),
+          ),
+          border: message.fromUser
+              ? null
+              : Border.all(
+                  color: dark
+                      ? infraDarkBorder
+                      : Colors.white.withValues(alpha: .9),
+                ),
         ),
-        border: message.fromUser
-            ? null
-            : Border.all(color: Colors.white.withValues(alpha: .9)),
-      ),
-      child: Column(
-        crossAxisAlignment: message.fromUser
-            ? CrossAxisAlignment.end
-            : CrossAxisAlignment.start,
-        children: [
-          Text(
-            message.text,
-            style: TextStyle(
-              color: message.fromUser ? Colors.white : ink,
-              fontSize: 11,
-              height: 1.4,
+        child: Column(
+          crossAxisAlignment: message.fromUser
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.start,
+          children: [
+            Text(
+              message.text,
+              style: TextStyle(
+                color: message.fromUser
+                    ? Colors.white
+                    : (dark ? infraDarkText : ink),
+                fontSize: 11,
+                height: 1.4,
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            message.time,
-            style: TextStyle(
-              color: message.fromUser ? Colors.white60 : inkSoft,
-              fontSize: 9,
+            const SizedBox(height: 4),
+            Text(
+              message.time,
+              style: TextStyle(
+                color: message.fromUser
+                    ? Colors.white60
+                    : (dark ? infraDarkMutedText : inkSoft),
+                fontSize: 9,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _Composer extends StatelessWidget {
@@ -350,48 +392,57 @@ class _Composer extends StatelessWidget {
   final TextEditingController controller;
   final VoidCallback onSend;
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-    decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: .82),
-      border: Border(
-        top: BorderSide(color: Colors.white.withValues(alpha: .9)),
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+      decoration: BoxDecoration(
+        color: dark ? infraDarkSurface : Colors.white.withValues(alpha: .82),
+        border: Border(
+          top: BorderSide(
+            color: dark ? infraDarkBorder : Colors.white.withValues(alpha: .9),
+          ),
+        ),
       ),
-    ),
-    child: Row(
-      children: [
-        Expanded(
-          child: TextField(
-            controller: controller,
-            maxLength: 2000,
-            minLines: 1,
-            maxLines: 5,
-            keyboardType: TextInputType.multiline,
-            textCapitalization: TextCapitalization.sentences,
-            textInputAction: TextInputAction.newline,
-            decoration: InputDecoration(
-              counterText: '',
-              hintText: AppLocalizations.of(context).assistantPrompt,
-              prefixIcon: Icon(Icons.edit_outlined, size: 18, color: inkSoft),
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 12,
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: controller,
+              maxLength: 2000,
+              minLines: 1,
+              maxLines: 5,
+              keyboardType: TextInputType.multiline,
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.newline,
+              decoration: InputDecoration(
+                counterText: '',
+                hintText: AppLocalizations.of(context).assistantPrompt,
+                prefixIcon: Icon(
+                  Icons.edit_outlined,
+                  size: 18,
+                  color: dark ? infraDarkMutedText : inkSoft,
+                ),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
               ),
             ),
           ),
-        ),
-        const SizedBox(width: 8),
-        Material(
-          color: clay,
-          shape: const CircleBorder(),
-          child: IconButton(
-            onPressed: onSend,
-            tooltip: AppLocalizations.of(context).sendMessage,
-            color: Colors.white,
-            icon: const Icon(Icons.arrow_upward),
+          const SizedBox(width: 8),
+          Material(
+            color: clay,
+            shape: const CircleBorder(),
+            child: IconButton(
+              onPressed: onSend,
+              tooltip: AppLocalizations.of(context).sendMessage,
+              color: Colors.white,
+              icon: const Icon(Icons.arrow_upward),
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }

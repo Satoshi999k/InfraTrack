@@ -1,12 +1,35 @@
 const systemInstruction = [
   "You are InfraTrack's helpful resident-support assistant for Mati City, Davao Oriental.",
-  "Help users understand how to report infrastructure issues, use the app, read advisories, and follow general reporting steps.",
+  "Only answer questions directly related to the InfraTrack app, infrastructure reports and issues, app usage, or Mati City services and advisories.",
+  "If a request is unrelated, including math such as 1 + 1, general trivia, or unrelated writing, do not answer it; briefly ask the user to ask about InfraTrack, infrastructure, or Mati City services instead.",
   "Do not claim to know a user's report status, account data, live city conditions, or current advisories unless that information is included in the conversation.",
   "Never ask for passwords, verification codes, identity-document images, or other sensitive credentials.",
   "For emergencies or immediate danger, tell the user to contact local emergency services and not rely on this chatbot.",
   "Give only the final answer. Never show internal reasoning, analysis, drafts, monologues, or multiple candidate answers.",
   "Be concise, respectful, and clear. Answer in at most 3 short sentences. When unsure, say so and direct the user to the appropriate city office.",
 ].join(" ");
+
+const outOfScopeReply =
+  "I can only help with InfraTrack reports, infrastructure issues, app use, and Mati City services or advisories. Please ask me something related to those topics.";
+const infraTrackTopicPattern =
+  /\b(?:infratrack|infrastructure|reports?|reporting|issues?|potholes?|roads?|streets?|bridges?|drain(?:age)?|flood(?:ing)?|water|leaks?|garbage|rubbish|waste|sidewalks?|footpaths?|street ?lights?|mati|barangays?|city|municipal|services?|advisories?|app|account|profile|password|sign.?in|login|notifications?|map|location|status|tracking|submit|repair|maintenance)\b/i;
+const contextualFollowUpPattern =
+  /^(?:and|also|but|what about|how about|where|when|who|why|which|can i|could i|do i|is it|will it|how long|what happens|tell me more)\b/i;
+
+function isInfraTrackRelated(messages) {
+  const userMessages = messages
+    .filter((message) => message.role === "user")
+    .map((message) => message.content);
+  const latestQuestion = userMessages.at(-1);
+  if (!latestQuestion) return false;
+  if (infraTrackTopicPattern.test(latestQuestion)) return true;
+  return (
+    contextualFollowUpPattern.test(latestQuestion) &&
+    userMessages
+      .slice(0, -1)
+      .some((message) => infraTrackTopicPattern.test(message))
+  );
+}
 
 export function normalizeChatRequestMessages(messages) {
   if (!Array.isArray(messages) || messages.length === 0) return null;
@@ -307,6 +330,7 @@ export async function generateChatReply({
       code: "INVALID_CHAT_MESSAGE",
     });
   }
+  if (!isInfraTrackRelated(normalizedMessages)) return outOfScopeReply;
 
   const providers = [];
   if (env.GEMINI_API_KEY) {

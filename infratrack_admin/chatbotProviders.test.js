@@ -43,6 +43,47 @@ test("rejects oversized user messages but safely truncates assistant context", (
   );
 });
 
+test("redirects unrelated questions without contacting an AI provider", async () => {
+  let providerCalled = false;
+  for (const content of ["What is 1 + 1?", "Tell me a joke."]) {
+    const reply = await generateChatReply({
+      messages: [{ role: "user", content }],
+      env: { GEMINI_API_KEY: "gemini-test" },
+      fetchImpl: async () => {
+        providerCalled = true;
+        assert.fail("Unrelated questions should not reach an AI provider.");
+      },
+    });
+
+    assert.equal(
+      reply,
+      "I can only help with InfraTrack reports, infrastructure issues, app use, and Mati City services or advisories. Please ask me something related to those topics.",
+    );
+  }
+  assert.equal(providerCalled, false);
+});
+
+test("keeps contextual follow-up questions about a report in scope", async () => {
+  const reply = await generateChatReply({
+    messages: [
+      { role: "user", content: "How do I report a pothole?" },
+      { role: "assistant", content: "Submit it using Report an Issue." },
+      { role: "user", content: "Where can I see it?" },
+    ],
+    env: { GEMINI_API_KEY: "gemini-test" },
+    fetchImpl: async () => ({
+      ok: true,
+      json: async () => ({
+        candidates: [
+          { content: { parts: [{ text: "Check the My Reports section." }] } },
+        ],
+      }),
+    }),
+  });
+
+  assert.equal(reply, "Check the My Reports section.");
+});
+
 test("uses Gemini as the primary chatbot provider", async () => {
   const requests = [];
   const reply = await generateChatReply({
