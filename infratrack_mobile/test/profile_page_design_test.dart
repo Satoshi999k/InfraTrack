@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:infatrack/api_service.dart';
+import 'package:infatrack/appearance_preferences.dart';
 import 'package:infatrack/infratrack_localizations.dart';
 import 'package:infatrack/language_preferences.dart';
 import 'package:infatrack/main.dart';
@@ -14,13 +15,15 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'profile layout stays readable on narrow screens and opens verification',
+    'profile stays readable in dark mode and opens verification on narrow screens',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(320, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
+      const appearance = InfraAppearance(theme: 'dark');
+      final darkTheme = buildInfraTheme(appearance, Brightness.dark);
       SharedPreferences.setMockInitialValues({});
       final originalClientFactory = ApiService.httpClientFactory;
       ApiService.httpClientFactory = () => MockClient((request) async {
@@ -73,6 +76,9 @@ void main() {
         await ApiService.login('resident@example.test', 'test-password');
         await tester.pumpWidget(
           MaterialApp(
+            theme: darkTheme,
+            darkTheme: darkTheme,
+            themeMode: ThemeMode.dark,
             localizationsDelegates: infraLocalizationsDelegates,
             supportedLocales: infraSupportedLocales,
             home: const Scaffold(body: ProfilePage()),
@@ -85,6 +91,34 @@ void main() {
         expect(find.text('Language'), findsOneWidget);
         expect(find.text('Active account'), findsOneWidget);
         expect(find.text('Verification in review'), findsOneWidget);
+        final statusMaterials = tester.widgetList<Material>(
+          find.ancestor(
+            of: find.text('Verification in review'),
+            matching: find.byType(Material),
+          ),
+        );
+        expect(
+          statusMaterials.any(
+            (material) => material.color == darkTheme.colorScheme.surface,
+          ),
+          isTrue,
+        );
+        expect(
+          tester.widget<Text>(find.text('Verification in review')).style?.color,
+          darkTheme.colorScheme.onSurface,
+        );
+        expect(
+          tester
+              .widget<Text>(
+                find.text(
+                  'Your documents are being reviewed. We’ll update you when there’s a decision.',
+                ),
+              )
+              .style
+              ?.color,
+          darkTheme.colorScheme.onSurfaceVariant,
+        );
+        expect(find.byIcon(Icons.smart_toy_outlined), findsOneWidget);
         expect(find.text('IN REVIEW'), findsOneWidget);
         expect(find.text('YOUR ACTIVITY'), findsOneWidget);
         expect(find.text('YOUR COMMUNITY IMPACT'), findsOneWidget);

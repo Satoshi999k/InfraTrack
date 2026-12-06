@@ -1278,6 +1278,7 @@ class _VerificationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final status = verification.toLowerCase();
     final verified = status == 'verified';
     final pending = status.contains('pending');
@@ -1324,7 +1325,7 @@ class _VerificationCard extends StatelessWidget {
         : 'NOT VERIFIED';
 
     return Material(
-      color: Colors.white,
+      color: theme.colorScheme.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: accent.withValues(alpha: .25)),
@@ -1357,7 +1358,7 @@ class _VerificationCard extends StatelessWidget {
                         Text(
                           title,
                           style: infraHeading(
-                            color: navy,
+                            color: theme.colorScheme.onSurface,
                             fontSize: 14,
                             weight: FontWeight.w800,
                           ),
@@ -1365,8 +1366,8 @@ class _VerificationCard extends StatelessWidget {
                         const SizedBox(height: 5),
                         Text(
                           detail,
-                          style: const TextStyle(
-                            color: inkSoft,
+                          style: TextStyle(
+                            color: theme.colorScheme.onSurfaceVariant,
                             fontSize: 11,
                             height: 1.4,
                           ),
@@ -1405,17 +1406,17 @@ class _VerificationCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.end,
-                      style: const TextStyle(
-                        color: teal,
+                      style: TextStyle(
+                        color: theme.colorScheme.primary,
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
                   const SizedBox(width: 5),
-                  const Icon(
+                  Icon(
                     Icons.arrow_forward_rounded,
-                    color: teal,
+                    color: theme.colorScheme.primary,
                     size: 16,
                   ),
                 ],
@@ -1517,7 +1518,7 @@ class _SettingsGroup extends StatelessWidget {
             onTap: onNotificationsTap,
           ),
           MenuRow(
-            icon: Icons.chat_outlined,
+            icon: Icons.smart_toy_outlined,
             title: localizations.chatbotAssistant,
             subtitle: localizations.chatbotSubtitle,
             badge: localizations.chatBadge,
