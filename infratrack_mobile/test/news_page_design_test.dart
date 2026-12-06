@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:infatrack/api_service.dart';
 import 'package:infatrack/appearance_preferences.dart';
 import 'package:infatrack/main.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'infra_localized_test_app.dart';
 
@@ -102,7 +103,9 @@ void main() {
       expect(find.text('Report updates'), findsOneWidget);
       expect(find.text('City advisories'), findsOneWidget);
       expect(find.text('Road repair on Rizal Street'), findsOneWidget);
+      expect(find.text('Mati City Government'), findsNWidgets(3));
       expect(find.text('Community equipment showcase'), findsNWidgets(2));
+      expect(find.text('Read more'), findsNWidgets(3));
       expect(find.text('ADVERTISEMENT'), findsOneWidget);
       expect(find.text('Emergency'), findsNothing);
       expect(find.text('MAINTENANCE'), findsOneWidget);
@@ -219,7 +222,7 @@ void main() {
               )
               .first,
         );
-        expect(advisoryMaterial.color, darkTheme.colorScheme.surface);
+        expect(advisoryMaterial.color, darkTheme.scaffoldBackgroundColor);
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());
         ApiService.httpClientFactory = originalClientFactory;
@@ -227,126 +230,152 @@ void main() {
     },
   );
 
-  testWidgets('city advisory opens full details with its comment thread', (
-    WidgetTester tester,
-  ) async {
-    final originalClientFactory = ApiService.httpClientFactory;
-    var socialRequestCount = 0;
-    ApiService.httpClientFactory = () => MockClient((request) async {
-      if (request.url.path.endsWith('/mobile/issues')) {
-        return http.Response(jsonEncode({'issues': []}), 200);
-      }
-      if (request.url.path.endsWith('/mobile/advisories')) {
-        return http.Response(
-          jsonEncode({
-            'advisories': [
-              {
+  testWidgets(
+    'city advisory comments open in a sheet while Read more opens full details',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final originalClientFactory = ApiService.httpClientFactory;
+      var socialRequestCount = 0;
+      ApiService.httpClientFactory = () => MockClient((request) async {
+        if (request.url.path.endsWith('/mobile/issues')) {
+          return http.Response(jsonEncode({'issues': []}), 200);
+        }
+        if (request.url.path.endsWith('/mobile/advisories')) {
+          return http.Response(
+            jsonEncode({
+              'advisories': [
+                {
+                  ..._advisory(31, 'Full city advisory', 'gen'),
+                  'message':
+                      'First paragraph.\n\nAdditional important details.',
+                  'reaction_count': 4,
+                  'user_has_reacted': false,
+                },
+              ],
+            }),
+            200,
+          );
+        }
+        if (request.url.path.endsWith('/mobile/advisories/31/social')) {
+          socialRequestCount++;
+          return http.Response(
+            jsonEncode({
+              'advisory': {
                 ..._advisory(31, 'Full city advisory', 'gen'),
                 'message': 'First paragraph.\n\nAdditional important details.',
-                'reaction_count': 4,
-                'user_has_reacted': false,
               },
-            ],
-          }),
-          200,
+              'reaction_count': 4,
+              'user_has_reacted': false,
+              'comments': [
+                {
+                  'id': 1,
+                  'author_name': 'Mati Resident',
+                  'body': 'Thank you for sharing this update.',
+                  'created_at': '2026-10-21T02:30:00.000Z',
+                },
+                {
+                  'id': 2,
+                  'parent_comment_id': 1,
+                  'author_name': 'City Administrator',
+                  'body': '@Mati Resident We are following up.',
+                  'created_at': '2026-10-21T03:30:00.000Z',
+                },
+              ],
+            }),
+            200,
+          );
+        }
+        return http.Response('{}', 404);
+      });
+
+      try {
+        await tester.pumpWidget(infraLocalizedTestApp(home: const NewsPage()));
+        await tester.pumpAndSettle();
+
+        final commentIcon = find.byIcon(LucideIcons.messageCircle);
+        await tester.dragUntilVisible(
+          commentIcon,
+          find.byType(ListView).first,
+          const Offset(0, -500),
         );
-      }
-      if (request.url.path.endsWith('/mobile/advisories/31/social')) {
-        socialRequestCount++;
-        return http.Response(
-          jsonEncode({
-            'advisory': {
-              ..._advisory(31, 'Full city advisory', 'gen'),
-              'message': 'First paragraph.\n\nAdditional important details.',
-            },
-            'reaction_count': 4,
-            'user_has_reacted': false,
-            'comments': [
-              {
-                'id': 1,
-                'author_name': 'Mati Resident',
-                'body': 'Thank you for sharing this update.',
-                'created_at': '2026-10-21T02:30:00.000Z',
-              },
-              {
-                'id': 2,
-                'parent_comment_id': 1,
-                'author_name': 'City Administrator',
-                'body': '@Mati Resident We are following up.',
-                'created_at': '2026-10-21T03:30:00.000Z',
-              },
-            ],
-          }),
-          200,
+        expect(commentIcon, findsOneWidget);
+        await tester.tap(commentIcon);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(BottomSheet), findsOneWidget);
+        expect(find.text('Comments'), findsOneWidget);
+        expect(find.text('Thank you for sharing this update.'), findsOneWidget);
+        expect(find.byType(TextField), findsOneWidget);
+        expect(socialRequestCount, 1);
+
+        await tester.tapAt(const Offset(195, 80));
+        await tester.pumpAndSettle();
+
+        await tester.dragUntilVisible(
+          find.text('Read more'),
+          find.byType(ListView).first,
+          const Offset(0, -500),
         );
-      }
-      return http.Response('{}', 404);
-    });
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Read more'));
+        await tester.pumpAndSettle();
 
-    try {
-      await tester.pumpWidget(infraLocalizedTestApp(home: const NewsPage()));
-      await tester.pumpAndSettle();
-
-      await tester.dragUntilVisible(
-        find.text('Read more'),
-        find.byType(ListView).first,
-        const Offset(0, -500),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Read more'));
-      await tester.pumpAndSettle();
-
-      expect(socialRequestCount, 1);
-      expect(
-        find.textContaining('Additional important details.'),
-        findsOneWidget,
-      );
-      expect(find.text('Mati Resident'), findsOneWidget);
-      expect(find.text('Thank you for sharing this update.'), findsOneWidget);
-      expect(
-        find.textContaining(
-          '@Mati Resident We are following up.',
-          findRichText: true,
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('City Administrator'), findsOneWidget);
-      expect(find.text('4'), findsOneWidget);
-      expect(find.byType(TextField), findsOneWidget);
-      final nestedReply = find.byWidgetPredicate(
-        (widget) =>
-            widget is Container &&
-            widget.margin == const EdgeInsets.only(left: 24, bottom: 12),
-      );
-      expect(nestedReply, findsOneWidget);
-
-      final replyButton = find.widgetWithText(TextButton, 'Reply').first;
-      await tester.ensureVisible(replyButton);
-      await tester.pumpAndSettle();
-      await tester.tap(replyButton);
-      await tester.pumpAndSettle();
-      final commentField = tester.widget<TextField>(find.byType(TextField));
-      expect(commentField.controller!.text, '@Mati Resident ');
-
-      await tester.tap(find.byTooltip('Back'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Read more'));
-      await tester.pumpAndSettle();
-
-      expect(socialRequestCount, 2);
-      expect(
-        find.byWidgetPredicate(
+        expect(socialRequestCount, 2);
+        expect(
+          find.textContaining('Additional important details.'),
+          findsOneWidget,
+        );
+        expect(find.text('Mati Resident'), findsOneWidget);
+        expect(find.text('Thank you for sharing this update.'), findsOneWidget);
+        expect(
+          find.textContaining(
+            '@Mati Resident We are following up.',
+            findRichText: true,
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('City Administrator'), findsOneWidget);
+        expect(find.text('4'), findsOneWidget);
+        expect(find.byType(TextField), findsOneWidget);
+        final nestedReply = find.byWidgetPredicate(
           (widget) =>
               widget is Container &&
               widget.margin == const EdgeInsets.only(left: 24, bottom: 12),
-        ),
-        findsOneWidget,
-      );
-    } finally {
-      await tester.pumpWidget(const SizedBox.shrink());
-      ApiService.httpClientFactory = originalClientFactory;
-    }
-  });
+        );
+        expect(nestedReply, findsOneWidget);
+
+        final replyButton = find.widgetWithText(TextButton, 'Reply').first;
+        await tester.ensureVisible(replyButton);
+        await tester.pumpAndSettle();
+        await tester.tap(replyButton);
+        await tester.pumpAndSettle();
+        final commentField = tester.widget<TextField>(find.byType(TextField));
+        expect(commentField.controller!.text, '@Mati Resident ');
+
+        await tester.tap(find.byTooltip('Back'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Read more'));
+        await tester.pumpAndSettle();
+
+        expect(socialRequestCount, 3);
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is Container &&
+                widget.margin == const EdgeInsets.only(left: 24, bottom: 12),
+          ),
+          findsOneWidget,
+        );
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        ApiService.httpClientFactory = originalClientFactory;
+      }
+    },
+  );
 
   testWidgets('failed advisory media offers retry instead of loading forever', (
     WidgetTester tester,

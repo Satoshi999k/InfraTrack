@@ -858,6 +858,29 @@ class _PublicAdvisoryCardState extends State<_PublicAdvisoryCard> {
     }
   }
 
+  Future<void> _openComments() => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: Theme.of(context).colorScheme.surface,
+    barrierColor: Colors.black54,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+    ),
+    clipBehavior: Clip.antiAlias,
+    builder: (context) => DraggableScrollableSheet(
+      initialChildSize: .76,
+      minChildSize: .48,
+      maxChildSize: .94,
+      expand: false,
+      builder: (context, scrollController) => AdvisoryDetailsPage(
+        advisory: widget.advisory,
+        commentsOnly: true,
+        commentsScrollController: scrollController,
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -893,12 +916,11 @@ class _PublicAdvisoryCardState extends State<_PublicAdvisoryCard> {
         ? 'Mati City-wide'
         : audienceValue;
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(19),
-        side: BorderSide(color: theme.colorScheme.outline),
-      ),
+      color: theme.scaffoldBackgroundColor,
+      elevation: 0,
+      margin: const EdgeInsets.only(bottom: 20),
+      shape: const RoundedRectangleBorder(),
+      surfaceTintColor: Colors.transparent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -907,120 +929,69 @@ class _PublicAdvisoryCardState extends State<_PublicAdvisoryCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (mediaUrl != null)
-                  _AdvisoryMedia(url: mediaUrl, kind: mediaKind),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(15, 14, 15, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  padding: const EdgeInsets.fromLTRB(2, 10, 2, 12),
+                  child: Row(
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: color.withValues(alpha: .1),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
+                      CircleAvatar(
+                        radius: 19,
+                        backgroundColor: theme.colorScheme.primary.withValues(
+                          alpha: .14,
+                        ),
+                        child: Icon(
+                          Icons.account_balance_rounded,
+                          color: theme.colorScheme.primary,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
                               children: [
-                                Icon(icon, color: color, size: 13),
-                                const SizedBox(width: 5),
-                                Text(
-                                  label,
-                                  style: TextStyle(
-                                    color: color,
-                                    fontSize: 8.5,
-                                    letterSpacing: .55,
-                                    fontWeight: FontWeight.w800,
+                                Flexible(
+                                  child: Text(
+                                    'Mati City Government',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: infraHeading(
+                                      color: theme.colorScheme.onSurface,
+                                      fontSize: 12.5,
+                                      weight: FontWeight.w800,
+                                    ),
                                   ),
+                                ),
+                                const SizedBox(width: 4),
+                                Icon(
+                                  Icons.verified_rounded,
+                                  color: theme.colorScheme.primary,
+                                  size: 15,
                                 ),
                               ],
                             ),
-                          ),
-                          const Spacer(),
-                          if (mediaKind != null)
-                            Icon(
-                              mediaKind == 'video'
-                                  ? Icons.play_circle_outline_rounded
-                                  : Icons.photo_outlined,
-                              color: muted,
-                              size: 17,
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        widget.advisory['title'] as String? ?? 'City advisory',
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: infraHeading(
-                          color: theme.colorScheme.onSurface,
-                          fontSize: 15,
-                          weight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 7),
-                      Text(
-                        widget.advisory['message'] as String? ?? '',
-                        maxLines: 5,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: muted,
-                          fontSize: 11.5,
-                          height: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Divider(height: 1, color: theme.dividerColor),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.location_on_outlined,
-                            color: teal,
-                            size: 14,
-                          ),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              audience,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            Text(
+                              'Official city update',
                               style: TextStyle(
                                 color: muted,
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w600,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
-                          ),
-                          if (date.isNotEmpty) ...[
-                            const SizedBox(width: 8),
-                            Icon(
-                              Icons.schedule_rounded,
-                              color: muted,
-                              size: 12,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              date,
-                              style: TextStyle(color: muted, fontSize: 9),
-                            ),
                           ],
-                        ],
+                        ),
                       ),
                     ],
                   ),
                 ),
+                if (mediaUrl != null)
+                  _AdvisoryMedia(url: mediaUrl, kind: mediaKind),
               ],
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+            padding: const EdgeInsets.fromLTRB(0, 3, 0, 0),
             child: Row(
               children: [
                 _AdvisoryReactionButton(
@@ -1029,10 +1000,10 @@ class _PublicAdvisoryCardState extends State<_PublicAdvisoryCard> {
                   busy: _reacting,
                   onPressed: _toggleReaction,
                 ),
-                const Spacer(),
+                const SizedBox(width: 4),
                 TextButton.icon(
-                  onPressed: widget.onTap,
-                  icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
+                  onPressed: _openComments,
+                  icon: const Icon(LucideIcons.messageCircle, size: 19),
                   label: Text(AppLocalizations.of(context).comment),
                   style: TextButton.styleFrom(
                     foregroundColor: muted,
@@ -1042,16 +1013,108 @@ class _PublicAdvisoryCardState extends State<_PublicAdvisoryCard> {
                     ),
                   ),
                 ),
-                TextButton(
-                  onPressed: widget.onTap,
-                  style: TextButton.styleFrom(
-                    foregroundColor: theme.colorScheme.primary,
-                    textStyle: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(2, 0, 2, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: .1),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(icon, color: color, size: 13),
+                          const SizedBox(width: 5),
+                          Text(
+                            label,
+                            style: TextStyle(
+                              color: color,
+                              fontSize: 8.5,
+                              letterSpacing: .55,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                  ],
+                ),
+                const SizedBox(height: 9),
+                Text(
+                  widget.advisory['title'] as String? ?? 'City advisory',
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: infraHeading(
+                    color: theme.colorScheme.onSurface,
+                    fontSize: 15,
+                    weight: FontWeight.w800,
                   ),
-                  child: Text(AppLocalizations.of(context).readMore),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  widget.advisory['message'] as String? ?? '',
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: muted, fontSize: 11.5, height: 1.5),
+                ),
+                const SizedBox(height: 9),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.location_on_outlined,
+                      color: teal,
+                      size: 14,
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        audience,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: muted,
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    if (date.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      Icon(Icons.schedule_rounded, color: muted, size: 12),
+                      const SizedBox(width: 4),
+                      Text(date, style: TextStyle(color: muted, fontSize: 9)),
+                    ],
+                  ],
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: widget.onTap,
+                    style: TextButton.styleFrom(
+                      alignment: Alignment.centerLeft,
+                      foregroundColor: theme.colorScheme.primary,
+                      minimumSize: const Size(0, 34),
+                      padding: EdgeInsets.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      textStyle: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    child: Text(AppLocalizations.of(context).readMore),
+                  ),
                 ),
               ],
             ),
@@ -1102,9 +1165,16 @@ class _AdvisoryReactionButton extends StatelessWidget {
 }
 
 class AdvisoryDetailsPage extends StatefulWidget {
-  const AdvisoryDetailsPage({super.key, required this.advisory});
+  const AdvisoryDetailsPage({
+    super.key,
+    required this.advisory,
+    this.commentsOnly = false,
+    this.commentsScrollController,
+  });
 
   final Map<String, dynamic> advisory;
+  final bool commentsOnly;
+  final ScrollController? commentsScrollController;
 
   @override
   State<AdvisoryDetailsPage> createState() => _AdvisoryDetailsPageState();
@@ -1301,6 +1371,189 @@ class _AdvisoryDetailsPageState extends State<AdvisoryDetailsPage> {
     ];
   }
 
+  Widget _buildCommentsSheet(ThemeData theme, Color muted) {
+    final comments = _loading && _comments.isEmpty
+        ? [
+            const Padding(
+              padding: EdgeInsets.all(28),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          ]
+        : _error != null && _comments.isEmpty
+        ? [_AdvisoryInlineError(message: _error!, onRetry: _loadSocial)]
+        : _comments.isEmpty
+        ? [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 18),
+              child: Column(
+                children: [
+                  Icon(Icons.forum_outlined, size: 30, color: muted),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Start the conversation',
+                    style: TextStyle(
+                      color: theme.colorScheme.onSurface,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    'Share a helpful comment about this city update.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: muted, fontSize: 12, height: 1.4),
+                  ),
+                ],
+              ),
+            ),
+          ]
+        : _buildCommentThreads();
+
+    return Scaffold(
+      backgroundColor: theme.colorScheme.surface,
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            const SizedBox(height: 10),
+            Container(
+              width: 38,
+              height: 4,
+              decoration: BoxDecoration(
+                color: muted.withValues(alpha: .55),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+              child: Text(
+                'Comments',
+                style: infraHeading(
+                  color: theme.colorScheme.onSurface,
+                  fontSize: 17,
+                  weight: FontWeight.w700,
+                ),
+              ),
+            ),
+            Divider(height: 1, color: theme.dividerColor),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: _loadSocial,
+                child: ListView(
+                  controller: widget.commentsScrollController,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
+                  children: comments,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: _buildCommentComposer(theme, muted),
+      ),
+    );
+  }
+
+  Widget _buildCommentComposer(ThemeData theme, Color muted) => Container(
+    padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
+    decoration: BoxDecoration(
+      color: theme.colorScheme.surface,
+      border: Border(top: BorderSide(color: theme.dividerColor)),
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (_replyingTo != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4, left: 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Replying to ${_replyingTo!['author_name'] ?? 'Resident'}',
+                    style: TextStyle(color: muted, fontSize: 11),
+                  ),
+                ),
+                IconButton(
+                  tooltip: AppLocalizations.of(context).cancelReply,
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () {
+                    setState(() => _replyingTo = null);
+                    _commentController.clear();
+                  },
+                  icon: const Icon(Icons.close_rounded, size: 17),
+                ),
+              ],
+            ),
+          ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _commentController,
+                focusNode: _commentFocusNode,
+                enabled: !_sending,
+                minLines: 1,
+                maxLines: 4,
+                maxLength: reportCommentMaxLength,
+                decoration: InputDecoration(
+                  hintText: ApiService.isSignedIn
+                      ? 'Write a comment...'
+                      : 'Sign in to comment',
+                  counterText: '',
+                  filled: true,
+                  fillColor: theme.scaffoldBackgroundColor,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 11,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(20),
+                    borderSide: BorderSide(color: theme.colorScheme.outline),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(20),
+                    borderSide: BorderSide(color: theme.colorScheme.outline),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(20),
+                    borderSide: BorderSide(
+                      color: theme.colorScheme.primary,
+                      width: 1.5,
+                    ),
+                  ),
+                ),
+                onSubmitted: (_) => _sendComment(),
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton.filled(
+              tooltip: ApiService.isSignedIn
+                  ? (_replyingTo == null ? 'Send comment' : 'Send reply')
+                  : 'Sign in',
+              onPressed: _sending ? null : _sendComment,
+              icon: _sending
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Icon(
+                      ApiService.isSignedIn
+                          ? Icons.send_rounded
+                          : Icons.login_rounded,
+                    ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -1317,6 +1570,8 @@ class _AdvisoryDetailsPageState extends State<AdvisoryDetailsPage> {
       _advisory['published_at']?.toString() ??
           _advisory['created_at']?.toString(),
     );
+    if (widget.commentsOnly) return _buildCommentsSheet(theme, muted);
+
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
@@ -1585,110 +1840,7 @@ class _AdvisoryDetailsPageState extends State<AdvisoryDetailsPage> {
                 ),
               ),
             ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surface,
-                border: Border(top: BorderSide(color: theme.dividerColor)),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (_replyingTo != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4, left: 10),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              'Replying to ${_replyingTo!['author_name'] ?? 'Resident'}',
-                              style: TextStyle(color: muted, fontSize: 11),
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: AppLocalizations.of(context).cancelReply,
-                            visualDensity: VisualDensity.compact,
-                            onPressed: () {
-                              setState(() => _replyingTo = null);
-                              _commentController.clear();
-                            },
-                            icon: const Icon(Icons.close_rounded, size: 17),
-                          ),
-                        ],
-                      ),
-                    ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _commentController,
-                          focusNode: _commentFocusNode,
-                          enabled: !_sending,
-                          minLines: 1,
-                          maxLines: 4,
-                          maxLength: reportCommentMaxLength,
-                          decoration: InputDecoration(
-                            hintText: ApiService.isSignedIn
-                                ? 'Write a comment...'
-                                : 'Sign in to comment',
-                            counterText: '',
-                            filled: true,
-                            fillColor: theme.scaffoldBackgroundColor,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 11,
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(20),
-                              borderSide: BorderSide(
-                                color: theme.colorScheme.outline,
-                              ),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(20),
-                              borderSide: BorderSide(
-                                color: theme.colorScheme.outline,
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(20),
-                              borderSide: BorderSide(
-                                color: theme.colorScheme.primary,
-                                width: 1.5,
-                              ),
-                            ),
-                          ),
-                          onSubmitted: (_) => _sendComment(),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      IconButton.filled(
-                        tooltip: ApiService.isSignedIn
-                            ? (_replyingTo == null
-                                  ? 'Send comment'
-                                  : 'Send reply')
-                            : 'Sign in',
-                        onPressed: _sending ? null : _sendComment,
-                        icon: _sending
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : Icon(
-                                ApiService.isSignedIn
-                                    ? Icons.send_rounded
-                                    : Icons.login_rounded,
-                              ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+            _buildCommentComposer(theme, muted),
           ],
         ),
       ),
