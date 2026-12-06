@@ -1433,6 +1433,17 @@ export function IssueModal({
                 <strong>{new Date(data.due_at).toLocaleString()}</strong>
               </div>
             )}
+            {data.lgu_support_requested_at && (
+              <div className="issue-modal-metadata-item support-request">
+                <span className="issue-modal-metadata-label">
+                  <Bell size={13} /> LGU support requested
+                </span>
+                <strong>Barangay staff requested support</strong>
+                <span className="issue-modal-metadata-detail">
+                  {new Date(data.lgu_support_requested_at).toLocaleString()}
+                </span>
+              </div>
+            )}
           </div>
           <div className="issue-modal-stats">
             <span>

@@ -2037,6 +2037,21 @@ a:focus-visible,
   line-height: 1.2;
   text-transform: uppercase;
 }
+.queue-support-request {
+  display: flex !important;
+  width: fit-content;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px !important;
+  padding: 3px 7px;
+  border: 1px solid rgba(27, 138, 131, 0.3);
+  border-radius: 999px;
+  background: rgba(27, 138, 131, 0.1);
+  color: var(--teal);
+  font-size: calc((10px) * var(--appearance-text-scale, 1));
+  font-weight: 700;
+  line-height: 1.2;
+}
 .queue-empty {
   display: grid;
   min-height: 190px;
@@ -10023,6 +10038,11 @@ tbody tr:last-child td {
 .issue-modal-metadata-item.sla.overdue .issue-modal-metadata-label,
 .issue-modal-metadata-item.sla.overdue strong {
   color: #9f3328;
+}
+
+.issue-modal-metadata-item.support-request .issue-modal-metadata-label,
+.issue-modal-metadata-item.support-request strong {
+  color: var(--teal);
 }
 
 .issue-modal-stats {

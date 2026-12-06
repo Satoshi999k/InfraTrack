@@ -1,4 +1,4 @@
-import { ChevronRight, Users, Video } from "lucide-react";
+import { Bell, ChevronRight, Users, Video } from "lucide-react";
 import { getIssueMediaPreview } from "../issuePreview.js";
 import IssueAddress from "./IssueAddress.jsx";
 
@@ -96,6 +96,12 @@ export default function IssueTable({
                           #{issue.public_id || issue.id} · {issue.location}
                         </small>
                         {showAddress && <IssueAddress issue={issue} />}
+                        {issue.lgu_support_requested_at && (
+                          <small className="queue-support-request">
+                            <Bell size={12} aria-hidden="true" />
+                            LGU support requested
+                          </small>
+                        )}
                         {!!automationFlags.length && (
                           <small className="queue-automation-flags">
                             {automationFlags.map((flag) => (
