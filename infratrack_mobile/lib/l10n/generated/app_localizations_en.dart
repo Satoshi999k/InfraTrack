@@ -359,6 +359,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmPassword => 'Confirm password';
 
   @override
+  String get passwordsMatch => 'Passwords match';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match';
+
+  @override
   String get repeatPasswordHint => 'Repeat your password';
 
   @override
@@ -729,6 +735,12 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
 
   @override
   String get confirmPassword => 'Confirm password';
+
+  @override
+  String get passwordsMatch => 'Passwords match';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match';
 
   @override
   String get repeatPasswordHint => 'Repeat your password';

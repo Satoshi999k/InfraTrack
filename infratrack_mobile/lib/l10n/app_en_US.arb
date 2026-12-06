@@ -136,6 +136,8 @@
   "passwordLabel": "Password",
   "passwordHint": "Min. 8 characters",
   "confirmPassword": "Confirm password",
+  "passwordsMatch": "Passwords match",
+  "passwordsDoNotMatch": "Passwords do not match",
   "repeatPasswordHint": "Repeat your password",
   "searchBarangays": "Search barangays",
   "idFront": "Front side",

@@ -364,6 +364,43 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                                     ),
                                   ),
                                 ),
+                                if (_confirmController.text.isNotEmpty) ...[
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        _confirmController.text ==
+                                                _passwordController.text
+                                            ? Icons.check_circle_outline
+                                            : Icons.error_outline,
+                                        size: 16,
+                                        color:
+                                            _confirmController.text ==
+                                                _passwordController.text
+                                            ? green
+                                            : red,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        _confirmController.text ==
+                                                _passwordController.text
+                                            ? AppLocalizations.of(context)
+                                                  .passwordsMatch
+                                            : AppLocalizations.of(context)
+                                                  .passwordsDoNotMatch,
+                                        style: TextStyle(
+                                          color:
+                                              _confirmController.text ==
+                                                  _passwordController.text
+                                              ? green
+                                              : red,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                                 const SizedBox(height: 8),
                                 Container(
                                   padding: const EdgeInsets.all(14),

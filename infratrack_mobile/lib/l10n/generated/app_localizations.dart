@@ -775,6 +775,18 @@ abstract class AppLocalizations {
   /// **'Confirm password'**
   String get confirmPassword;
 
+  /// No description provided for @passwordsMatch.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Passwords match'**
+  String get passwordsMatch;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Passwords do not match'**
+  String get passwordsDoNotMatch;
+
   /// No description provided for @repeatPasswordHint.
   ///
   /// In en_US, this message translates to:

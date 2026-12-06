@@ -364,6 +364,12 @@ class AppLocalizationsCeb extends AppLocalizations {
   String get confirmPassword => 'Kumpirmaha ang password';
 
   @override
+  String get passwordsMatch => 'Magkapareho ang mga password';
+
+  @override
+  String get passwordsDoNotMatch => 'Dili magkapareho ang mga password';
+
+  @override
   String get repeatPasswordHint => 'Isulod pag-usab ang password';
 
   @override
@@ -739,6 +745,12 @@ class AppLocalizationsCebPh extends AppLocalizationsCeb {
 
   @override
   String get confirmPassword => 'Kumpirmaha ang password';
+
+  @override
+  String get passwordsMatch => 'Magkapareho ang mga password';
+
+  @override
+  String get passwordsDoNotMatch => 'Dili magkapareho ang mga password';
 
   @override
   String get repeatPasswordHint => 'Isulod pag-usab ang password';

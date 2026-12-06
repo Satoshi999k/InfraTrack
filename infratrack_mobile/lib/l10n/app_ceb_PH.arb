@@ -136,6 +136,8 @@
   "passwordLabel": "Password",
   "passwordHint": "Labing menos 8 ka karakter",
   "confirmPassword": "Kumpirmaha ang password",
+  "passwordsMatch": "Magkapareho ang mga password",
+  "passwordsDoNotMatch": "Dili magkapareho ang mga password",
   "repeatPasswordHint": "Isulod pag-usab ang password",
   "searchBarangays": "Pangitaa ang mga barangay",
   "idFront": "Atubangan",

@@ -134,4 +134,57 @@ void main() {
     );
     expect(centralVerificationPage.barangay, 'Central');
   });
+
+  testWidgets(
+    'password confirmation shows live match status while fields stay obscured',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        infraLocalizedTestApp(home: const CreateAccountPage()),
+      );
+
+      final passwordFields = find.byType(TextFormField);
+      final passwordField = passwordFields.at(3);
+      final confirmField = passwordFields.at(4);
+      await tester.enterText(passwordField, 'StrongPass1');
+      await tester.enterText(confirmField, 'StrongPass2');
+      await tester.pump();
+
+      expect(find.text('Passwords do not match'), findsOneWidget);
+      expect(
+        tester
+            .widget<TextField>(
+              find.descendant(
+                of: passwordField,
+                matching: find.byType(TextField),
+              ),
+            )
+            .obscureText,
+        isTrue,
+      );
+      expect(
+        tester
+            .widget<TextField>(
+              find.descendant(
+                of: confirmField,
+                matching: find.byType(TextField),
+              ),
+            )
+            .obscureText,
+        isTrue,
+      );
+      await tester.enterText(confirmField, 'StrongPass1');
+      await tester.pump();
+      expect(find.text('Passwords match'), findsOneWidget);
+      expect(find.text('Passwords do not match'), findsNothing);
+
+      await tester.enterText(passwordField, 'DifferentPass1');
+      await tester.pump();
+      expect(find.text('Passwords do not match'), findsOneWidget);
+      expect(find.text('Passwords match'), findsNothing);
+    },
+  );
 }

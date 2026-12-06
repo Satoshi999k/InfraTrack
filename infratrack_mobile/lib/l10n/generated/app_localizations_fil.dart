@@ -365,6 +365,12 @@ class AppLocalizationsFil extends AppLocalizations {
   String get confirmPassword => 'Kumpirmahin ang password';
 
   @override
+  String get passwordsMatch => 'Magkatugma ang mga password';
+
+  @override
+  String get passwordsDoNotMatch => 'Hindi magkatugma ang mga password';
+
+  @override
   String get repeatPasswordHint => 'Ilagay muli ang password';
 
   @override
@@ -741,6 +747,12 @@ class AppLocalizationsFilPh extends AppLocalizationsFil {
 
   @override
   String get confirmPassword => 'Kumpirmahin ang password';
+
+  @override
+  String get passwordsMatch => 'Magkatugma ang mga password';
+
+  @override
+  String get passwordsDoNotMatch => 'Hindi magkatugma ang mga password';
 
   @override
   String get repeatPasswordHint => 'Ilagay muli ang password';

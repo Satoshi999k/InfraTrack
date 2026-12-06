@@ -136,6 +136,8 @@
   "passwordLabel": "Password",
   "passwordHint": "Hindi bababa sa 8 character",
   "confirmPassword": "Kumpirmahin ang password",
+  "passwordsMatch": "Magkatugma ang mga password",
+  "passwordsDoNotMatch": "Hindi magkatugma ang mga password",
   "repeatPasswordHint": "Ilagay muli ang password",
   "searchBarangays": "Maghanap ng barangay",
   "idFront": "Harap",
