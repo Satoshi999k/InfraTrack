@@ -2527,6 +2527,9 @@ app.post("/api/mobile/auth/password-reset/complete", async (req, res) => {
   });
 });
 
+app.get("/api/auth/session", (_req, res) => {
+  res.set("Cache-Control", "no-store").json({ ok: true });
+});
 app.post("/api/auth/logout", async (req, res) => {
   const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
   if (token) await pool.query("DELETE FROM admin_sessions WHERE token_hash = ?", [hashSessionToken(token)]);

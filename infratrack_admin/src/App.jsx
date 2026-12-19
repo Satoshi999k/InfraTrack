@@ -54,6 +54,11 @@ import {
   getStoredAuthSession,
   updateStoredAuthUser,
 } from "./authSession";
+import {
+  getInitialAuthStatus,
+  shouldRevokeAdminSession,
+  validateAdminSession,
+} from "./sessionValidation.js";
 import { canAccessAdminPage, getNavigationGroups } from "./roleNavigation";
 import { startVisiblePolling } from "./visiblePolling";
 import {
@@ -97,37 +102,92 @@ function Icon({ icon: IconComponent, size = 18 }) {
 export default function App() {
   useEffect(() => initializeAppearance(), []);
 
-  const [sessionExpired, setSessionExpired] = useState(false);
+  const [storedSession] = useState(getStoredAuthSession);
+  const [sessionStatus, setSessionStatus] = useState(() =>
+    getInitialAuthStatus(storedSession),
+  );
+  const [sessionCheckError, setSessionCheckError] = useState("");
+  const [sessionCheckAttempt, setSessionCheckAttempt] = useState(0);
   const [currentUser, setCurrentUser] = useState(() => {
-    const { user } = getStoredAuthSession();
-    return user;
+    return getInitialAuthStatus(storedSession) === "checking"
+      ? storedSession.user
+      : null;
   });
 
   useEffect(() => {
-    const handleSessionExpired = () => setSessionExpired(true);
+    const handleSessionExpired = () => setSessionStatus("expired");
     window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
     return () =>
       window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
   }, []);
 
+  useEffect(() => {
+    if (sessionStatus !== "checking") return undefined;
+    let active = true;
+
+    validateAdminSession()
+      .then((status) => {
+        if (!active) return;
+        setSessionCheckError("");
+        setSessionStatus(status);
+      })
+      .catch((error) => {
+        if (!active) return;
+        console.error("Unable to verify saved admin session:", error);
+        setSessionCheckError(
+          "We couldn't verify your saved session. Check your connection and try again.",
+        );
+        setSessionStatus("error");
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [sessionCheckAttempt, sessionStatus]);
+
   const handleLogin = (user) => {
-    setSessionExpired(false);
+    setSessionStatus("active");
     setCurrentUser(user);
   };
 
   const handleLogout = () => {
-    if (!sessionExpired) {
+    if (shouldRevokeAdminSession(sessionStatus)) {
       apiFetch("/auth/logout", { method: "POST" }).catch(() => {});
     }
     clearAuthSession();
-    setSessionExpired(false);
+    setSessionStatus("signed-out");
+    setSessionCheckError("");
     setCurrentUser(null);
+  };
+
+  const handleSessionCheckRetry = () => {
+    setSessionCheckError("");
+    setSessionStatus("checking");
+    setSessionCheckAttempt((attempt) => attempt + 1);
   };
 
   const handleUserUpdated = (user) => {
     updateStoredAuthUser(user);
     setCurrentUser(user);
   };
+
+  if (sessionStatus === "checking") {
+    return <SessionCheckScreen />;
+  }
+
+  if (sessionStatus === "error") {
+    return (
+      <SessionCheckScreen
+        error={sessionCheckError}
+        onRetry={handleSessionCheckRetry}
+        onSignIn={handleLogout}
+      />
+    );
+  }
+
+  if (sessionStatus === "expired") {
+    return <SessionExpiredDialog onConfirm={handleLogout} />;
+  }
 
   if (!currentUser) {
     return <Login onLogin={handleLogin} />;
@@ -138,8 +198,81 @@ export default function App() {
       user={currentUser}
       onLogout={handleLogout}
       onUserUpdated={handleUserUpdated}
-      sessionExpired={sessionExpired}
     />
+  );
+}
+
+function SessionCheckScreen({ error, onRetry, onSignIn }) {
+  return (
+    <main className="session-bootstrap-screen">
+      <section
+        className="session-bootstrap-card"
+        role={error ? "alert" : "status"}
+        aria-live="polite"
+      >
+        {error ? (
+          <>
+            <h1>Couldn't verify your session</h1>
+            <p>{error}</p>
+            <button
+              className="primary-button session-bootstrap-action"
+              type="button"
+              onClick={onRetry}
+            >
+              Try again
+            </button>
+            <button
+              className="secondary-button session-bootstrap-sign-in"
+              type="button"
+              onClick={onSignIn}
+            >
+              Sign in instead
+            </button>
+          </>
+        ) : (
+          <>
+            <span className="session-bootstrap-spinner" aria-hidden="true" />
+            <h1>Checking your session</h1>
+            <p>Please wait while InfraTrack verifies your sign-in.</p>
+          </>
+        )}
+      </section>
+    </main>
+  );
+}
+
+function SessionExpiredDialog({ onConfirm }) {
+  return (
+    <div className="modal-backdrop session-expired-backdrop">
+      <section
+        className="session-expired-dialog"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="session-expired-title"
+        aria-describedby="session-expired-description"
+      >
+        <div className="session-expired-icon">
+          <img
+            src="/session-expired-hourglass.png"
+            alt=""
+            aria-hidden="true"
+          />
+        </div>
+        <h2 id="session-expired-title">Your session has ended</h2>
+        <p id="session-expired-description">
+          For your security, please sign in again to continue using InfraTrack
+          Admin.
+        </p>
+        <button
+          className="primary-button session-expired-confirm"
+          type="button"
+          onClick={onConfirm}
+          autoFocus
+        >
+          Sign in again
+        </button>
+      </section>
+    </div>
   );
 }
 
@@ -170,7 +303,7 @@ async function fetchUserReports(residentId) {
   return data.reports ?? [];
 }
 
-function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
+function Dashboard({ user, onLogout, onUserUpdated }) {
   const userName = user.name || "Operations Team";
   const isBarangayStaff = user.role === "barangay_staff";
   const navGroups = getNavigationGroups(user.role);
@@ -215,7 +348,6 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
     setToast({ id: ++toastSequence.current, message, tone });
 
   useEffect(() => {
-    if (sessionExpired) return undefined;
     let active = true;
 
     const refreshDashboard = async () => {
@@ -326,7 +458,7 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
       stopIssuePolling();
       stopNotificationPolling();
     };
-  }, [isBarangayStaff, sessionExpired, user.id]);
+  }, [isBarangayStaff, user.id]);
 
   useEffect(() => {
     if (!residentsLoaded) return;
@@ -1048,7 +1180,7 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
         </header>
 
         <section className="content">
-          {apiError && !sessionExpired && (
+          {apiError && (
             <div
               role="alert"
               style={{
@@ -1268,34 +1400,6 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
             <CheckCircle2 size={18} />
           )}
           <span>{toast.message}</span>
-        </div>
-      )}
-      {sessionExpired && (
-        <div className="modal-backdrop session-expired-backdrop">
-          <section
-            className="session-expired-dialog"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="session-expired-title"
-            aria-describedby="session-expired-description"
-          >
-            <div className="session-expired-icon" aria-hidden="true">
-              <ShieldAlert size={27} strokeWidth={1.8} />
-            </div>
-            <h2 id="session-expired-title">Your session has ended</h2>
-            <p id="session-expired-description">
-              For your security, please sign in again to continue using
-              InfraTrack Admin.
-            </p>
-            <button
-              className="primary-button session-expired-confirm"
-              type="button"
-              onClick={onLogout}
-              autoFocus
-            >
-              OK
-            </button>
-          </section>
         </div>
       )}
     </div>
