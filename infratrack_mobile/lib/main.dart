@@ -335,11 +335,11 @@ class _ConnectionUnavailablePageState extends State<_ConnectionUnavailablePage>
             mainAxisSize: MainAxisSize.min,
             children: [
               Image.asset(
-                'assets/chatbot_character/chatbot_face/profile.png',
+                'assets/icons/no_internet.png',
                 width: 190,
                 height: 190,
                 fit: BoxFit.contain,
-                semanticLabel: 'InfraTrack mascot',
+                semanticLabel: 'No internet connection',
               ),
               const SizedBox(height: 18),
               Text(

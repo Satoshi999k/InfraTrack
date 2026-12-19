@@ -116,7 +116,7 @@ void main() {
     expect(tester.widget<FilterChip>(resolvedFilter).selected, isTrue);
   });
 
-  testWidgets('connection failure replaces app content with the mascot state', (
+  testWidgets('connection failure displays the offline illustration', (
     WidgetTester tester,
   ) async {
     ApiService.connectionIssue.value = 'Could not connect to InfraTrack. Check your internet connection and try again.';
@@ -126,6 +126,16 @@ void main() {
     expect(find.text('We can’t reach InfraTrack'), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName ==
+                'assets/icons/no_internet.png',
+      ),
+      findsOneWidget,
+    );
 
     ApiService.connectionIssue.value = null;
     await tester.pumpWidget(const SizedBox.shrink());
