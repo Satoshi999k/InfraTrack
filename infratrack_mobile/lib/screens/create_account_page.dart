@@ -86,396 +86,451 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFEAF4F0),
-    appBar: AppBar(
-      backgroundColor: Colors.white.withValues(alpha: .36),
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      leading: IconButton(
-        onPressed: () => Navigator.of(context).pop(),
-        tooltip: 'Back',
-        icon: const Icon(Icons.arrow_back, color: navy),
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    return Scaffold(
+      backgroundColor: dark ? infraDarkBackground : const Color(0xFFEAF4F0),
+      appBar: AppBar(
+        backgroundColor: (dark ? infraDarkSurface : Colors.white).withValues(
+          alpha: .36,
+        ),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          onPressed: () => Navigator.of(context).pop(),
+          tooltip: 'Back',
+          icon: Icon(Icons.arrow_back, color: dark ? infraDarkText : navy),
+        ),
       ),
-    ),
-    body: Stack(
-      children: [
-        const Positioned(
-          top: -90,
-          right: -70,
-          child: _GlassOrb(size: 230, color: Color(0x331B8A83)),
-        ),
-        const Positioned(
-          top: 210,
-          left: -115,
-          child: _GlassOrb(size: 210, color: Color(0x22C1592B)),
-        ),
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [const Color(0xFFEAF4F0), sand.withValues(alpha: .82)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+      body: Stack(
+        children: [
+          const Positioned(
+            top: -90,
+            right: -70,
+            child: _GlassOrb(size: 230, color: Color(0x331B8A83)),
+          ),
+          const Positioned(
+            top: 210,
+            left: -115,
+            child: _GlassOrb(size: 210, color: Color(0x22C1592B)),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: dark
+                      ? [infraDarkBackground, infraDarkSurface]
+                      : [const Color(0xFFEAF4F0), sand.withValues(alpha: .82)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
               ),
-            ),
-            child: SafeArea(
-              top: false,
-              child: Form(
-                key: _formKey,
-                child: AppScroll(
-                  paddingTop: 10,
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 560),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(28),
-                        child: BackdropFilter(
-                          filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                          child: Container(
-                            padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: .52),
-                              borderRadius: BorderRadius.circular(28),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: .78),
+              child: SafeArea(
+                top: false,
+                child: Form(
+                  key: _formKey,
+                  child: AppScroll(
+                    paddingTop: 10,
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 560),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(28),
+                          child: BackdropFilter(
+                            filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                            child: Container(
+                              padding: const EdgeInsets.fromLTRB(
+                                18,
+                                20,
+                                18,
+                                18,
                               ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: navy.withValues(alpha: .10),
-                                  blurRadius: 26,
-                                  offset: const Offset(0, 12),
+                              decoration: BoxDecoration(
+                                color: dark
+                                    ? infraDarkSurface
+                                    : Colors.white.withValues(alpha: .52),
+                                borderRadius: BorderRadius.circular(28),
+                                border: Border.all(
+                                  color: dark
+                                      ? infraDarkBorder
+                                      : Colors.white.withValues(alpha: .78),
                                 ),
-                              ],
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const _SignupProgress(),
-                                const SizedBox(height: 18),
-                                Container(
-                                  padding: const EdgeInsets.all(14),
-                                  decoration: BoxDecoration(
-                                    color: navy.withValues(alpha: .06),
-                                    borderRadius: BorderRadius.circular(18),
-                                    border: Border.all(
-                                      color: navy.withValues(alpha: .10),
-                                    ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: (dark ? Colors.black : navy)
+                                        .withValues(alpha: dark ? .36 : .10),
+                                    blurRadius: 26,
+                                    offset: const Offset(0, 12),
                                   ),
-                                  child: const Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      _SignupIntroIcon(),
-                                      SizedBox(width: 11),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              'Join the verified citizen network',
-                                              style: TextStyle(
-                                                color: navy,
-                                                fontSize: 13.5,
-                                                fontWeight: FontWeight.w800,
-                                              ),
-                                            ),
-                                            SizedBox(height: 5),
-                                            Text(
-                                              'Create an account to file reports, follow progress, and help improve Mati City.',
-                                              style: TextStyle(
-                                                color: inkSoft,
-                                                fontSize: 11,
-                                                height: 1.45,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 20),
-                                Text(
-                                  'Create your citizen account',
-                                  style: infraHeading(
-                                    color: navy,
-                                    fontSize: 22,
-                                    weight: FontWeight.w800,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                const Text(
-                                  'Every account is verified with a valid ID and a live selfie so reports stay trustworthy and duplicate or fake accounts are filtered out.',
-                                  style: TextStyle(
-                                    color: inkSoft,
-                                    fontSize: 12.5,
-                                    height: 1.5,
-                                  ),
-                                ),
-                                const SizedBox(height: 22),
-                                _SignupField(
-                                  label: AppLocalizations.of(context)
-                                      .fullLegalName,
-                                  hint: AppLocalizations.of(context).nameHint,
-                                  icon: Icons.badge_outlined,
-                                  controller: _nameController,
-                                  validator: (value) =>
-                                      _required(value, 'Full legal name'),
-                                ),
-                                _SignupGroupHeading(
-                                  title: AppLocalizations.of(context)
-                                      .accountDetails,
-                                  subtitle: AppLocalizations.of(context)
-                                      .contactDetailsSubtitle,
-                                ),
-                                _SignupField(
-                                  label: AppLocalizations.of(context)
-                                      .emailAddress,
-                                  hint: 'you@example.com',
-                                  icon: Icons.mail_outline,
-                                  controller: _emailController,
-                                  keyboardType: TextInputType.emailAddress,
-                                  validator: _emailValidator,
-                                ),
-                                _SignupField(
-                                  label: AppLocalizations.of(context)
-                                      .mobileNumber,
-                                  hint: '09XXXXXXXXX',
-                                  icon: Icons.call_outlined,
-                                  controller: _mobileController,
-                                  keyboardType: TextInputType.phone,
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.digitsOnly,
-                                    LengthLimitingTextInputFormatter(11),
-                                  ],
-                                  validator: _mobileValidator,
-                                ),
-                                const _SignupLabel('Barangay'),
-                                InkWell(
-                                  key: const ValueKey('barangay-picker-field'),
-                                  onTap: _selectBarangay,
-                                  borderRadius: BorderRadius.circular(14),
-                                  child: InputDecorator(
-                                    decoration: const InputDecoration(
-                                      prefixIcon: Icon(
-                                        Icons.place_outlined,
-                                        color: inkSoft,
+                                ],
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const _SignupProgress(),
+                                  const SizedBox(height: 18),
+                                  Container(
+                                    padding: const EdgeInsets.all(14),
+                                    decoration: BoxDecoration(
+                                      color: dark
+                                          ? infraDarkControl
+                                          : navy.withValues(alpha: .06),
+                                      borderRadius: BorderRadius.circular(18),
+                                      border: Border.all(
+                                        color: dark
+                                            ? infraDarkBorder
+                                            : navy.withValues(alpha: .10),
                                       ),
                                     ),
                                     child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
+                                        _SignupIntroIcon(),
+                                        SizedBox(width: 11),
                                         Expanded(
-                                          child: Text(
-                                            _selectedBarangay.label,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                'Join the verified citizen network',
+                                                style: TextStyle(
+                                                  color: dark
+                                                      ? infraDarkText
+                                                      : navy,
+                                                  fontSize: 13.5,
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                              ),
+                                              SizedBox(height: 5),
+                                              Text(
+                                                'Create an account to file reports, follow progress, and help improve Mati City.',
+                                                style: TextStyle(
+                                                  color: dark
+                                                      ? infraDarkMutedText
+                                                      : inkSoft,
+                                                  fontSize: 11,
+                                                  height: 1.45,
+                                                ),
+                                              ),
+                                            ],
                                           ),
-                                        ),
-                                        const Icon(
-                                          Icons.keyboard_arrow_down_rounded,
-                                          color: inkSoft,
                                         ),
                                       ],
                                     ),
                                   ),
-                                ),
-                                const SizedBox(height: 14),
-                                _SignupGroupHeading(
-                                  title: AppLocalizations.of(context)
-                                      .secureAccount,
-                                  subtitle: AppLocalizations.of(context)
-                                      .createPasswordSubtitle,
-                                ),
-                                _SignupField(
-                                  label: AppLocalizations.of(context)
-                                      .passwordLabel,
-                                  hint: AppLocalizations.of(context)
-                                      .passwordHint,
-                                  icon: Icons.key_outlined,
-                                  controller: _passwordController,
-                                  obscureText: _obscurePassword,
-                                  validator: (value) {
-                                    final required = _required(
-                                      value,
-                                      'Password',
-                                    );
-                                    if (required != null) return required;
-                                    if (value!.length < 8) {
-                                      return 'Password must be at least 8 characters.';
-                                    }
-                                    if (!_hasUppercase) {
-                                      return 'Password needs at least 1 uppercase letter.';
-                                    }
-                                    if (!_hasNumber) {
-                                      return 'Password needs at least 1 number.';
-                                    }
-                                    return null;
-                                  },
-                                  onChanged: (_) => setState(() {}),
-                                  suffixIcon: IconButton(
-                                    onPressed: () => setState(
-                                      () =>
-                                          _obscurePassword = !_obscurePassword,
-                                    ),
-                                    icon: Icon(
-                                      _obscurePassword
-                                          ? Icons.visibility_outlined
-                                          : Icons.visibility_off_outlined,
-                                      size: 19,
+                                  const SizedBox(height: 20),
+                                  Text(
+                                    'Create your citizen account',
+                                    style: infraHeading(
+                                      color: dark ? infraDarkText : navy,
+                                      fontSize: 22,
+                                      weight: FontWeight.w800,
                                     ),
                                   ),
-                                ),
-                                _PasswordRequirements(
-                                  hasLength:
-                                      _passwordController.text.length >= 8,
-                                  hasUppercase: _hasUppercase,
-                                  hasNumber: _hasNumber,
-                                ),
-                                _SignupField(
-                                  label: AppLocalizations.of(context)
-                                      .confirmPassword,
-                                  hint: AppLocalizations.of(context)
-                                      .repeatPasswordHint,
-                                  icon: Icons.key_outlined,
-                                  controller: _confirmController,
-                                  obscureText: _obscureConfirm,
-                                  validator: (value) {
-                                    if (value == null || value.trim().isEmpty) {
-                                      return 'Please confirm your password.';
-                                    }
-                                    if (value != _passwordController.text) {
-                                      return 'Your confirmation doesn’t match the Password above.';
-                                    }
-                                    return null;
-                                  },
-                                  onChanged: (_) => setState(() {}),
-                                  suffixIcon: IconButton(
-                                    onPressed: () => setState(
-                                      () => _obscureConfirm = !_obscureConfirm,
-                                    ),
-                                    icon: Icon(
-                                      _obscureConfirm
-                                          ? Icons.visibility_outlined
-                                          : Icons.visibility_off_outlined,
-                                      size: 19,
-                                    ),
-                                  ),
-                                ),
-                                if (_confirmController.text.isNotEmpty) ...[
                                   const SizedBox(height: 8),
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        _confirmController.text ==
-                                                _passwordController.text
-                                            ? Icons.check_circle_outline
-                                            : Icons.error_outline,
-                                        size: 16,
-                                        color:
-                                            _confirmController.text ==
-                                                _passwordController.text
-                                            ? green
-                                            : red,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        _confirmController.text ==
-                                                _passwordController.text
-                                            ? AppLocalizations.of(context)
-                                                  .passwordsMatch
-                                            : AppLocalizations.of(context)
-                                                  .passwordsDoNotMatch,
-                                        style: TextStyle(
-                                          color:
-                                              _confirmController.text ==
-                                                  _passwordController.text
-                                              ? green
-                                              : red,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
+                                  Text(
+                                    'Every account is verified with a valid ID and a live selfie so reports stay trustworthy and duplicate or fake accounts are filtered out.',
+                                    style: TextStyle(
+                                      color: dark
+                                          ? infraDarkMutedText
+                                          : inkSoft,
+                                      fontSize: 12.5,
+                                      height: 1.5,
+                                    ),
                                   ),
-                                ],
-                                const SizedBox(height: 8),
-                                Container(
-                                  padding: const EdgeInsets.all(14),
-                                  decoration: BoxDecoration(
-                                    color: teal.withValues(alpha: .10),
+                                  const SizedBox(height: 22),
+                                  _SignupField(
+                                    label: AppLocalizations.of(context)
+                                        .fullLegalName,
+                                    hint: AppLocalizations.of(context).nameHint,
+                                    icon: Icons.badge_outlined,
+                                    controller: _nameController,
+                                    validator: (value) =>
+                                        _required(value, 'Full legal name'),
+                                  ),
+                                  _SignupGroupHeading(
+                                    title: AppLocalizations.of(context)
+                                        .accountDetails,
+                                    subtitle: AppLocalizations.of(context)
+                                        .contactDetailsSubtitle,
+                                  ),
+                                  _SignupField(
+                                    label: AppLocalizations.of(context)
+                                        .emailAddress,
+                                    hint: 'you@example.com',
+                                    icon: Icons.mail_outline,
+                                    controller: _emailController,
+                                    keyboardType: TextInputType.emailAddress,
+                                    validator: _emailValidator,
+                                  ),
+                                  _SignupField(
+                                    label: AppLocalizations.of(context)
+                                        .mobileNumber,
+                                    hint: '09XXXXXXXXX',
+                                    icon: Icons.call_outlined,
+                                    controller: _mobileController,
+                                    keyboardType: TextInputType.phone,
+                                    inputFormatters: [
+                                      FilteringTextInputFormatter.digitsOnly,
+                                      LengthLimitingTextInputFormatter(11),
+                                    ],
+                                    validator: _mobileValidator,
+                                  ),
+                                  const _SignupLabel('Barangay'),
+                                  InkWell(
+                                    key: const ValueKey(
+                                      'barangay-picker-field',
+                                    ),
+                                    onTap: _selectBarangay,
                                     borderRadius: BorderRadius.circular(14),
-                                  ),
-                                  child: const Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Icon(
-                                        Icons.verified_user_outlined,
-                                        color: teal,
-                                        size: 20,
-                                      ),
-                                      SizedBox(width: 10),
-                                      Expanded(
-                                        child: Text(
-                                          'Your account will be verified with a valid government ID and a live selfie. Your documents are never shown publicly.',
-                                          style: TextStyle(
-                                            color: Color(0xFF0E4F49),
-                                            fontSize: 11.5,
-                                            height: 1.45,
-                                          ),
+                                    child: InputDecorator(
+                                      decoration: InputDecoration(
+                                        filled: true,
+                                        fillColor: dark
+                                            ? infraDarkControl
+                                            : Colors.white.withValues(
+                                                alpha: .78,
+                                              ),
+                                        prefixIcon: Icon(
+                                          Icons.place_outlined,
+                                          color: dark
+                                              ? infraDarkMutedText
+                                              : inkSoft,
                                         ),
                                       ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 20),
-                                SizedBox(
-                                  width: double.infinity,
-                                  height: 54,
-                                  child: FilledButton(
-                                    onPressed: _continue,
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: clay,
-                                      foregroundColor: Colors.white,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                    ),
-                                    child: const Text(
-                                      'Continue to ID verification',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 14),
-                                Center(
-                                  child: TextButton(
-                                    onPressed: () =>
-                                        Navigator.of(context).pop(),
-                                    child: const Text.rich(
-                                      TextSpan(
-                                        text: 'Already verified? ',
-                                        style: TextStyle(color: inkSoft),
+                                      child: Row(
                                         children: [
-                                          TextSpan(
-                                            text: 'Log in',
-                                            style: TextStyle(
-                                              color: teal,
-                                              fontWeight: FontWeight.w700,
+                                          Expanded(
+                                            child: Text(
+                                              _selectedBarangay.label,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
                                             ),
+                                          ),
+                                          Icon(
+                                            Icons.keyboard_arrow_down_rounded,
+                                            color: dark
+                                                ? infraDarkMutedText
+                                                : inkSoft,
                                           ),
                                         ],
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(height: 14),
+                                  _SignupGroupHeading(
+                                    title: AppLocalizations.of(context)
+                                        .secureAccount,
+                                    subtitle: AppLocalizations.of(context)
+                                        .createPasswordSubtitle,
+                                  ),
+                                  _SignupField(
+                                    label: AppLocalizations.of(context)
+                                        .passwordLabel,
+                                    hint: AppLocalizations.of(context)
+                                        .passwordHint,
+                                    icon: Icons.key_outlined,
+                                    controller: _passwordController,
+                                    obscureText: _obscurePassword,
+                                    validator: (value) {
+                                      final required = _required(
+                                        value,
+                                        'Password',
+                                      );
+                                      if (required != null) return required;
+                                      if (value!.length < 8) {
+                                        return 'Password must be at least 8 characters.';
+                                      }
+                                      if (!_hasUppercase) {
+                                        return 'Password needs at least 1 uppercase letter.';
+                                      }
+                                      if (!_hasNumber) {
+                                        return 'Password needs at least 1 number.';
+                                      }
+                                      return null;
+                                    },
+                                    onChanged: (_) => setState(() {}),
+                                    suffixIcon: IconButton(
+                                      onPressed: () => setState(
+                                        () => _obscurePassword =
+                                            !_obscurePassword,
+                                      ),
+                                      icon: Icon(
+                                        _obscurePassword
+                                            ? Icons.visibility_outlined
+                                            : Icons.visibility_off_outlined,
+                                        size: 19,
+                                      ),
+                                    ),
+                                  ),
+                                  _PasswordRequirements(
+                                    hasLength:
+                                        _passwordController.text.length >= 8,
+                                    hasUppercase: _hasUppercase,
+                                    hasNumber: _hasNumber,
+                                  ),
+                                  _SignupField(
+                                    label: AppLocalizations.of(context)
+                                        .confirmPassword,
+                                    hint: AppLocalizations.of(context)
+                                        .repeatPasswordHint,
+                                    icon: Icons.key_outlined,
+                                    controller: _confirmController,
+                                    obscureText: _obscureConfirm,
+                                    validator: (value) {
+                                      if (value == null ||
+                                          value.trim().isEmpty) {
+                                        return 'Please confirm your password.';
+                                      }
+                                      if (value != _passwordController.text) {
+                                        return 'Your confirmation doesn’t match the Password above.';
+                                      }
+                                      return null;
+                                    },
+                                    onChanged: (_) => setState(() {}),
+                                    suffixIcon: IconButton(
+                                      onPressed: () => setState(
+                                        () =>
+                                            _obscureConfirm = !_obscureConfirm,
+                                      ),
+                                      icon: Icon(
+                                        _obscureConfirm
+                                            ? Icons.visibility_outlined
+                                            : Icons.visibility_off_outlined,
+                                        size: 19,
+                                      ),
+                                    ),
+                                  ),
+                                  if (_confirmController.text.isNotEmpty) ...[
+                                    const SizedBox(height: 8),
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          _confirmController.text ==
+                                                  _passwordController.text
+                                              ? Icons.check_circle_outline
+                                              : Icons.error_outline,
+                                          size: 16,
+                                          color:
+                                              _confirmController.text ==
+                                                  _passwordController.text
+                                              ? (dark ? infraDarkAccent : green)
+                                              : red,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          _confirmController.text ==
+                                                  _passwordController.text
+                                              ? AppLocalizations.of(context)
+                                                    .passwordsMatch
+                                              : AppLocalizations.of(context)
+                                                    .passwordsDoNotMatch,
+                                          style: TextStyle(
+                                            color:
+                                                _confirmController.text ==
+                                                    _passwordController.text
+                                                ? (dark
+                                                      ? infraDarkAccent
+                                                      : green)
+                                                : red,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                  const SizedBox(height: 8),
+                                  Container(
+                                    padding: const EdgeInsets.all(14),
+                                    decoration: BoxDecoration(
+                                      color: (dark ? infraDarkAccent : teal)
+                                          .withValues(alpha: .10),
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Icon(
+                                          Icons.verified_user_outlined,
+                                          color: dark ? infraDarkAccent : teal,
+                                          size: 20,
+                                        ),
+                                        SizedBox(width: 10),
+                                        Expanded(
+                                          child: Text(
+                                            'Your account will be verified with a valid government ID and a live selfie. Your documents are never shown publicly.',
+                                            style: TextStyle(
+                                              color: dark
+                                                  ? infraDarkText
+                                                  : const Color(0xFF0E4F49),
+                                              fontSize: 11.5,
+                                              height: 1.45,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 20),
+                                  SizedBox(
+                                    width: double.infinity,
+                                    height: 54,
+                                    child: FilledButton(
+                                      onPressed: _continue,
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor: clay,
+                                        foregroundColor: Colors.white,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            16,
+                                          ),
+                                        ),
+                                      ),
+                                      child: const Text(
+                                        'Continue to ID verification',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Center(
+                                    child: TextButton(
+                                      onPressed: () =>
+                                          Navigator.of(context).pop(),
+                                      child: Text.rich(
+                                        TextSpan(
+                                          text: 'Already verified? ',
+                                          style: TextStyle(
+                                            color: dark
+                                                ? infraDarkMutedText
+                                                : inkSoft,
+                                          ),
+                                          children: [
+                                            TextSpan(
+                                              text: 'Log in',
+                                              style: TextStyle(
+                                                color: dark
+                                                    ? infraDarkAccent
+                                                    : teal,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -486,10 +541,10 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
               ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _BarangayPickerSheet extends StatefulWidget {
@@ -514,6 +569,8 @@ class _BarangayPickerSheetState extends State<_BarangayPickerSheet> {
   @override
   Widget build(BuildContext context) {
     final mediaQuery = MediaQuery.of(context);
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
     final maxHeight = math.min(
       (mediaQuery.size.height - mediaQuery.viewInsets.bottom) * .74,
       620.0,
@@ -526,7 +583,7 @@ class _BarangayPickerSheetState extends State<_BarangayPickerSheet> {
       padding: EdgeInsets.only(bottom: mediaQuery.viewInsets.bottom),
       child: Material(
         key: const ValueKey('barangay-picker-panel'),
-        color: Colors.white,
+        color: dark ? infraDarkSurface : Colors.white,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         clipBehavior: Clip.antiAlias,
         child: ConstrainedBox(
@@ -539,18 +596,18 @@ class _BarangayPickerSheetState extends State<_BarangayPickerSheet> {
                   width: 38,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: line,
+                    color: dark ? infraDarkBorder : line,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
                 const SizedBox(height: 17),
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Select barangay',
                         style: TextStyle(
-                          color: navy,
+                          color: dark ? infraDarkText : navy,
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                         ),
@@ -559,7 +616,10 @@ class _BarangayPickerSheetState extends State<_BarangayPickerSheet> {
                     IconButton(
                       tooltip: 'Close',
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close_rounded, color: inkSoft),
+                      icon: Icon(
+                        Icons.close_rounded,
+                        color: dark ? infraDarkMutedText : inkSoft,
+                      ),
                     ),
                   ],
                 ),
@@ -571,9 +631,9 @@ class _BarangayPickerSheetState extends State<_BarangayPickerSheet> {
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
                     hintText: AppLocalizations.of(context).searchBarangays,
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.search_rounded,
-                      color: inkSoft,
+                      color: dark ? infraDarkMutedText : inkSoft,
                     ),
                     suffixIcon: _query.isEmpty
                         ? null
@@ -586,7 +646,9 @@ class _BarangayPickerSheetState extends State<_BarangayPickerSheet> {
                             icon: const Icon(Icons.close_rounded),
                           ),
                     filled: true,
-                    fillColor: sand.withValues(alpha: .55),
+                    fillColor: dark
+                        ? infraDarkControl
+                        : sand.withValues(alpha: .55),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide.none,
@@ -596,18 +658,22 @@ class _BarangayPickerSheetState extends State<_BarangayPickerSheet> {
                 const SizedBox(height: 8),
                 Expanded(
                   child: results.isEmpty
-                      ? const Center(
+                      ? Center(
                           child: Text(
                             'No barangays found',
-                            style: TextStyle(color: inkSoft),
+                            style: TextStyle(
+                              color: dark ? infraDarkMutedText : inkSoft,
+                            ),
                           ),
                         )
                       : ListView.separated(
                           itemCount: results.length,
                           keyboardDismissBehavior:
                               ScrollViewKeyboardDismissBehavior.onDrag,
-                          separatorBuilder: (_, _) =>
-                              const Divider(height: 1, color: line),
+                          separatorBuilder: (_, _) => Divider(
+                            height: 1,
+                            color: dark ? infraDarkBorder : line,
+                          ),
                           itemBuilder: (context, index) {
                             final barangay = results[index];
                             final selected =
@@ -620,16 +686,16 @@ class _BarangayPickerSheetState extends State<_BarangayPickerSheet> {
                               title: Text(
                                 barangay.label,
                                 style: TextStyle(
-                                  color: navy,
+                                  color: dark ? infraDarkText : navy,
                                   fontWeight: selected
                                       ? FontWeight.w700
                                       : FontWeight.w500,
                                 ),
                               ),
                               trailing: selected
-                                  ? const Icon(
+                                  ? Icon(
                                       Icons.check_circle_rounded,
-                                      color: teal,
+                                      color: dark ? infraDarkAccent : teal,
                                     )
                                   : null,
                               onTap: () => Navigator.of(context).pop(barangay),
@@ -819,172 +885,196 @@ class _VerifyIdPageState extends State<VerifyIdPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFEAF4F0),
-    appBar: AppBar(
-      backgroundColor: Colors.white.withValues(alpha: .36),
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      leading: IconButton(
-        onPressed: () => Navigator.of(context).pop(),
-        tooltip: 'Back',
-        icon: const Icon(Icons.arrow_back, color: navy),
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    return Scaffold(
+      backgroundColor: dark ? infraDarkBackground : const Color(0xFFEAF4F0),
+      appBar: AppBar(
+        backgroundColor: (dark ? infraDarkSurface : Colors.white).withValues(
+          alpha: .36,
+        ),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          onPressed: () => Navigator.of(context).pop(),
+          tooltip: 'Back',
+          icon: Icon(Icons.arrow_back, color: dark ? infraDarkText : navy),
+        ),
       ),
-    ),
-    body: Stack(
-      children: [
-        const Positioned(
-          top: -90,
-          right: -70,
-          child: _GlassOrb(size: 230, color: Color(0x331B8A83)),
-        ),
-        const Positioned(
-          top: 290,
-          left: -120,
-          child: _GlassOrb(size: 210, color: Color(0x22C1592B)),
-        ),
-        SafeArea(
-          top: false,
-          child: AppScroll(
-            paddingTop: 10,
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 560),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(28),
-                  child: BackdropFilter(
-                    filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                    child: Container(
-                      padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: .76),
-                        borderRadius: BorderRadius.circular(28),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: .9),
+      body: Stack(
+        children: [
+          const Positioned(
+            top: -90,
+            right: -70,
+            child: _GlassOrb(size: 230, color: Color(0x331B8A83)),
+          ),
+          const Positioned(
+            top: 290,
+            left: -120,
+            child: _GlassOrb(size: 210, color: Color(0x22C1592B)),
+          ),
+          SafeArea(
+            top: false,
+            child: AppScroll(
+              paddingTop: 10,
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(28),
+                    child: BackdropFilter(
+                      filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
+                        decoration: BoxDecoration(
+                          color: dark
+                              ? infraDarkSurface
+                              : Colors.white.withValues(alpha: .76),
+                          borderRadius: BorderRadius.circular(28),
+                          border: Border.all(
+                            color: dark
+                                ? infraDarkBorder
+                                : Colors.white.withValues(alpha: .9),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: (dark ? Colors.black : navy).withValues(
+                                alpha: dark ? .36 : .10,
+                              ),
+                              blurRadius: 26,
+                              offset: const Offset(0, 12),
+                            ),
+                          ],
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: navy.withValues(alpha: .10),
-                            blurRadius: 26,
-                            offset: const Offset(0, 12),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const _SignupProgress(activeStep: 2),
-                          const SizedBox(height: 20),
-                          const _StepIcon(
-                            icon: Icons.badge_outlined,
-                            color: clay,
-                          ),
-                          const SizedBox(height: 14),
-                          Text(
-                            'Verify a government ID',
-                            style: infraHeading(
-                              color: navy,
-                              fontSize: 22,
-                              weight: FontWeight.w800,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const _SignupProgress(activeStep: 2),
+                            const SizedBox(height: 20),
+                            const _StepIcon(
+                              icon: Icons.badge_outlined,
+                              color: clay,
                             ),
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            "This confirms you're a real resident before you can file reports.",
-                            style: TextStyle(
-                              color: inkSoft,
-                              fontSize: 12.5,
-                              height: 1.5,
+                            const SizedBox(height: 14),
+                            Text(
+                              'Verify a government ID',
+                              style: infraHeading(
+                                color: dark
+                                    ? theme.colorScheme.onSurface
+                                    : navy,
+                                fontSize: 22,
+                                weight: FontWeight.w800,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 18),
-                          const _VerificationNote(),
-                          const SizedBox(height: 20),
-                          const _SignupLabel('Select ID type'),
-                          SizedBox(
-                            height: 48,
-                            child: ListView.separated(
-                              scrollDirection: Axis.horizontal,
-                              itemCount: _idTypes.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(width: 8),
-                              itemBuilder: (context, index) {
-                                final item = _idTypes[index];
-                                final selected = index == _selectedId;
-                                return ChoiceChip(
-                                  label: Text(item.$1),
-                                  avatar: Icon(item.$2, size: 16),
-                                  selected: selected,
-                                  onSelected: (_) =>
-                                      setState(() => _selectedId = index),
-                                  selectedColor: navy,
-                                  backgroundColor: Colors.white.withValues(
-                                    alpha: .64,
-                                  ),
-                                  labelStyle: TextStyle(
-                                    color: selected ? Colors.white : inkSoft,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                  side: BorderSide(
-                                    color: selected ? navy : line,
-                                  ),
-                                  avatarBorder: const CircleBorder(),
-                                  showCheckmark: false,
-                                );
-                              },
+                            const SizedBox(height: 8),
+                            Text(
+                              "This confirms you're a real resident before you can file reports.",
+                              style: TextStyle(
+                                color: dark
+                                    ? theme.colorScheme.onSurfaceVariant
+                                    : inkSoft,
+                                fontSize: 12.5,
+                                height: 1.5,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 20),
-                          const _SignupLabel('Upload photos of your ID'),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _IdUploadBox(
-                                  label: AppLocalizations.of(context).idFront,
-                                  sublabel: AppLocalizations.of(context)
-                                      .idFrontHint,
-                                  image: _frontImage,
-                                  onTap: () => _pickImage(front: true),
+                            const SizedBox(height: 18),
+                            const _VerificationNote(),
+                            const SizedBox(height: 20),
+                            const _SignupLabel('Select ID type'),
+                            SizedBox(
+                              height: 48,
+                              child: ListView.separated(
+                                scrollDirection: Axis.horizontal,
+                                itemCount: _idTypes.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(width: 8),
+                                itemBuilder: (context, index) {
+                                  final item = _idTypes[index];
+                                  final selected = index == _selectedId;
+                                  return ChoiceChip(
+                                    label: Text(item.$1),
+                                    avatar: Icon(item.$2, size: 16),
+                                    selected: selected,
+                                    onSelected: (_) =>
+                                        setState(() => _selectedId = index),
+                                    selectedColor: theme.colorScheme.primary,
+                                    backgroundColor: dark
+                                        ? infraDarkControl
+                                        : Colors.white.withValues(alpha: .64),
+                                    labelStyle: TextStyle(
+                                      color: selected
+                                          ? theme.colorScheme.onPrimary
+                                          : dark
+                                          ? theme.colorScheme.onSurface
+                                          : inkSoft,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                    side: BorderSide(
+                                      color: selected
+                                          ? theme.colorScheme.primary
+                                          : dark
+                                          ? infraDarkBorder
+                                          : line,
+                                    ),
+                                    avatarBorder: const CircleBorder(),
+                                    showCheckmark: false,
+                                  );
+                                },
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            const _SignupLabel('Upload photos of your ID'),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _IdUploadBox(
+                                    label: AppLocalizations.of(context).idFront,
+                                    sublabel: AppLocalizations.of(context)
+                                        .idFrontHint,
+                                    image: _frontImage,
+                                    onTap: () => _pickImage(front: true),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: _IdUploadBox(
+                                    label: AppLocalizations.of(context).idBack,
+                                    sublabel: AppLocalizations.of(context)
+                                        .idBackHint,
+                                    image: _backImage,
+                                    onTap: () => _pickImage(front: false),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 18),
+                            const _VerificationChecklist(),
+                            const SizedBox(height: 20),
+                            SizedBox(
+                              width: double.infinity,
+                              height: 54,
+                              child: FilledButton.icon(
+                                onPressed: _isProcessing ? null : _continue,
+                                icon: const Icon(Icons.arrow_forward, size: 19),
+                                label: Text(
+                                  _isProcessing
+                                      ? 'Detecting face…'
+                                      : 'Continue to selfie verification',
+                                ),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: clay,
+                                  foregroundColor: Colors.white,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
                                 ),
                               ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: _IdUploadBox(
-                                  label: AppLocalizations.of(context).idBack,
-                                  sublabel: AppLocalizations.of(context)
-                                      .idBackHint,
-                                  image: _backImage,
-                                  onTap: () => _pickImage(front: false),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 18),
-                          const _VerificationChecklist(),
-                          const SizedBox(height: 20),
-                          SizedBox(
-                            width: double.infinity,
-                            height: 54,
-                            child: FilledButton.icon(
-                              onPressed: _isProcessing ? null : _continue,
-                              icon: const Icon(Icons.arrow_forward, size: 19),
-                              label: Text(
-                                _isProcessing
-                                    ? 'Detecting face…'
-                                    : 'Continue to selfie verification',
-                              ),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: clay,
-                                foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -992,10 +1082,10 @@ class _VerifyIdPageState extends State<VerifyIdPage> {
               ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 enum LivenessChallenge { turnLeft, turnRight, blink }
@@ -2307,30 +2397,34 @@ class _VerificationNote extends StatelessWidget {
   const _VerificationNote();
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(13),
-    decoration: BoxDecoration(
-      color: teal.withValues(alpha: .10),
-      borderRadius: BorderRadius.circular(14),
-    ),
-    child: const Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(Icons.shield_outlined, color: teal, size: 20),
-        SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            'Your ID is used only to confirm your identity and is never shown publicly on reports or your profile.',
-            style: TextStyle(
-              color: Color(0xFF0E4F49),
-              fontSize: 11.5,
-              height: 1.45,
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final accent = dark ? infraDarkAccent : teal;
+    return Container(
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: .10),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.shield_outlined, color: accent, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Your ID is used only to confirm your identity and is never shown publicly on reports or your profile.',
+              style: TextStyle(
+                color: dark ? infraDarkText : const Color(0xFF0E4F49),
+                fontSize: 11.5,
+                height: 1.45,
+              ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _IdUploadBox extends StatelessWidget {
@@ -2346,91 +2440,102 @@ class _IdUploadBox extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: onTap,
-    child: Container(
-      height: 126,
-      decoration: BoxDecoration(
-        color: image == null
-            ? Colors.white.withValues(alpha: .62)
-            : green.withValues(alpha: .12),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: image == null ? line : green, width: 1.4),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: image == null
-          ? Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const CircleAvatar(
-                  radius: 18,
-                  backgroundColor: sand,
-                  child: Icon(
-                    Icons.add_a_photo_outlined,
-                    color: inkSoft,
-                    size: 18,
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 126,
+        decoration: BoxDecoration(
+          color: image == null
+              ? (dark ? infraDarkControl : Colors.white.withValues(alpha: .62))
+              : (dark ? infraDarkAccent : green).withValues(alpha: .12),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: image == null
+                ? (dark ? infraDarkBorder : line)
+                : (dark ? infraDarkAccent : green),
+            width: 1.4,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: image == null
+            ? Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CircleAvatar(
+                    radius: 18,
+                    backgroundColor: dark ? infraDarkSurface : sand,
+                    child: Icon(
+                      Icons.add_a_photo_outlined,
+                      color: dark ? infraDarkMutedText : inkSoft,
+                      size: 18,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 7),
-                Text(
-                  label,
-                  style: const TextStyle(
-                    color: navy,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                  const SizedBox(height: 7),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: dark ? infraDarkText : navy,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  sublabel,
-                  style: const TextStyle(color: inkSoft, fontSize: 9.5),
-                ),
-              ],
-            )
-          : Stack(
-              fit: StackFit.expand,
-              children: [
-                FutureBuilder<Uint8List>(
-                  future: image!.readAsBytes(),
-                  builder: (context, snapshot) {
-                    if (snapshot.hasError) {
-                      return const Center(
-                        child: Icon(
-                          Icons.broken_image_outlined,
+                  const SizedBox(height: 2),
+                  Text(
+                    sublabel,
+                    style: TextStyle(
+                      color: dark ? infraDarkMutedText : inkSoft,
+                      fontSize: 9.5,
+                    ),
+                  ),
+                ],
+              )
+            : Stack(
+                fit: StackFit.expand,
+                children: [
+                  FutureBuilder<Uint8List>(
+                    future: image!.readAsBytes(),
+                    builder: (context, snapshot) {
+                      if (snapshot.hasError) {
+                        return const Center(
+                          child: Icon(
+                            Icons.broken_image_outlined,
+                            color: Colors.white,
+                            size: 28,
+                          ),
+                        );
+                      }
+                      if (!snapshot.hasData) {
+                        return const Center(
+                          child: CircularProgressIndicator(color: Colors.white),
+                        );
+                      }
+                      return Image.memory(snapshot.data!, fit: BoxFit.cover);
+                    },
+                  ),
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 5),
+                      color: Colors.black54,
+                      child: Text(
+                        '$label added',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
                           color: Colors.white,
-                          size: 28,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
                         ),
-                      );
-                    }
-                    if (!snapshot.hasData) {
-                      return const Center(
-                        child: CircularProgressIndicator(color: Colors.white),
-                      );
-                    }
-                    return Image.memory(snapshot.data!, fit: BoxFit.cover);
-                  },
-                ),
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 5),
-                    color: Colors.black54,
-                    child: Text(
-                      '$label added',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-    ),
-  );
+                ],
+              ),
+      ),
+    );
+  }
 }
 
 class _VerificationChecklist extends StatelessWidget {
@@ -2453,19 +2558,31 @@ class _ChecklistRow extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const Icon(Icons.check_circle_outline, color: teal, size: 17),
-      const SizedBox(width: 9),
-      Expanded(
-        child: Text(
-          text,
-          style: const TextStyle(color: ink, fontSize: 11.5, height: 1.35),
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          Icons.check_circle_outline,
+          color: dark ? infraDarkAccent : teal,
+          size: 17,
         ),
-      ),
-    ],
-  );
+        const SizedBox(width: 9),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(
+              color: dark ? theme.colorScheme.onSurface : ink,
+              fontSize: 11.5,
+              height: 1.35,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _GlassOrb extends StatelessWidget {
@@ -2487,6 +2604,8 @@ class _SignupProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
     const steps = ['Account', 'ID check', 'Selfie'];
     final currentStep = activeStep.clamp(1, steps.length);
 
@@ -2497,8 +2616,8 @@ class _SignupProgress extends StatelessWidget {
           children: [
             Text(
               'STEP $currentStep OF ${steps.length}',
-              style: const TextStyle(
-                color: teal,
+              style: TextStyle(
+                color: dark ? infraDarkAccent : teal,
                 fontSize: 10.5,
                 letterSpacing: 1,
                 fontWeight: FontWeight.w800,
@@ -2507,8 +2626,8 @@ class _SignupProgress extends StatelessWidget {
             const Spacer(),
             Text(
               steps[currentStep - 1],
-              style: const TextStyle(
-                color: navy,
+              style: TextStyle(
+                color: dark ? theme.colorScheme.onSurface : navy,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
@@ -2541,7 +2660,9 @@ class _SignupProgress extends StatelessWidget {
                       ? TextAlign.right
                       : TextAlign.center,
                   style: TextStyle(
-                    color: index + 1 == currentStep ? navy : inkSoft,
+                    color: index + 1 == currentStep
+                        ? (dark ? theme.colorScheme.onSurface : navy)
+                        : (dark ? theme.colorScheme.onSurfaceVariant : inkSoft),
                     fontSize: 10,
                     fontWeight: index + 1 == currentStep
                         ? FontWeight.w700
@@ -2561,13 +2682,18 @@ class _ProgressSegment extends StatelessWidget {
   final bool active;
 
   @override
-  Widget build(BuildContext context) => Container(
-    height: 4,
-    decoration: BoxDecoration(
-      color: active ? teal : line,
-      borderRadius: BorderRadius.circular(20),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      height: 4,
+      decoration: BoxDecoration(
+        color: active
+            ? (dark ? infraDarkAccent : teal)
+            : (dark ? infraDarkBorder : line),
+        borderRadius: BorderRadius.circular(20),
+      ),
+    );
+  }
 }
 
 class _SignupLabel extends StatelessWidget {
@@ -2575,33 +2701,41 @@ class _SignupLabel extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 7),
-    child: Text(
-      text.toUpperCase(),
-      style: const TextStyle(
-        color: inkSoft,
-        fontSize: 11,
-        letterSpacing: .5,
-        fontWeight: FontWeight.w700,
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 7),
+      child: Text(
+        text.toUpperCase(),
+        style: TextStyle(
+          color: dark ? theme.colorScheme.onSurfaceVariant : inkSoft,
+          fontSize: 11,
+          letterSpacing: .5,
+          fontWeight: FontWeight.w700,
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _SignupIntroIcon extends StatelessWidget {
   const _SignupIntroIcon();
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: 38,
-    height: 38,
-    decoration: BoxDecoration(
-      color: teal.withValues(alpha: .14),
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: const Icon(Icons.groups_outlined, color: teal, size: 21),
-  );
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final accent = dark ? infraDarkAccent : teal;
+    return Container(
+      width: 38,
+      height: 38,
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: .14),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(Icons.groups_outlined, color: accent, size: 21),
+    );
+  }
 }
 
 class _SignupGroupHeading extends StatelessWidget {
@@ -2611,20 +2745,34 @@ class _SignupGroupHeading extends StatelessWidget {
   final String subtitle;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 4, bottom: 12),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: infraMono(color: teal, fontSize: 10, weight: FontWeight.w800),
-        ),
-        const SizedBox(height: 3),
-        Text(subtitle, style: const TextStyle(color: inkSoft, fontSize: 11)),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: infraMono(
+              color: dark ? infraDarkAccent : teal,
+              fontSize: 10,
+              weight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            subtitle,
+            style: TextStyle(
+              color: dark ? theme.colorScheme.onSurfaceVariant : inkSoft,
+              fontSize: 11,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _PasswordRequirements extends StatelessWidget {
@@ -2639,18 +2787,20 @@ class _PasswordRequirements extends StatelessWidget {
   final bool hasNumber;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 0, bottom: 14),
-    child: Wrap(
-      spacing: 8,
-      runSpacing: 6,
-      children: [
-        _RequirementChip(label: '8+ characters', valid: hasLength),
-        _RequirementChip(label: '1 uppercase', valid: hasUppercase),
-        _RequirementChip(label: '1 number', valid: hasNumber),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 0, bottom: 14),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        children: [
+          _RequirementChip(label: '8+ characters', valid: hasLength),
+          _RequirementChip(label: '1 uppercase', valid: hasUppercase),
+          _RequirementChip(label: '1 number', valid: hasNumber),
+        ],
+      ),
+    );
+  }
 }
 
 class _RequirementChip extends StatelessWidget {
@@ -2660,33 +2810,43 @@ class _RequirementChip extends StatelessWidget {
   final bool valid;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-    decoration: BoxDecoration(
-      color: valid ? green.withValues(alpha: .12) : Colors.white54,
-      borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: valid ? green.withValues(alpha: .28) : line),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          valid ? Icons.check_circle : Icons.radio_button_unchecked,
-          size: 13,
-          color: valid ? green : inkSoft,
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final validColor = dark ? infraDarkAccent : green;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      decoration: BoxDecoration(
+        color: valid
+            ? validColor.withValues(alpha: .12)
+            : (dark ? infraDarkControl : Colors.white54),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: valid
+              ? validColor.withValues(alpha: .28)
+              : (dark ? infraDarkBorder : line),
         ),
-        const SizedBox(width: 5),
-        Text(
-          label,
-          style: TextStyle(
-            color: valid ? green : inkSoft,
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            valid ? Icons.check_circle : Icons.radio_button_unchecked,
+            size: 13,
+            color: valid ? validColor : (dark ? infraDarkMutedText : inkSoft),
           ),
-        ),
-      ],
-    ),
-  );
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              color: valid ? validColor : (dark ? infraDarkMutedText : inkSoft),
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _SignupField extends StatelessWidget {
@@ -2714,57 +2874,70 @@ class _SignupField extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 14),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _SignupLabel(label),
-        TextFormField(
-          controller: controller,
-          validator: validator,
-          keyboardType: keyboardType,
-          inputFormatters: inputFormatters,
-          textCapitalization: label == 'Full legal name'
-              ? TextCapitalization.words
-              : TextCapitalization.none,
-          obscureText: obscureText,
-          onChanged: onChanged,
-          textInputAction: TextInputAction.next,
-          decoration: InputDecoration(
-            hintText: hint,
-            prefixIcon: Icon(icon, color: inkSoft),
-            suffixIcon: suffixIcon,
-            filled: true,
-            fillColor: Colors.white.withValues(alpha: .78),
-            isDense: true,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 16,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: line),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: navy.withValues(alpha: .12)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: teal, width: 1.6),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: red),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: red, width: 1.6),
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _SignupLabel(label),
+          TextFormField(
+            controller: controller,
+            validator: validator,
+            keyboardType: keyboardType,
+            inputFormatters: inputFormatters,
+            textCapitalization: label == 'Full legal name'
+                ? TextCapitalization.words
+                : TextCapitalization.none,
+            obscureText: obscureText,
+            onChanged: onChanged,
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(
+              hintText: hint,
+              prefixIcon: Icon(
+                icon,
+                color: dark ? infraDarkMutedText : inkSoft,
+              ),
+              suffixIcon: suffixIcon,
+              filled: true,
+              fillColor: dark
+                  ? infraDarkControl
+                  : Colors.white.withValues(alpha: .78),
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 16,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide(color: dark ? infraDarkBorder : line),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide(
+                  color: dark ? infraDarkBorder : navy.withValues(alpha: .12),
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide(
+                  color: dark ? infraDarkAccent : teal,
+                  width: 1.6,
+                ),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: red),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: red, width: 1.6),
+              ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }

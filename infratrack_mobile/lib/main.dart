@@ -1097,379 +1097,427 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: deepNavy,
-    body: Stack(
-      children: [
-        const Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage(
-                  'assets/chatbot_character/chatbot_face/background.png',
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    return Scaffold(
+      backgroundColor: dark ? infraDarkBackground : deepNavy,
+      body: Stack(
+        children: [
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                image: DecorationImage(
+                  image: AssetImage(
+                    'assets/chatbot_character/chatbot_face/background.png',
+                  ),
+                  fit: BoxFit.cover,
                 ),
-                fit: BoxFit.cover,
               ),
             ),
           ),
-        ),
-        const Positioned.fill(child: ColoredBox(color: Color(0x66F7FAF7))),
-        SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight - 56,
+          Positioned.fill(
+            child: ColoredBox(
+              color: dark
+                  ? infraDarkBackground.withValues(alpha: .78)
+                  : const Color(0x66F7FAF7),
+            ),
+          ),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 28,
                 ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 360),
-                    child: Container(
-                      padding: const EdgeInsets.fromLTRB(20, 26, 20, 18),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(24),
-                        boxShadow: [
-                          BoxShadow(
-                            color: deepNavy.withValues(alpha: .20),
-                            blurRadius: 20,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
-                      ),
-                      child: DefaultTextStyle.merge(
-                        style: appearanceFontStyle(
-                          infraAppearance.value.typeface,
-                          const TextStyle(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight - 56,
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 360),
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(20, 26, 20, 18),
+                        decoration: BoxDecoration(
+                          color: dark ? infraDarkSurface : Colors.white,
+                          borderRadius: BorderRadius.circular(24),
+                          border: dark
+                              ? Border.all(color: infraDarkBorder)
+                              : null,
+                          boxShadow: [
+                            BoxShadow(
+                              color: (dark ? Colors.black : deepNavy)
+                                  .withValues(alpha: dark ? .36 : .20),
+                              blurRadius: 20,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
                         ),
-                        child: Form(
-                          key: _formKey,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  SizedBox(
-                                    width: 38,
-                                    height: 38,
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(11),
-                                      child: Image.asset(
-                                        'assets/chatbot_character/chatbot_face/logo (2).png',
-                                        fit: BoxFit.cover,
-                                        semanticLabel: 'InfraTrack logo',
+                        child: DefaultTextStyle.merge(
+                          style: appearanceFontStyle(
+                            infraAppearance.value.typeface,
+                            const TextStyle(),
+                          ),
+                          child: Form(
+                            key: _formKey,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SizedBox(
+                                      width: 38,
+                                      height: 38,
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(11),
+                                        child: Image.asset(
+                                          'assets/chatbot_character/chatbot_face/logo (2).png',
+                                          fit: BoxFit.cover,
+                                          semanticLabel: 'InfraTrack logo',
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 9),
-                                  Text.rich(
-                                    TextSpan(
-                                      text: 'Infra',
-                                      style: infraHeading(
-                                        color: navy,
-                                        fontSize: 20,
-                                        weight: FontWeight.w800,
+                                    const SizedBox(width: 9),
+                                    Text.rich(
+                                      TextSpan(
+                                        text: 'Infra',
+                                        style: infraHeading(
+                                          color: dark ? infraDarkText : navy,
+                                          fontSize: 20,
+                                          weight: FontWeight.w800,
+                                        ),
+                                        children: [
+                                          TextSpan(
+                                            text: 'Track',
+                                            style: infraHeading(
+                                              color: brandOrange,
+                                              fontSize: 20,
+                                              weight: FontWeight.w800,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                      children: [
-                                        TextSpan(
-                                          text: 'Track',
-                                          style: infraHeading(
-                                            color: brandOrange,
-                                            fontSize: 20,
-                                            weight: FontWeight.w800,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'MATI CITY  ·  DAVAO ORIENTAL',
+                                  style: TextStyle(
+                                    color: dark ? infraDarkAccent : teal,
+                                    fontSize: 7,
+                                    letterSpacing: 1.2,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 15),
+                                Text(
+                                  'Log in to track your reports and get updates\nfrom the LGU.',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: dark
+                                        ? theme.colorScheme.onSurfaceVariant
+                                        : inkSoft,
+                                    fontSize: 11,
+                                    height: 1.45,
+                                  ),
+                                ),
+                                if (widget.sessionNotice != null) ...[
+                                  const SizedBox(height: 17),
+                                  _SessionNoticeContent(
+                                    message: widget.sessionNotice!,
+                                  ),
+                                ],
+                                const SizedBox(height: 22),
+                                _LoginField(
+                                  label: 'Email address',
+                                  hint: 'Enter your email',
+                                  icon: Icons.mail_outline,
+                                  controller: _emailController,
+                                  onChanged: (_) {
+                                    if (_loginError != null) {
+                                      setState(() => _loginError = null);
+                                    }
+                                  },
+                                  keyboardType: TextInputType.emailAddress,
+                                  validator: (value) =>
+                                      value == null || value.trim().isEmpty
+                                      ? 'Enter your email address.'
+                                      : null,
+                                ),
+                                _LoginField(
+                                  label: 'Password',
+                                  hint: 'Enter your password',
+                                  icon: Icons.lock_outline,
+                                  controller: _passwordController,
+                                  obscureText: _obscurePassword,
+                                  onChanged: (_) {
+                                    if (_loginError != null) {
+                                      setState(() => _loginError = null);
+                                    }
+                                  },
+                                  validator: (value) =>
+                                      value == null || value.isEmpty
+                                      ? 'Enter your password.'
+                                      : null,
+                                  suffixIcon: IconButton(
+                                    onPressed: () => setState(
+                                      () =>
+                                          _obscurePassword = !_obscurePassword,
+                                    ),
+                                    icon: Icon(
+                                      _obscurePassword
+                                          ? Icons.visibility_off_outlined
+                                          : Icons.visibility_outlined,
+                                      size: 17,
+                                    ),
+                                  ),
+                                ),
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: TextButton(
+                                    onPressed: _isLoggingIn
+                                        ? null
+                                        : () async {
+                                            final passwordChanged =
+                                                await Navigator.of(
+                                                  context,
+                                                ).push<bool>(
+                                                  MaterialPageRoute(
+                                                    builder: (_) =>
+                                                        PasswordResetPage(
+                                                          initialEmail:
+                                                              _emailController
+                                                                  .text
+                                                                  .trim(),
+                                                        ),
+                                                  ),
+                                                );
+                                            if (!context.mounted ||
+                                                passwordChanged != true) {
+                                              return;
+                                            }
+                                            showInfraNotice(
+                                              context,
+                                              'Your password was updated. Sign in with your new password.',
+                                              kind: InfraNoticeKind.success,
+                                            );
+                                          },
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: dark
+                                          ? infraDarkAccent
+                                          : teal,
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 2,
+                                      ),
+                                      minimumSize: Size.zero,
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                    child: const Text('Forgot your password?'),
+                                  ),
+                                ),
+                                const SizedBox(height: 18),
+                                SizedBox(
+                                  width: double.infinity,
+                                  height: 42,
+                                  child: FilledButton(
+                                    onPressed: _isLoggingIn ? null : _login,
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: clay,
+                                      foregroundColor: Colors.white,
+                                      elevation: 4,
+                                      shadowColor: clay.withValues(alpha: .35),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(11),
+                                      ),
+                                    ),
+                                    child: _isLoggingIn
+                                        ? const SizedBox(
+                                            width: 17,
+                                            height: 17,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Colors.white,
+                                            ),
+                                          )
+                                        : const Text(
+                                            'Log in',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                  ),
+                                ),
+                                AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 220),
+                                  child: _loginError == null
+                                      ? const SizedBox.shrink(
+                                          key: ValueKey('no-login-error'),
+                                        )
+                                      : Padding(
+                                          key: const ValueKey('login-error'),
+                                          padding: const EdgeInsets.only(
+                                            top: 10,
+                                          ),
+                                          child: _LoginErrorCard(
+                                            message: _loginError!,
+                                            isAccountBan: _loginErrorIsBan,
                                           ),
                                         ),
-                                      ],
+                                ),
+                                const SizedBox(height: 16),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Divider(
+                                        color: dark ? infraDarkBorder : line,
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                      ),
+                                      child: Text(
+                                        'OR',
+                                        style: TextStyle(
+                                          color: dark
+                                              ? infraDarkMutedText
+                                              : inkSoft,
+                                          fontSize: 10,
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Divider(
+                                        color: dark ? infraDarkBorder : line,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                if (_hasBiometricSignIn) ...[
+                                  const SizedBox(height: 10),
+                                  SizedBox(
+                                    width: double.infinity,
+                                    height: 42,
+                                    child: OutlinedButton.icon(
+                                      onPressed: _isLoggingIn
+                                          ? null
+                                          : _loginWithBiometrics,
+                                      icon: const Icon(Icons.fingerprint),
+                                      label: const Text(
+                                        'Sign in with biometrics',
+                                      ),
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor: dark
+                                            ? infraDarkText
+                                            : navy,
+                                        side: BorderSide(
+                                          color: dark ? infraDarkBorder : line,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            11,
+                                          ),
+                                        ),
+                                        textStyle: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ],
-                              ),
-                              const SizedBox(height: 6),
-                              const Text(
-                                'MATI CITY  ·  DAVAO ORIENTAL',
-                                style: TextStyle(
-                                  color: teal,
-                                  fontSize: 7,
-                                  letterSpacing: 1.2,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const SizedBox(height: 15),
-                              const Text(
-                                'Log in to track your reports and get updates\nfrom the LGU.',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: inkSoft,
-                                  fontSize: 11,
-                                  height: 1.45,
-                                ),
-                              ),
-                              if (widget.sessionNotice != null) ...[
-                                const SizedBox(height: 17),
-                                _SessionNoticeContent(
-                                  message: widget.sessionNotice!,
-                                ),
-                              ],
-                              const SizedBox(height: 22),
-                              _LoginField(
-                                label: 'Email address',
-                                hint: 'Enter your email',
-                                icon: Icons.mail_outline,
-                                controller: _emailController,
-                                onChanged: (_) {
-                                  if (_loginError != null) {
-                                    setState(() => _loginError = null);
-                                  }
-                                },
-                                keyboardType: TextInputType.emailAddress,
-                                validator: (value) =>
-                                    value == null || value.trim().isEmpty
-                                    ? 'Enter your email address.'
-                                    : null,
-                              ),
-                              _LoginField(
-                                label: 'Password',
-                                hint: 'Enter your password',
-                                icon: Icons.lock_outline,
-                                controller: _passwordController,
-                                obscureText: _obscurePassword,
-                                onChanged: (_) {
-                                  if (_loginError != null) {
-                                    setState(() => _loginError = null);
-                                  }
-                                },
-                                validator: (value) =>
-                                    value == null || value.isEmpty
-                                    ? 'Enter your password.'
-                                    : null,
-                                suffixIcon: IconButton(
-                                  onPressed: () => setState(
-                                    () => _obscurePassword = !_obscurePassword,
+                                TextButton.icon(
+                                  onPressed: _continueAsTourist,
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: dark
+                                        ? infraDarkAccent
+                                        : theme.colorScheme.primary,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 8,
+                                    ),
                                   ),
-                                  icon: Icon(
-                                    _obscurePassword
-                                        ? Icons.visibility_off_outlined
-                                        : Icons.visibility_outlined,
-                                    size: 17,
+                                  icon: const Icon(
+                                    Icons.travel_explore,
+                                    size: 15,
+                                  ),
+                                  label: const Text(
+                                    'Continue as tourist',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: TextButton(
-                                  onPressed: _isLoggingIn
-                                      ? null
-                                      : () async {
-                                          final passwordChanged =
-                                              await Navigator.of(context)
-                                                  .push<bool>(
-                                                    MaterialPageRoute(
-                                                      builder: (_) =>
-                                                          PasswordResetPage(
-                                                            initialEmail:
-                                                                _emailController
-                                                                    .text
-                                                                    .trim(),
-                                                          ),
-                                                    ),
-                                                  );
-                                          if (!context.mounted ||
-                                              passwordChanged != true) {
-                                            return;
-                                          }
-                                          showInfraNotice(
-                                            context,
-                                            'Your password was updated. Sign in with your new password.',
-                                            kind: InfraNoticeKind.success,
-                                          );
-                                        },
+                                TextButton(
+                                  onPressed: () => Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => const CreateAccountPage(),
+                                    ),
+                                  ),
                                   style: TextButton.styleFrom(
                                     padding: const EdgeInsets.symmetric(
-                                      vertical: 2,
+                                      vertical: 3,
                                     ),
                                     minimumSize: Size.zero,
                                     tapTargetSize:
                                         MaterialTapTargetSize.shrinkWrap,
                                   ),
-                                  child: const Text('Forgot your password?'),
-                                ),
-                              ),
-                              const SizedBox(height: 18),
-                              SizedBox(
-                                width: double.infinity,
-                                height: 42,
-                                child: FilledButton(
-                                  onPressed: _isLoggingIn ? null : _login,
-                                  style: FilledButton.styleFrom(
-                                    backgroundColor: clay,
-                                    foregroundColor: Colors.white,
-                                    elevation: 4,
-                                    shadowColor: clay.withValues(alpha: .35),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(11),
-                                    ),
-                                  ),
-                                  child: _isLoggingIn
-                                      ? const SizedBox(
-                                          width: 17,
-                                          height: 17,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: Colors.white,
-                                          ),
-                                        )
-                                      : const Text(
-                                          'Log in',
+                                  child: Text.rich(
+                                    TextSpan(
+                                      text: "Don't have an account? ",
+                                      style: TextStyle(
+                                        color: dark
+                                            ? infraDarkMutedText
+                                            : inkSoft,
+                                        fontSize: 10,
+                                      ),
+                                      children: [
+                                        TextSpan(
+                                          text: 'Sign up',
                                           style: TextStyle(
-                                            fontSize: 12,
+                                            color: dark
+                                                ? infraDarkAccent
+                                                : teal,
                                             fontWeight: FontWeight.w800,
                                           ),
                                         ),
-                                ),
-                              ),
-                              AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 220),
-                                child: _loginError == null
-                                    ? const SizedBox.shrink(
-                                        key: ValueKey('no-login-error'),
-                                      )
-                                    : Padding(
-                                        key: const ValueKey('login-error'),
-                                        padding: const EdgeInsets.only(top: 10),
-                                        child: _LoginErrorCard(
-                                          message: _loginError!,
-                                          isAccountBan: _loginErrorIsBan,
-                                        ),
-                                      ),
-                              ),
-                              const SizedBox(height: 16),
-                              const Row(
-                                children: [
-                                  Expanded(child: Divider(color: line)),
-                                  Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                    ),
-                                    child: Text(
-                                      'OR',
-                                      style: TextStyle(
-                                        color: inkSoft,
-                                        fontSize: 10,
-                                      ),
-                                    ),
-                                  ),
-                                  Expanded(child: Divider(color: line)),
-                                ],
-                              ),
-                              if (_hasBiometricSignIn) ...[
-                                const SizedBox(height: 10),
-                                SizedBox(
-                                  width: double.infinity,
-                                  height: 42,
-                                  child: OutlinedButton.icon(
-                                    onPressed: _isLoggingIn
-                                        ? null
-                                        : _loginWithBiometrics,
-                                    icon: const Icon(Icons.fingerprint),
-                                    label: const Text(
-                                      'Sign in with biometrics',
-                                    ),
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: navy,
-                                      side: const BorderSide(color: line),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(11),
-                                      ),
-                                      textStyle: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w800,
-                                      ),
+                                      ],
                                     ),
                                   ),
                                 ),
-                              ],
-                              TextButton.icon(
-                                onPressed: _continueAsTourist,
-                                style: TextButton.styleFrom(
-                                  foregroundColor: Theme.of(context)
-                                      .colorScheme
-                                      .primary,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 8,
-                                  ),
-                                ),
-                                icon: const Icon(
-                                  Icons.travel_explore,
-                                  size: 15,
-                                ),
-                                label: const Text(
-                                  'Continue as tourist',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ),
-                              TextButton(
-                                onPressed: () => Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => const CreateAccountPage(),
-                                  ),
-                                ),
-                                style: TextButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 3,
-                                  ),
-                                  minimumSize: Size.zero,
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                ),
-                                child: const Text.rich(
+                                const SizedBox(height: 12),
+                                Text.rich(
                                   TextSpan(
-                                    text: "Don't have an account? ",
+                                    text: 'Reporting requires ',
                                     style: TextStyle(
-                                      color: inkSoft,
-                                      fontSize: 10,
+                                      color: dark
+                                          ? infraDarkMutedText
+                                          : inkSoft,
+                                      fontSize: 9.5,
+                                      height: 1.4,
                                     ),
                                     children: [
                                       TextSpan(
-                                        text: 'Sign up',
+                                        text: 'ID and selfie verification',
                                         style: TextStyle(
-                                          color: teal,
+                                          color: dark ? infraDarkText : navy,
                                           fontWeight: FontWeight.w800,
                                         ),
                                       ),
+                                      TextSpan(
+                                        text: ' to keep reports credible and prevent fake accounts. Tourists can browse reports and advisories without an account.',
+                                      ),
                                     ],
                                   ),
+                                  textAlign: TextAlign.center,
                                 ),
-                              ),
-                              const SizedBox(height: 12),
-                              const Text.rich(
-                                TextSpan(
-                                  text: 'Reporting requires ',
-                                  style: TextStyle(
-                                    color: inkSoft,
-                                    fontSize: 9.5,
-                                    height: 1.4,
-                                  ),
-                                  children: [
-                                    TextSpan(
-                                      text: 'ID and selfie verification',
-                                      style: TextStyle(
-                                        color: navy,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
-                                    TextSpan(
-                                      text: ' to keep reports credible and prevent fake accounts. Tourists can browse reports and advisories without an account.',
-                                    ),
-                                  ],
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -1479,10 +1527,10 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _LoginErrorCard extends StatelessWidget {
@@ -1492,58 +1540,61 @@ class _LoginErrorCard extends StatelessWidget {
   final bool isAccountBan;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-    decoration: BoxDecoration(
-      color: red.withValues(alpha: .09),
-      borderRadius: BorderRadius.circular(13),
-      border: Border.all(color: red.withValues(alpha: .24)),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 24,
-          height: 24,
-          decoration: BoxDecoration(
-            color: red.withValues(alpha: .14),
-            shape: BoxShape.circle,
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      decoration: BoxDecoration(
+        color: red.withValues(alpha: dark ? .18 : .09),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: red.withValues(alpha: .24)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(
+              color: red.withValues(alpha: .14),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.close, color: red, size: 15),
           ),
-          child: const Icon(Icons.close, color: red, size: 15),
-        ),
-        const SizedBox(width: 9),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                isAccountBan
-                    ? 'Account access restricted'
-                    : 'Sign-in unsuccessful',
-                style: TextStyle(
-                  color: red,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w800,
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isAccountBan
+                      ? 'Account access restricted'
+                      : 'Sign-in unsuccessful',
+                  style: const TextStyle(
+                    color: red,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                isAccountBan
-                    ? message
-                    : '$message Check your email and password, or use the testing account below.',
-                style: const TextStyle(
-                  color: inkSoft,
-                  fontSize: 10.5,
-                  height: 1.35,
+                const SizedBox(height: 3),
+                Text(
+                  isAccountBan
+                      ? message
+                      : '$message Check your email and password, or use the testing account below.',
+                  style: TextStyle(
+                    color: dark ? infraDarkMutedText : inkSoft,
+                    fontSize: 10.5,
+                    height: 1.35,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _LoginField extends StatelessWidget {
@@ -1570,51 +1621,64 @@ class _LoginField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 13),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label.toUpperCase(),
-          style: const TextStyle(
-            color: inkSoft,
-            fontSize: 10.5,
-            letterSpacing: .5,
-            fontWeight: FontWeight.w700,
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 13),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label.toUpperCase(),
+            style: TextStyle(
+              color: dark ? infraDarkMutedText : inkSoft,
+              fontSize: 10.5,
+              letterSpacing: .5,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-        ),
-        const SizedBox(height: 7),
-        TextFormField(
-          controller: controller,
-          validator: validator,
-          keyboardType: keyboardType,
-          obscureText: obscureText,
-          onChanged: onChanged,
-          decoration: InputDecoration(
-            hintText: hint,
-            prefixIcon: Padding(
-              padding: const EdgeInsets.only(left: 10, right: 8),
-              child: Container(
-                width: 38,
-                height: 38,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFFF3C9),
-                  shape: BoxShape.circle,
+          const SizedBox(height: 7),
+          TextFormField(
+            controller: controller,
+            validator: validator,
+            keyboardType: keyboardType,
+            obscureText: obscureText,
+            onChanged: onChanged,
+            decoration: InputDecoration(
+              hintText: hint,
+              filled: true,
+              fillColor: dark
+                  ? infraDarkControl
+                  : Colors.white.withValues(alpha: .78),
+              prefixIcon: Padding(
+                padding: const EdgeInsets.only(left: 10, right: 8),
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: dark
+                        ? teal.withValues(alpha: .18)
+                        : const Color(0xFFFFF3C9),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    icon,
+                    color: dark ? infraDarkAccent : navy,
+                    size: 20,
+                  ),
                 ),
-                child: Icon(icon, color: navy, size: 20),
               ),
+              prefixIconConstraints: const BoxConstraints(
+                minWidth: 56,
+                minHeight: 56,
+              ),
+              suffixIcon: suffixIcon,
             ),
-            prefixIconConstraints: const BoxConstraints(
-              minWidth: 56,
-              minHeight: 56,
-            ),
-            suffixIcon: suffixIcon,
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _SplashArt extends StatefulWidget {
@@ -1871,64 +1935,74 @@ class _SessionNoticeContent extends StatelessWidget {
   final String message;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
-    decoration: BoxDecoration(
-      color: const Color(0xFFF0F7F5),
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: teal.withValues(alpha: .20)),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: teal.withValues(alpha: .12),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: const Icon(Icons.lock_clock_rounded, color: teal, size: 20),
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
+      decoration: BoxDecoration(
+        color: dark ? infraDarkControl : const Color(0xFFF0F7F5),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: (dark ? infraDarkAccent : teal).withValues(alpha: .20),
         ),
-        const SizedBox(width: 11),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Your session has ended',
-                style: infraHeading(
-                  color: navy,
-                  fontSize: 13,
-                  weight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                message,
-                style: const TextStyle(
-                  color: inkSoft,
-                  fontSize: 10.5,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 7),
-              const Text(
-                'Your reports and account details are safe. Sign in again to continue.',
-                style: TextStyle(
-                  color: navy,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  height: 1.35,
-                ),
-              ),
-            ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: (dark ? infraDarkAccent : teal).withValues(alpha: .12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              Icons.lock_clock_rounded,
+              color: dark ? infraDarkAccent : teal,
+              size: 20,
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Your session has ended',
+                  style: infraHeading(
+                    color: dark ? theme.colorScheme.onSurface : navy,
+                    fontSize: 13,
+                    weight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  message,
+                  style: TextStyle(
+                    color: dark ? infraDarkMutedText : inkSoft,
+                    fontSize: 10.5,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  'Your reports and account details are safe. Sign in again to continue.',
+                  style: TextStyle(
+                    color: dark ? theme.colorScheme.onSurface : navy,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class AccountBannedDialog extends StatelessWidget {

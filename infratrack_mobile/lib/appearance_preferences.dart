@@ -21,6 +21,7 @@ const infraDarkControl = Color(0xFF3A3B3C);
 const infraDarkBorder = Color(0xFF3E4042);
 const infraDarkText = Color(0xFFE4E6EB);
 const infraDarkMutedText = Color(0xFFB0B3B8);
+const infraDarkAccent = Color(0xFF75D5CF);
 
 @immutable
 class InfraAppearance {
