@@ -17,7 +17,7 @@ void main() {
   testWidgets(
     'profile stays readable in dark mode and opens verification on narrow screens',
     (WidgetTester tester) async {
-      tester.view.physicalSize = const Size(320, 800);
+      tester.view.physicalSize = const Size(320, 2000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -124,6 +124,44 @@ void main() {
         expect(find.text('YOUR COMMUNITY IMPACT'), findsOneWidget);
         expect(find.text('1 report resolved'), findsOneWidget);
         expect(tester.takeException(), isNull);
+
+        final logoutAction = find.text('Log out');
+        await tester.tap(logoutAction);
+        await tester.pumpAndSettle();
+
+        final logoutTitle = tester.widget<Text>(find.text('Leave InfraTrack?'));
+        expect(logoutTitle.style?.color, darkTheme.colorScheme.onSurface);
+        final logoutDescription = tester.widget<Text>(
+          find.text(
+            'You can sign back in anytime to continue tracking your reports and community updates.',
+          ),
+        );
+        expect(
+          logoutDescription.style?.color,
+          darkTheme.colorScheme.onSurfaceVariant,
+        );
+        final dialog = find.byType(AlertDialog);
+        final cancelButton = tester.widget<TextButton>(
+          find.ancestor(
+            of: find.descendant(of: dialog, matching: find.text('Cancel')),
+            matching: find.byType(TextButton),
+          ),
+        );
+        expect(
+          cancelButton.style?.foregroundColor?.resolve({}),
+          const Color(0xFF75D5CF),
+        );
+        final confirmButton = tester.widget<FilledButton>(
+          find.ancestor(
+            of: find.descendant(of: dialog, matching: find.text('Log out')),
+            matching: find.byType(FilledButton),
+          ),
+        );
+        expect(confirmButton.style?.foregroundColor?.resolve({}), Colors.white);
+        await tester.tap(
+          find.descendant(of: dialog, matching: find.text('Cancel')),
+        );
+        await tester.pumpAndSettle();
 
         tester.view.resetPhysicalSize();
         tester.view.resetDevicePixelRatio();

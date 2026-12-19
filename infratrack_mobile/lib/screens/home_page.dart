@@ -188,8 +188,6 @@ class _HomePageState extends State<HomePage> {
                     )
                   else
                     const _CommunityEmptyCard(),
-                  const SizedBox(height: 18),
-                  if (_issues.isNotEmpty) _HeroUpdate(issue: _issues.first),
                   const SizedBox(height: 16),
                   Row(
                     children: [
@@ -901,63 +899,6 @@ class _ReportFilter extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       visualDensity: const VisualDensity(horizontal: -2, vertical: -2),
-    );
-  }
-}
-
-class _HeroUpdate extends StatelessWidget {
-  const _HeroUpdate({required this.issue});
-  final Map<String, dynamic> issue;
-
-  @override
-  Widget build(BuildContext context) {
-    final createdAt = issue['created_at']?.toString() ?? '';
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface
-                .withValues(alpha: dark ? .92 : .78),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Theme.of(context).colorScheme.outline),
-          ),
-          child: ListTile(
-            contentPadding: const EdgeInsets.all(13),
-            leading: CircleAvatar(
-              backgroundColor: teal.withValues(alpha: dark ? .2 : .12),
-              child: Icon(
-                Icons.sync,
-                color: dark ? const Color(0xFF75D5CF) : teal,
-              ),
-            ),
-            title: Text(
-              'REPORT UPDATE${createdAt.isEmpty ? '' : ' · $createdAt'}',
-              style: TextStyle(
-                color: dark ? const Color(0xFF75D5CF) : teal,
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                '${issue['title'] ?? 'Infrastructure report'} · ${issue['status'] ?? 'Reported'}',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
-            ),
-            trailing: Icon(
-              Icons.chevron_right,
-              color: infraMutedTextColor(context),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

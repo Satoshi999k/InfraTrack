@@ -127,6 +127,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        expect(find.textContaining('REPORT UPDATE'), findsNothing);
         expect(find.text('Mabuhay, Test'), findsOneWidget);
         expect(find.text('Mga ulat na malapit sa iyo'), findsOneWidget);
         expect(find.text('Mga kalsada'), findsOneWidget);

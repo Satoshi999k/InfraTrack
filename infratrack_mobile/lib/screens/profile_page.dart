@@ -387,50 +387,66 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
   Future<void> _confirmLogout(BuildContext context) async {
     final shouldLogout = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: Theme.of(dialogContext).colorScheme.surface,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 22),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        icon: Container(
-          width: 54,
-          height: 54,
-          decoration: BoxDecoration(
-            color: red.withValues(alpha: .11),
-            shape: BoxShape.circle,
+      builder: (dialogContext) {
+        final theme = Theme.of(dialogContext);
+        final dark = theme.brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: theme.colorScheme.surface,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 22),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
           ),
-          child: const Icon(Icons.logout_rounded, color: red, size: 26),
-        ),
-        iconPadding: const EdgeInsets.only(top: 22, bottom: 2),
-        titlePadding: const EdgeInsets.fromLTRB(24, 6, 24, 0),
-        title: Text(
-          'Leave InfraTrack?',
-          textAlign: TextAlign.center,
-          style: infraHeading(
-            color: navy,
-            fontSize: 18,
-            weight: FontWeight.w800,
+          icon: Container(
+            width: 54,
+            height: 54,
+            decoration: BoxDecoration(
+              color: red.withValues(alpha: .11),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.logout_rounded, color: red, size: 26),
           ),
-        ),
-        content: const Text(
-          'You can sign back in anytime to continue tracking your reports and community updates.',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: inkSoft, height: 1.45, fontSize: 12),
-        ),
-        contentPadding: const EdgeInsets.fromLTRB(24, 10, 24, 4),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel', style: TextStyle(color: teal)),
+          iconPadding: const EdgeInsets.only(top: 22, bottom: 2),
+          titlePadding: const EdgeInsets.fromLTRB(24, 6, 24, 0),
+          title: Text(
+            'Leave InfraTrack?',
+            textAlign: TextAlign.center,
+            style: infraHeading(
+              color: dark ? theme.colorScheme.onSurface : navy,
+              fontSize: 18,
+              weight: FontWeight.w800,
+            ),
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: FilledButton.styleFrom(backgroundColor: red),
-            child: const Text('Log out'),
+          content: Text(
+            'You can sign back in anytime to continue tracking your reports and community updates.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: dark ? theme.colorScheme.onSurfaceVariant : inkSoft,
+              height: 1.45,
+              fontSize: 12,
+            ),
           ),
-        ],
-        actionsPadding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
-        actionsAlignment: MainAxisAlignment.center,
-      ),
+          contentPadding: const EdgeInsets.fromLTRB(24, 10, 24, 4),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              style: TextButton.styleFrom(
+                foregroundColor: dark ? const Color(0xFF75D5CF) : teal,
+              ),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              style: FilledButton.styleFrom(
+                backgroundColor: red,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Log out'),
+            ),
+          ],
+          actionsPadding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
+          actionsAlignment: MainAxisAlignment.center,
+        );
+      },
     );
 
     if (shouldLogout == true && context.mounted) {
