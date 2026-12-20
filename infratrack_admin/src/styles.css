@@ -5216,7 +5216,13 @@ tbody tr:last-child td {
 }
 .session-expired-backdrop {
   z-index: 11000;
-  background: rgba(9, 39, 50, 0.66);
+  background-color: rgba(9, 39, 50, 0.18);
+  background-image:
+    linear-gradient(rgba(9, 39, 50, 0.16), rgba(9, 39, 50, 0.16)),
+    url("/session-expired-background.png");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
   backdrop-filter: blur(5px);
 }
 .session-expired-dialog {
@@ -5272,6 +5278,9 @@ tbody tr:last-child td {
   color: var(--ink);
 }
 @media (max-width: 480px) {
+  .session-expired-backdrop {
+    background-position: 72% center;
+  }
   .session-expired-dialog {
     padding: 30px 24px 24px;
   }
