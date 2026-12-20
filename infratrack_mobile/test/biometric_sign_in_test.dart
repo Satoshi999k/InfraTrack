@@ -111,6 +111,169 @@ void main() {
   );
 
   test(
+    'login turns a non-JSON rate-limit response into a safe API error',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final originalClientFactory = ApiService.httpClientFactory;
+      ApiService.httpClientFactory = () => MockClient((request) async {
+        expect(request.url.path, endsWith('/mobile/auth/login'));
+        return http.Response(
+          '<!DOCTYPE html><html><title>Too Many Requests</title></html>',
+          429,
+          headers: {'content-type': 'text/html; charset=utf-8'},
+        );
+      });
+
+      try {
+        await expectLater(
+          ApiService.login('resident@example.test', 'not-a-real-password'),
+          throwsA(
+            isA<ApiException>()
+                .having((error) => error.code, 'code', 'RATE_LIMITED')
+                .having(
+                  (error) => error.message,
+                  'message',
+                  'Too many sign-in attempts. Please wait a few minutes and try again.',
+                ),
+          ),
+        );
+      } finally {
+        ApiService.httpClientFactory = originalClientFactory;
+      }
+    },
+  );
+
+  testWidgets(
+    'biometric login keeps saved credentials when the API rate-limits',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      final originalClientFactory = ApiService.httpClientFactory;
+      final biometricService = _LoginBiometricService();
+      ApiService.httpClientFactory = () => MockClient((request) async {
+        expect(request.url.path, endsWith('/mobile/auth/login'));
+        return http.Response(
+          '<!DOCTYPE html><html><title>Too Many Requests</title></html>',
+          429,
+          headers: {'content-type': 'text/html; charset=utf-8'},
+        );
+      });
+
+      try {
+        await tester.pumpWidget(
+          MaterialApp(home: LoginPage(biometricService: biometricService)),
+        );
+        await tester.pumpAndSettle();
+
+        final biometricButton = find.text('Sign in with biometrics');
+        await tester.ensureVisible(biometricButton);
+        await tester.pumpAndSettle();
+        await tester.tap(biometricButton);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(
+            'Too many sign-in attempts. Please wait a few minutes and try again.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('FormatException'), findsNothing);
+        expect(find.textContaining('DOCTYPE'), findsNothing);
+        expect(find.textContaining('testing account'), findsNothing);
+        expect(biometricService.disableCount, 0);
+        expect(find.text('Sign in with biometrics'), findsOneWidget);
+      } finally {
+        ApiService.httpClientFactory = originalClientFactory;
+        await tester.pumpWidget(const SizedBox.shrink());
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        await ApiService.signOutForExpiredSession();
+      }
+    },
+  );
+
+  testWidgets(
+    'biometric login stops when the device has no enrolled biometric',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      final originalClientFactory = ApiService.httpClientFactory;
+      final biometricService = _LoginBiometricService(available: false);
+      var apiRequestCount = 0;
+      ApiService.httpClientFactory = () => MockClient((request) async {
+        apiRequestCount++;
+        return http.Response(
+          '<!DOCTYPE html><html><title>Too Many Requests</title></html>',
+          429,
+          headers: {'content-type': 'text/html; charset=utf-8'},
+        );
+      });
+
+      try {
+        await tester.pumpWidget(
+          MaterialApp(home: LoginPage(biometricService: biometricService)),
+        );
+        await tester.pumpAndSettle();
+
+        final biometricButton = find.text('Sign in with biometrics');
+        await tester.ensureVisible(biometricButton);
+        await tester.pumpAndSettle();
+        await tester.tap(biometricButton);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(
+            'Biometric sign-in is unavailable on this device. Use your password instead.',
+          ),
+          findsOneWidget,
+        );
+        expect(biometricService.authenticationCount, 0);
+        expect(apiRequestCount, 0);
+        expect(find.text('Sign in with biometrics'), findsNothing);
+      } finally {
+        ApiService.httpClientFactory = originalClientFactory;
+        await tester.pumpWidget(const SizedBox.shrink());
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        await ApiService.signOutForExpiredSession();
+      }
+    },
+  );
+
+  testWidgets('biometric setup errors do not expose platform details', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    final biometricService = _LoginBiometricService(
+      enabledError: Exception('platform-code-123'),
+    );
+
+    try {
+      await tester.pumpWidget(
+        MaterialApp(home: LoginPage(biometricService: biometricService)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Biometric sign-in could not be loaded. Please try again or sign in with your password.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('platform-code-123'), findsNothing);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+      await ApiService.signOutForExpiredSession();
+    }
+  });
+
+  test(
     'an unauthorized authenticated request still expires the session',
     () async {
       SharedPreferences.setMockInitialValues({});
@@ -358,6 +521,44 @@ class _AvailableBiometricService extends BiometricSignInService {
 
   @override
   Future<bool> authenticate(String reason) async => true;
+}
+
+class _LoginBiometricService extends BiometricSignInService {
+  _LoginBiometricService({this.available = true, this.enabledError});
+
+  final bool available;
+  final Object? enabledError;
+  bool enabled = true;
+  int disableCount = 0;
+  int authenticationCount = 0;
+
+  @override
+  Future<bool> get isEnabled async {
+    if (enabledError != null) throw enabledError!;
+    return enabled;
+  }
+
+  @override
+  Future<bool> get isAvailable async => available;
+
+  @override
+  Future<BiometricCredentials?> readCredentials() async =>
+      const BiometricCredentials(
+        email: 'resident@example.test',
+        password: 'not-a-real-password',
+      );
+
+  @override
+  Future<bool> authenticate(String reason) async {
+    authenticationCount++;
+    return true;
+  }
+
+  @override
+  Future<void> disable() async {
+    disableCount++;
+    enabled = false;
+  }
 }
 
 class _MemoryStore implements BiometricCredentialStore {

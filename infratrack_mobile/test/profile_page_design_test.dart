@@ -173,6 +173,45 @@ void main() {
 
         expect(find.text('Identity verification'), findsOneWidget);
         expect(find.text('PENDING REVIEW'), findsOneWidget);
+        expect(
+          tester.widget<AppBar>(find.byType(AppBar)).foregroundColor,
+          darkTheme.colorScheme.onSurface,
+        );
+        expect(
+          find.ancestor(
+            of: find.text('Government ID'),
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is Container &&
+                  widget.decoration is BoxDecoration &&
+                  (widget.decoration! as BoxDecoration).color ==
+                      infraDarkSurface,
+            ),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          tester.widget<Text>(find.text('Government ID')).style?.color,
+          darkTheme.colorScheme.onSurface,
+        );
+        expect(
+          tester
+              .widget<Text>(find.text('Waiting for admin review').first)
+              .style
+              ?.color,
+          darkTheme.colorScheme.onSurfaceVariant,
+        );
+        expect(
+          tester
+              .widget<Text>(
+                find.text(
+                  'Your ID and selfie are used only for verification. They are never shown publicly on your profile or reports.',
+                ),
+              )
+              .style
+              ?.color,
+          darkTheme.colorScheme.onSurfaceVariant,
+        );
         expect(tester.takeException(), isNull);
 
         await tester.pageBack();

@@ -227,20 +227,29 @@ class ApiService {
       if (response.statusCode != 401) {
         await _recordSessionActivity(requestToken);
       }
-      return _decodeResponse(response, invalidateSession: authenticated);
+      return _decodeResponse(
+        response,
+        invalidateSession: authenticated,
+        loginRequest: method == 'POST' && path == '/mobile/auth/login',
+      );
     } on SocketException {
       connectionIssue.value = 'Could not connect to InfraTrack. Check your internet connection and try again.';
-      throw Exception(
-        'Unable to reach the backend server. Check your internet connection and API server status.',
+      throw const ApiException(
+        'Unable to reach InfraTrack. Check your internet connection and try again.',
+        code: 'NETWORK_ERROR',
       );
     } on http.ClientException {
       connectionIssue.value = 'Could not connect to InfraTrack. Check your internet connection and try again.';
-      throw Exception(
-        'Unable to reach the backend server. Check your internet connection and API server status.',
+      throw const ApiException(
+        'Unable to reach InfraTrack. Check your internet connection and try again.',
+        code: 'NETWORK_ERROR',
       );
     } on TimeoutException {
       connectionIssue.value = 'The server took too long to respond. Check your connection and try again.';
-      throw Exception('The server took too long to respond. Please try again.');
+      throw const ApiException(
+        'The server took too long to respond. Please try again.',
+        code: 'NETWORK_TIMEOUT',
+      );
     } finally {
       client.close();
     }
@@ -249,20 +258,65 @@ class ApiService {
   static Map<String, dynamic> _decodeResponse(
     http.Response response, {
     bool invalidateSession = false,
+    bool loginRequest = false,
   }) {
     if (response.statusCode == 401 && invalidateSession) {
       _sessionNotice = 'Your session has expired. For your security, please sign in again to continue.';
       unawaited(_clearSession());
       sessionExpired.value++;
     }
-    if (response.body.isEmpty) return <String, dynamic>{};
-    final decoded = jsonDecode(response.body);
+    if (response.statusCode == 429) {
+      throw ApiException(
+        loginRequest
+            ? 'Too many sign-in attempts. Please wait a few minutes and try again.'
+            : 'InfraTrack is receiving too many requests. Please wait a few minutes and try again.',
+        code: 'RATE_LIMITED',
+      );
+    }
+
+    if (response.body.isEmpty) {
+      if (response.statusCode >= 400) {
+        throw ApiException(
+          response.statusCode >= 500
+              ? 'InfraTrack is temporarily unavailable. Please try again later.'
+              : 'The request could not be completed. Please try again.',
+          code: response.statusCode >= 500
+              ? 'SERVICE_UNAVAILABLE'
+              : loginRequest && response.statusCode == 401
+              ? 'INVALID_CREDENTIALS'
+              : null,
+        );
+      }
+      return <String, dynamic>{};
+    }
+
+    dynamic decoded;
+    try {
+      decoded = jsonDecode(response.body);
+    } on FormatException {
+      final isServerError = response.statusCode >= 500;
+      throw ApiException(
+        isServerError
+            ? 'InfraTrack is temporarily unavailable. Please try again later.'
+            : loginRequest
+            ? 'The sign-in service returned an unexpected response. Please try again later.'
+            : 'InfraTrack returned an unexpected response. Please try again later.',
+        code: isServerError ? 'SERVICE_UNAVAILABLE' : 'INVALID_SERVER_RESPONSE',
+      );
+    }
     if (decoded is! Map) {
-      throw Exception('The server returned an unexpected response.');
+      throw const ApiException(
+        'The server returned an unexpected response. Please try again later.',
+        code: 'INVALID_SERVER_RESPONSE',
+      );
     }
     final body = Map<String, dynamic>.from(decoded);
     if (response.statusCode >= 400) {
-      final code = body['code']?.toString();
+      final code =
+          body['code']?.toString() ??
+          (loginRequest && response.statusCode == 401
+              ? 'INVALID_CREDENTIALS'
+              : null);
       if (code == 'ACCOUNT_BANNED' &&
           invalidateSession &&
           _sessionToken != null) {
@@ -283,7 +337,10 @@ class ApiService {
         unawaited(_persistSession());
       }
       throw ApiException(
-        body['error']?.toString() ?? 'Request failed (${response.statusCode})',
+        response.statusCode >= 500
+            ? 'InfraTrack is temporarily unavailable. Please try again later.'
+            : body['error']?.toString() ??
+                  'The request could not be completed. Please try again.',
         code: code,
       );
     }
@@ -310,11 +367,16 @@ class ApiService {
       '/mobile/auth/login',
       body: {'email': email, 'password': password},
     );
-    _sessionToken = body['token'] as String?;
-    if (_sessionToken == null) {
-      throw Exception('The server did not provide a sign-in session.');
+    final token = body['token'];
+    final user = body['user'];
+    if (token is! String || token.isEmpty || user is! Map) {
+      throw const ApiException(
+        'The sign-in service returned an incomplete response. Please try again later.',
+        code: 'INVALID_SERVER_RESPONSE',
+      );
     }
-    currentUser = Map<String, dynamic>.from(body['user'] as Map);
+    _sessionToken = token;
+    currentUser = Map<String, dynamic>.from(user);
     _sessionNotice = null;
     await _persistSession();
     return currentUser!;

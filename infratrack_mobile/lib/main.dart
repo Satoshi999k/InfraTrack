@@ -986,12 +986,11 @@ class _LoginPageState extends State<LoginPage> {
     try {
       final enabled = await _biometricSignIn.isEnabled;
       if (mounted) setState(() => _hasBiometricSignIn = enabled);
-    } catch (error) {
+    } on Exception {
       if (mounted) {
-        setState(
-          () => _loginError =
-              'Biometric sign-in could not be loaded: ${error.toString().replaceFirst('Exception: ', '')}',
-        );
+        setState(() {
+          _loginError = 'Biometric sign-in could not be loaded. Please try again or sign in with your password.';
+        });
       }
     }
   }
@@ -1009,9 +1008,24 @@ class _LoginPageState extends State<LoginPage> {
         if (error is ApiException && error.code == 'ACCOUNT_BANNED') {
           _loginErrorIsBan = true;
           _loginError = error.message;
+        } else if (error is ApiException &&
+            error.code == 'INVALID_CREDENTIALS') {
+          _loginErrorIsBan = false;
+          _loginError = 'Email or password is incorrect. Please try again.';
+        } else if (error is ApiException &&
+            const [
+              'RATE_LIMITED',
+              'INVALID_SERVER_RESPONSE',
+              'SERVICE_UNAVAILABLE',
+              'NETWORK_ERROR',
+              'NETWORK_TIMEOUT',
+            ].contains(error.code)) {
+          _loginErrorIsBan = false;
+          _loginError = error.message;
         } else {
           _loginErrorIsBan = false;
-          _loginError = 'We couldn’t sign you in with those details.';
+          _loginError =
+              'We could not sign you in. Check your details and try again.';
         }
       });
       return;
@@ -1042,6 +1056,11 @@ class _LoginPageState extends State<LoginPage> {
       _loginErrorIsBan = false;
     });
     try {
+      if (!await _biometricSignIn.isAvailable) {
+        throw StateError(
+          'Biometric sign-in is unavailable on this device. Use your password instead.',
+        );
+      }
       final credentials = await _biometricSignIn.readCredentials();
       if (credentials == null) {
         throw StateError(
@@ -1054,20 +1073,26 @@ class _LoginPageState extends State<LoginPage> {
       if (!authenticated) return;
       await ApiService.login(credentials.email, credentials.password);
     } on ApiException catch (error) {
-      String? cleanupError;
-      try {
-        await _biometricSignIn.disable();
-      } catch (error) {
-        cleanupError = error.toString().replaceFirst('Exception: ', '');
+      final shouldClearSavedCredentials =
+          error.code == 'INVALID_CREDENTIALS' || error.code == 'ACCOUNT_BANNED';
+      var cleanupFailed = false;
+      if (shouldClearSavedCredentials) {
+        try {
+          await _biometricSignIn.disable();
+        } on Exception {
+          cleanupFailed = true;
+        }
       }
       if (mounted) {
         setState(() {
-          _hasBiometricSignIn = false;
+          if (shouldClearSavedCredentials) _hasBiometricSignIn = false;
           _loginErrorIsBan = error.code == 'ACCOUNT_BANNED';
-          _loginError = _loginErrorIsBan ? error.message : 'Biometric sign-in was rejected. Sign in with your password and enable it again.';
-          if (cleanupError != null) {
+          _loginError = error.code == 'INVALID_CREDENTIALS'
+              ? 'Saved biometric details were rejected. Sign in with your password and enable biometrics again.'
+              : error.message;
+          if (cleanupFailed) {
             _loginError =
-                '$_loginError Saved credentials could not be cleared: $cleanupError';
+                '$_loginError Biometric details could not be cleared. Disable biometric sign-in in Security settings.';
           }
         });
       }
@@ -1077,7 +1102,7 @@ class _LoginPageState extends State<LoginPage> {
         setState(() {
           if (error is StateError) _hasBiometricSignIn = false;
           _loginErrorIsBan = false;
-          _loginError = error.toString().replaceFirst('Exception: ', '');
+          _loginError = error is StateError ? error.message : 'Biometric sign-in could not be completed. Try again or sign in with your password.';
         });
       }
       return;
@@ -1579,9 +1604,7 @@ class _LoginErrorCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  isAccountBan
-                      ? message
-                      : '$message Check your email and password, or use the testing account below.',
+                  message,
                   style: TextStyle(
                     color: dark ? infraDarkMutedText : inkSoft,
                     fontSize: 10.5,
