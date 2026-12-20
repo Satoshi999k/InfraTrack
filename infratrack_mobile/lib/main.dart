@@ -2803,19 +2803,6 @@ class _InfraTrackGuideOverlay extends StatelessWidget {
                                   )
                                 else
                                   const Spacer(),
-                                if (!isFinalStep)
-                                  FilledButton(
-                                    onPressed: onAdvance,
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: clay,
-                                      foregroundColor: Colors.white,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 18,
-                                        vertical: 11,
-                                      ),
-                                    ),
-                                    child: const Text('Next'),
-                                  ),
                               ],
                             ),
                             const SizedBox(height: 9),
