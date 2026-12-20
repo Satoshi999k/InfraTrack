@@ -37,3 +37,13 @@ test("requires a configured server secret to hash codes", () => {
     /secret is not configured/,
   );
 });
+
+test("requires reset passwords to have length, uppercase, and number", async () => {
+  const { isValidResetPassword } = await import("./passwordResetSecurity.js");
+
+  assert.equal(isValidResetPassword?.("Password1"), true);
+  assert.equal(isValidResetPassword?.("Pass1"), false);
+  assert.equal(isValidResetPassword?.("password1"), false);
+  assert.equal(isValidResetPassword?.("Password"), false);
+  assert.equal(isValidResetPassword?.(`${"A".repeat(128)}1`), false);
+});

@@ -1,10 +1,21 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:infatrack/api_service.dart';
 import 'package:infatrack/main.dart';
 
 import 'infra_localized_test_app.dart';
 
 void main() {
+  final originalHttpClientFactory = ApiService.httpClientFactory;
+
+  tearDown(() {
+    ApiService.httpClientFactory = originalHttpClientFactory;
+  });
+
   testWidgets(
     'barangay picker searches all 26 options in a height-limited list',
     (tester) async {
@@ -83,6 +94,13 @@ void main() {
   testWidgets('selected barangay is passed into resident ID verification', (
     tester,
   ) async {
+    ApiService.httpClientFactory = () => MockClient((request) async {
+      return http.Response(
+        jsonEncode({'available': true}),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
     tester.view.physicalSize = const Size(390, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -134,6 +152,51 @@ void main() {
     );
     expect(centralVerificationPage.barangay, 'Central');
   });
+
+  testWidgets(
+    'duplicate registration details are reported before ID verification',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final requests = <http.Request>[];
+      ApiService.httpClientFactory = () => MockClient((request) async {
+        requests.add(request);
+        return http.Response(
+          jsonEncode({
+            'error': 'An account with this name, email, or mobile number already exists',
+            'code': 'ACCOUNT_ALREADY_EXISTS',
+          }),
+          409,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      await tester.pumpWidget(
+        infraLocalizedTestApp(home: const CreateAccountPage()),
+      );
+
+      final formFields = find.byType(TextFormField);
+      await tester.enterText(formFields.at(0), 'Maria Santos');
+      await tester.enterText(formFields.at(1), 'maria@example.com');
+      await tester.enterText(formFields.at(2), '09123456789');
+      await tester.enterText(formFields.at(3), 'StrongPass1');
+      await tester.enterText(formFields.at(4), 'StrongPass1');
+      await tester.ensureVisible(find.text('Continue to ID verification'));
+      await tester.tap(find.text('Continue to ID verification'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(VerifyIdPage), findsNothing);
+      expect(
+        find.text(
+          'An account with this name, email, or mobile number already exists',
+        ),
+        findsOneWidget,
+      );
+      expect(requests, hasLength(1));
+      expect(requests.single.url.path, endsWith('/auth/register/availability'));
+    },
+  );
 
   testWidgets(
     'password confirmation shows live match status while fields stay obscured',

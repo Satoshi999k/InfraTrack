@@ -94,6 +94,7 @@ import { aggregateReportHotspots } from "./reportHotspots.js";
 import {
   createPasswordResetCode,
   hashPasswordResetCode,
+  isValidResetPassword,
   matchesPasswordResetCode,
   normalizeResetEmail,
 } from "./passwordResetSecurity.js";
@@ -110,6 +111,7 @@ const forceHttps = String(process.env.FORCE_HTTPS || "false").toLowerCase() === 
 const recaptchaSecret = process.env.RECAPTCHA_SECRET_KEY || "";
 const loginAttempts = new Map();
 const passwordResetRequestAttempts = new Map();
+const registrationAvailabilityAttempts = new Map();
 const chatbotRequests = new Map();
 let firebaseMessaging = null;
 let firebaseConfigurationWarningLogged = false;
@@ -1255,6 +1257,7 @@ app.use(async (req, res, next) => {
     req.path === "/api/mobile/auth/login" ||
     req.path === "/api/mobile/auth/password-reset/request" ||
     req.path === "/api/mobile/auth/password-reset/complete" ||
+    req.path === "/api/auth/register/availability" ||
     req.path === "/api/auth/register"
   ) return next();
   const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
@@ -2375,6 +2378,28 @@ function consumePasswordResetRequestSlot(ip) {
   return true;
 }
 
+function consumeRegistrationAvailabilitySlot(ip) {
+  const now = Date.now();
+  if (registrationAvailabilityAttempts.size > 10_000) {
+    for (const [requestIp, attempt] of registrationAvailabilityAttempts) {
+      if (now >= attempt.resetAt) {
+        registrationAvailabilityAttempts.delete(requestIp);
+      }
+    }
+  }
+  const attempt = registrationAvailabilityAttempts.get(ip);
+  if (!attempt || now >= attempt.resetAt) {
+    registrationAvailabilityAttempts.set(ip, {
+      count: 1,
+      resetAt: now + 15 * 60 * 1000,
+    });
+    return true;
+  }
+  if (attempt.count >= 30) return false;
+  attempt.count += 1;
+  return true;
+}
+
 app.post("/api/mobile/auth/password-reset/request", async (req, res) => {
   const email = normalizeResetEmail(req.body?.email);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255) {
@@ -2474,8 +2499,12 @@ app.post("/api/mobile/auth/password-reset/complete", async (req, res) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255 || !/^\d{6}$/.test(code)) {
     return res.status(400).json({ error: "The reset code is invalid or has expired." });
   }
-  if (newPassword.length < 8 || newPassword.length > 128) {
-    return res.status(400).json({ error: "Password must be between 8 and 128 characters." });
+  if (!isValidResetPassword(newPassword)) {
+    return res.status(400).json({
+      error:
+        "Password must be 8-128 characters and include an uppercase letter and a number.",
+      code: "INVALID_PASSWORD",
+    });
   }
   if (!passwordResetSecret) {
     console.error("Password reset is unavailable because its code secret is not configured.");
@@ -2642,6 +2671,50 @@ app.get("/api/admin/export/:type", async (req, res) => {
   await writeAuditLog(req, { actorId: req.auth.id, action: `export_${req.params.type}`, resourceType: req.params.type, details: { count: rows.length } });
   res.type("text/csv").set("Content-Disposition", `attachment; filename=infratrack-${req.params.type}.csv`).send([headers.map(csvValue).join(","), ...values].join("\n"));
 });
+app.post("/api/auth/register/availability", async (req, res) => {
+  if (!consumeRegistrationAvailabilitySlot(clientIp(req))) {
+    return res.status(429).json({
+      error: "Too many account checks. Please try again later.",
+    });
+  }
+  const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
+  const email =
+    typeof req.body?.email === "string"
+      ? req.body.email.trim().toLowerCase()
+      : "";
+  const mobile = normalizeMobileNumber(req.body?.mobile);
+  if (
+    !name ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    email.length > 255 ||
+    !mobile
+  ) {
+    return res.status(400).json({
+      error: "Enter a valid name, email address, and 11-digit mobile number.",
+    });
+  }
+  try {
+    const duplicate = await findDuplicateAccount(pool, {
+      name,
+      email,
+      mobile,
+    });
+    if (duplicate) {
+      return res.status(409).json({
+        error:
+          "An account with this name, email, or mobile number already exists",
+        code: "ACCOUNT_ALREADY_EXISTS",
+      });
+    }
+    return res.json({ available: true });
+  } catch (error) {
+    console.error("Could not validate registration details:", error.message);
+    return res.status(503).json({
+      error: "Unable to check account details right now. Please try again.",
+    });
+  }
+});
+
 app.post("/api/auth/register", async (req, res) => {
   const { name, email, mobile, barangay, password } = req.body ?? {};
   const normalizedName = typeof name === "string" ? name.trim() : "";
@@ -2662,7 +2735,10 @@ app.post("/api/auth/register", async (req, res) => {
     if (duplicate) {
       await connection.rollback();
       transactionStarted = false;
-      return res.status(409).json({ error: "An account with this name, email, or mobile number already exists" });
+      return res.status(409).json({
+        error: "An account with this name, email, or mobile number already exists",
+        code: "ACCOUNT_ALREADY_EXISTS",
+      });
     }
     const [result] = await connection.query(
       "INSERT INTO users (name, email, mobile, barangay, password_hash) VALUES (?, ?, ?, ?, ?)",
@@ -2693,7 +2769,10 @@ app.post("/api/auth/register", async (req, res) => {
     });
   } catch (error) {
     if (transactionStarted) await connection.rollback();
-    if (error.code === "ER_DUP_ENTRY") return res.status(409).json({ error: "An account with this name, email, or mobile number already exists" });
+    if (error.code === "ER_DUP_ENTRY") return res.status(409).json({
+      error: "An account with this name, email, or mobile number already exists",
+      code: "ACCOUNT_ALREADY_EXISTS",
+    });
     res.status(500).json({ error: "Could not create account" });
   } finally {
     connection.release();

@@ -174,6 +174,18 @@ void main() {
           find.byIcon(Icons.assignment_outlined),
         );
         expect(openReportsLabel.style?.color, openReportsIcon.color);
+        final openReportsCard = tester.widget<Container>(
+          find.ancestor(
+            of: find.text('Mga bukas mong ulat'),
+            matching: find.byWidgetPredicate((widget) {
+              if (widget is! Container) return false;
+              final decoration = widget.decoration;
+              return decoration is BoxDecoration &&
+                  decoration.borderRadius == BorderRadius.circular(18);
+            }),
+          ),
+        );
+        expect((openReportsCard.decoration! as BoxDecoration).color, navy);
         final reportCards = tester
             .widgetList<ReportCard>(find.byType(ReportCard))
             .toList();

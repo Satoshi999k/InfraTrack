@@ -27,6 +27,7 @@ import 'language_preferences.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'push_notifications.dart';
 import 'report_categories.dart';
+import 'selfie_image_transformer.dart';
 
 part 'loading_skeleton.dart';
 part 'screens/home_page.dart';
@@ -543,7 +544,10 @@ class SplashPage extends StatelessWidget {
             final compact = constraints.maxHeight < 650;
             final actions = _SplashActions(
               onCreateAccount: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const CreateAccountPage()),
+                MaterialPageRoute(
+                  settings: const RouteSettings(name: createAccountRouteName),
+                  builder: (_) => const CreateAccountPage(),
+                ),
               ),
               onLogin: () => Navigator.of(context)
                   .push(MaterialPageRoute(builder: (_) => const LoginPage())),
@@ -642,6 +646,19 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
     return null;
   }
 
+  String? _validateResetPassword(String? value) {
+    final password = value ?? '';
+    if (password.length < 8) return 'Use at least 8 characters.';
+    if (password.length > 128) return 'Use no more than 128 characters.';
+    if (!RegExp(r'[A-Z]').hasMatch(password)) {
+      return 'Password needs at least 1 uppercase letter.';
+    }
+    if (!RegExp(r'\d').hasMatch(password)) {
+      return 'Password needs at least 1 number.';
+    }
+    return null;
+  }
+
   Future<void> _requestCode() async {
     if (_isBusy || !_formKey.currentState!.validate()) return;
     setState(() {
@@ -724,12 +741,17 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: sand,
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final foreground = theme.colorScheme.onSurface;
+    final muted = dark ? infraDarkMutedText : inkSoft;
+    final buttonBackground = dark ? theme.colorScheme.primary : clay;
+    final buttonForeground = dark ? theme.colorScheme.onPrimary : Colors.white;
+
+    return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
     appBar: AppBar(
-      backgroundColor: sand,
-      foregroundColor: navy,
-      elevation: 0,
       title: const Text(
         'Password recovery',
         style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
@@ -745,9 +767,11 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
               width: double.infinity,
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
-                color: Colors.white,
+                  color: theme.colorScheme.surface,
                 borderRadius: BorderRadius.circular(22),
-                boxShadow: [
+                  boxShadow: dark
+                      ? null
+                      : [
                   BoxShadow(
                     color: deepNavy.withValues(alpha: .08),
                     blurRadius: 24,
@@ -765,15 +789,23 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
                       width: 46,
                       height: 46,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFF3C9),
+                          color: dark
+                              ? infraDarkControl
+                              : const Color(0xFFFFF3C9),
                         borderRadius: BorderRadius.circular(15),
                       ),
-                      child: Icon(
-                        _resetComplete
-                            ? Icons.check_circle_outline
-                            : Icons.lock_reset_outlined,
-                        color: navy,
+                        alignment: Alignment.center,
+                        child: _resetComplete
+                            ? Icon(
+                                Icons.check_circle_outline,
+                                color: foreground,
                         size: 25,
+                              )
+                            : Image.asset(
+                                'assets/icons/password_reset.png',
+                                width: 36,
+                                height: 36,
+                                fit: BoxFit.contain,
                       ),
                     ),
                     const SizedBox(height: 18),
@@ -784,7 +816,7 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
                           ? 'Enter your reset code'
                           : 'Forgot your password?',
                       style: infraHeading(
-                        color: navy,
+                          color: foreground,
                         fontSize: 22,
                         weight: FontWeight.w800,
                       ),
@@ -796,8 +828,8 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
                           : _codeRequested
                           ? 'Enter the 6-digit code sent to ${_emailController.text.trim()}, then choose a new password.'
                           : 'We’ll email you a short-lived code so you can securely choose a new password.',
-                      style: const TextStyle(
-                        color: inkSoft,
+                        style: TextStyle(
+                          color: muted,
                         fontSize: 12,
                         height: 1.5,
                       ),
@@ -829,15 +861,11 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
                       ),
                       _LoginField(
                         label: 'New password',
-                        hint: 'At least 8 characters',
+                          hint: '8+ characters, 1 uppercase letter, 1 number',
                         icon: Icons.lock_outline,
                         controller: _passwordController,
                         obscureText: true,
-                        validator: (value) => value == null || value.length < 8
-                            ? 'Use at least 8 characters.'
-                            : value.length > 128
-                            ? 'Use no more than 128 characters.'
-                            : null,
+                          validator: _validateResetPassword,
                       ),
                       _LoginField(
                         label: 'Confirm new password',
@@ -845,7 +873,8 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
                         icon: Icons.lock_outline,
                         controller: _confirmPasswordController,
                         obscureText: true,
-                        validator: (value) => value != _passwordController.text
+                          validator: (value) =>
+                              value != _passwordController.text
                             ? 'The passwords do not match.'
                             : null,
                       ),
@@ -861,8 +890,8 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
                       const SizedBox(height: 6),
                       Text(
                         _infoMessage!,
-                        style: const TextStyle(
-                          color: teal,
+                          style: TextStyle(
+                            color: dark ? infraDarkAccent : teal,
                           fontSize: 12,
                           height: 1.45,
                         ),
@@ -872,8 +901,8 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
                       const SizedBox(height: 8),
                       Text(
                         _errorMessage!,
-                        style: const TextStyle(
-                          color: Color(0xFFAE3E36),
+                          style: TextStyle(
+                            color: theme.colorScheme.error,
                           fontSize: 12,
                           height: 1.4,
                         ),
@@ -892,8 +921,8 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
                             ? _completeReset
                             : _requestCode,
                         style: FilledButton.styleFrom(
-                          backgroundColor: clay,
-                          foregroundColor: Colors.white,
+                            backgroundColor: buttonBackground,
+                            foregroundColor: buttonForeground,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -903,12 +932,12 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
                           ),
                         ),
                         child: _isBusy
-                            ? const SizedBox(
+                              ? SizedBox(
                                 width: 18,
                                 height: 18,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.white,
+                                    color: buttonForeground,
                                 ),
                               )
                             : Text(
@@ -944,6 +973,7 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
       ),
     ),
   );
+}
 }
 
 class LoginPage extends StatefulWidget {
@@ -1481,6 +1511,9 @@ class _LoginPageState extends State<LoginPage> {
                                 TextButton(
                                   onPressed: () => Navigator.of(context).push(
                                     MaterialPageRoute(
+                                      settings: const RouteSettings(
+                                        name: createAccountRouteName,
+                                      ),
                                       builder: (_) => const CreateAccountPage(),
                                     ),
                                   ),
@@ -2982,15 +3015,22 @@ class AppScroll extends StatelessWidget {
     super.key,
     required this.child,
     this.paddingTop = 12,
+    this.paddingHorizontal = 20,
     this.onRefresh,
   });
   final Widget child;
   final double paddingTop;
+  final double paddingHorizontal;
   final Future<void> Function()? onRefresh;
   @override
   Widget build(BuildContext context) {
     final scrollView = ListView.builder(
-      padding: EdgeInsets.fromLTRB(20, paddingTop, 20, 30),
+      padding: EdgeInsets.fromLTRB(
+        paddingHorizontal,
+        paddingTop,
+        paddingHorizontal,
+        30,
+      ),
       physics: const _FastBouncingScrollPhysics(
         parent: AlwaysScrollableScrollPhysics(),
       ),

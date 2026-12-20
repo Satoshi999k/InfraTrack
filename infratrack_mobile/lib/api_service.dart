@@ -453,10 +453,23 @@ class ApiService {
     return currentUser!;
   }
 
+  static Future<void> checkRegistrationAvailability({
+    required String name,
+    required String email,
+    required String mobile,
+  }) async {
+    await _request(
+      'POST',
+      '/auth/register/availability',
+      body: {'name': name, 'email': email, 'mobile': mobile},
+    );
+  }
+
   static Future<void> submitVerificationDocuments({
     required XFile idFrontImage,
     required XFile idBackImage,
     required XFile selfieImage,
+    String? selfieFilename,
     required String documentType,
   }) async {
     if (_sessionToken == null) {
@@ -466,6 +479,7 @@ class ApiService {
     }
 
     final requestToken = _sessionToken;
+    final uploadedSelfieFilename = selfieFilename ?? selfieImage.name;
     final request =
         http.MultipartRequest(
             'POST',
@@ -494,17 +508,22 @@ class ApiService {
             ),
           )
           ..files.add(
-            await http.MultipartFile.fromPath(
+            http.MultipartFile.fromBytes(
               'selfieImage',
-              selfieImage.path,
+              await selfieImage.readAsBytes(),
+              filename: uploadedSelfieFilename,
               contentType: MediaType(
                 'image',
-                _imageExtension(selfieImage.path),
+                _imageExtension(uploadedSelfieFilename),
               ),
             ),
           );
 
-    final response = await request.send().timeout(const Duration(seconds: 60));
+    final client = httpClientFactory();
+    try {
+      final response = await client
+          .send(request)
+          .timeout(const Duration(seconds: 60));
     final body = await response.stream.bytesToString();
     if (response.statusCode != 401) {
       await _recordSessionActivity(requestToken);
@@ -525,6 +544,9 @@ class ApiService {
     if (currentUser != null && verification is String) {
       currentUser = {...currentUser!, 'verification': verification};
       await _persistSession();
+    }
+    } finally {
+      client.close();
     }
   }
 

@@ -474,7 +474,7 @@ class _HomeMetricCard extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 105),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: darkSurface ? infraDarkSurface : Colors.white,
+        color: dark ? navy : (darkSurface ? infraDarkSurface : Colors.white),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: darkSurface ? infraDarkBorder : line.withValues(alpha: .8),

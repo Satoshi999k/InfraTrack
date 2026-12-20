@@ -4,6 +4,16 @@ export function normalizeResetEmail(email) {
   return String(email ?? "").trim().toLowerCase();
 }
 
+export function isValidResetPassword(password) {
+  const value = String(password ?? "");
+  return (
+    value.length >= 8 &&
+    value.length <= 128 &&
+    /[A-Z]/.test(value) &&
+    /\d/.test(value)
+  );
+}
+
 export function createPasswordResetCode() {
   return String(crypto.randomInt(0, 1_000_000)).padStart(6, "0");
 }

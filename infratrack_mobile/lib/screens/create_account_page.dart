@@ -1,5 +1,10 @@
 part of '../main.dart';
 
+const createAccountRouteName = 'create-account';
+const accountAlreadyExistsErrorCode = 'ACCOUNT_ALREADY_EXISTS';
+
+typedef RegistrationConflictCallback = void Function(String message);
+
 class CreateAccountPage extends StatefulWidget {
   const CreateAccountPage({super.key});
 
@@ -20,6 +25,8 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   );
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
+  bool _isCheckingRegistration = false;
+  String? _registrationError;
 
   bool get _hasUppercase => RegExp(r'[A-Z]').hasMatch(_passwordController.text);
   bool get _hasNumber => RegExp(r'[0-9]').hasMatch(_passwordController.text);
@@ -58,19 +65,52 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   }
 
   Future<void> _continue() async {
-    if (!_formKey.currentState!.validate()) return;
-    if (!mounted) return;
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => VerifyIdPage(
-          name: _nameController.text.trim(),
-          email: _emailController.text.trim(),
-          mobile: _mobileController.text.trim(),
-          barangay: _selectedBarangay.value,
-          password: _passwordController.text,
+    if (_isCheckingRegistration || !_formKey.currentState!.validate()) return;
+    setState(() {
+      _isCheckingRegistration = true;
+      _registrationError = null;
+    });
+    try {
+      await ApiService.checkRegistrationAvailability(
+        name: _nameController.text.trim(),
+        email: _emailController.text.trim(),
+        mobile: _mobileController.text.trim(),
+      );
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => VerifyIdPage(
+            name: _nameController.text.trim(),
+            email: _emailController.text.trim(),
+            mobile: _mobileController.text.trim(),
+            barangay: _selectedBarangay.value,
+            password: _passwordController.text,
+            onRegistrationConflict: _showRegistrationConflict,
+          ),
         ),
-      ),
+      );
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() => _registrationError = error.message);
+    } finally {
+      if (mounted) {
+        setState(() => _isCheckingRegistration = false);
+      }
+    }
+  }
+
+  void _showRegistrationConflict(String message) {
+    if (!mounted) return;
+    setState(() => _registrationError = message);
+    Navigator.of(context).popUntil(
+      (route) => route.settings.name == createAccountRouteName || route.isFirst,
     );
+  }
+
+  void _clearRegistrationError() {
+    if (_registrationError != null) {
+      setState(() => _registrationError = null);
+    }
   }
 
   Future<void> _selectBarangay() async {
@@ -242,6 +282,45 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                                       height: 1.5,
                                     ),
                                   ),
+                                  if (_registrationError != null) ...[
+                                    const SizedBox(height: 14),
+                                    Container(
+                                      key: const ValueKey(
+                                        'registration-account-error',
+                                      ),
+                                      padding: const EdgeInsets.all(14),
+                                      decoration: BoxDecoration(
+                                        color: theme.colorScheme.errorContainer,
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Icon(
+                                            Icons.error_outline_rounded,
+                                            color: theme
+                                                .colorScheme
+                                                .onErrorContainer,
+                                            size: 20,
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Text(
+                                              _registrationError!,
+                                              style: TextStyle(
+                                                color: theme
+                                                    .colorScheme
+                                                    .onErrorContainer,
+                                                fontSize: 12,
+                                                height: 1.4,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
                                   const SizedBox(height: 22),
                                   _SignupField(
                                     label: AppLocalizations.of(context)
@@ -251,6 +330,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                                     controller: _nameController,
                                     validator: (value) =>
                                         _required(value, 'Full legal name'),
+                                    onChanged: (_) => _clearRegistrationError(),
                                   ),
                                   _SignupGroupHeading(
                                     title: AppLocalizations.of(context)
@@ -266,6 +346,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                                     controller: _emailController,
                                     keyboardType: TextInputType.emailAddress,
                                     validator: _emailValidator,
+                                    onChanged: (_) => _clearRegistrationError(),
                                   ),
                                   _SignupField(
                                     label: AppLocalizations.of(context)
@@ -279,6 +360,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                                       LengthLimitingTextInputFormatter(11),
                                     ],
                                     validator: _mobileValidator,
+                                    onChanged: (_) => _clearRegistrationError(),
                                   ),
                                   const _SignupLabel('Barangay'),
                                   InkWell(
@@ -482,7 +564,9 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                                     width: double.infinity,
                                     height: 54,
                                     child: FilledButton(
-                                      onPressed: _continue,
+                                      onPressed: _isCheckingRegistration
+                                          ? null
+                                          : _continue,
                                       style: FilledButton.styleFrom(
                                         backgroundColor: clay,
                                         foregroundColor: Colors.white,
@@ -492,7 +576,16 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                                           ),
                                         ),
                                       ),
-                                      child: const Text(
+                                      child: _isCheckingRegistration
+                                          ? const SizedBox(
+                                              width: 20,
+                                              height: 20,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: Colors.white,
+                                              ),
+                                            )
+                                          : const Text(
                                         'Continue to ID verification',
                                         style: TextStyle(
                                           fontWeight: FontWeight.w700,
@@ -720,6 +813,7 @@ class VerifyIdPage extends StatefulWidget {
     this.mobile,
     this.barangay,
     this.password,
+    this.onRegistrationConflict,
   });
 
   final String? name;
@@ -727,6 +821,7 @@ class VerifyIdPage extends StatefulWidget {
   final String? mobile;
   final String? barangay;
   final String? password;
+  final RegistrationConflictCallback? onRegistrationConflict;
 
   @override
   State<VerifyIdPage> createState() => _VerifyIdPageState();
@@ -879,6 +974,7 @@ class _VerifyIdPageState extends State<VerifyIdPage> {
           mobile: widget.mobile,
           barangay: widget.barangay,
           password: widget.password,
+          onRegistrationConflict: widget.onRegistrationConflict,
         ),
       ),
     );
@@ -1282,6 +1378,7 @@ class SelfieVerificationPage extends StatefulWidget {
     this.mobile,
     this.barangay,
     this.password,
+    this.onRegistrationConflict,
   });
 
   static const double previewHeight = 620.0;
@@ -1295,6 +1392,7 @@ class SelfieVerificationPage extends StatefulWidget {
   final String? mobile;
   final String? barangay;
   final String? password;
+  final RegistrationConflictCallback? onRegistrationConflict;
 
   @override
   State<SelfieVerificationPage> createState() => _SelfieVerificationPageState();
@@ -1313,6 +1411,7 @@ class _SelfieVerificationPageState extends State<SelfieVerificationPage> {
 
   CameraController? _cameraController;
   XFile? _selfie;
+  Uint8List? _selfieReviewBytes;
   String _status = 'Center your face in the frame.';
   double? _score;
   bool _processing = false;
@@ -1320,8 +1419,6 @@ class _SelfieVerificationPageState extends State<SelfieVerificationPage> {
   bool _captureInProgress = false;
   bool _livenessComplete = false;
   bool _frameAnalysisInProgress = false;
-  int _processedFrameCount = 0;
-  String? _frameDiagnostic;
   int _challengeIndex = -1;
   int _centeredFrames = 0;
   int _turnFrames = 0;
@@ -1412,6 +1509,7 @@ class _SelfieVerificationPageState extends State<SelfieVerificationPage> {
       setState(() {
         _score = null;
         _selfie = null;
+        _selfieReviewBytes = null;
         _processing = false;
         _livenessComplete = false;
         _captureInProgress = false;
@@ -1422,8 +1520,6 @@ class _SelfieVerificationPageState extends State<SelfieVerificationPage> {
         _blinkClosedFrames = 0;
         _blinkWasOpen = false;
         _blinkWasClosed = false;
-        _processedFrameCount = 0;
-        _frameDiagnostic = null;
         _status = 'Center your face in the oval.';
       });
 
@@ -1442,7 +1538,6 @@ class _SelfieVerificationPageState extends State<SelfieVerificationPage> {
       if (mounted) {
         setState(() {
           _status = 'Unable to start live selfie detection.';
-          _frameDiagnostic = error.toString();
         });
       }
     } finally {
@@ -1499,7 +1594,6 @@ class _SelfieVerificationPageState extends State<SelfieVerificationPage> {
   Future<void> _processCameraFrame(CameraImage image) async {
     if (_frameAnalysisInProgress || _livenessComplete || _processing) return;
     _frameAnalysisInProgress = true;
-    _processedFrameCount++;
 
     try {
       final inputImage = _inputImageFromCameraFrame(image);
@@ -1509,12 +1603,6 @@ class _SelfieVerificationPageState extends State<SelfieVerificationPage> {
       final faces = await _faceDetector.processImage(inputImage);
       if (!mounted || _livenessComplete) return;
 
-      if (_frameDiagnostic == null || _processedFrameCount % 5 == 0) {
-        setState(() {
-          _frameDiagnostic =
-              'Frame $_processedFrameCount | ${faces.length} face(s)';
-        });
-      }
       if (faces.length != 1) {
         _centeredFrames = 0;
         _turnFrames = 0;
@@ -1580,8 +1668,8 @@ class _SelfieVerificationPageState extends State<SelfieVerificationPage> {
       _livenessComplete = true;
       if (mounted) {
         setState(() {
-          _status = 'Unable to analyze selfie. Check debug details.';
-          _frameDiagnostic = 'Frame: $error';
+          _status =
+              'Unable to analyze selfie. Please try again in good lighting.';
         });
       }
       final controller = _cameraController;
@@ -1707,9 +1795,13 @@ class _SelfieVerificationPageState extends State<SelfieVerificationPage> {
       });
 
       final image = capturedImage ?? await _cameraController!.takePicture();
+      final mirroredBytes = await mirrorImageHorizontally(
+        await image.readAsBytes(),
+      );
       if (!mounted) return;
       setState(() {
         _selfie = image;
+        _selfieReviewBytes = mirroredBytes;
       });
 
       final faces = await _FaceVerificationService.detect(image);
@@ -1774,7 +1866,8 @@ class _SelfieVerificationPageState extends State<SelfieVerificationPage> {
       await ApiService.submitVerificationDocuments(
         idFrontImage: widget.idImage,
         idBackImage: widget.idBackImage,
-        selfieImage: image,
+        selfieImage: XFile.fromData(mirroredBytes, mimeType: 'image/png'),
+        selfieFilename: 'selfie-mirrored.png',
         documentType: widget.documentType,
       );
       if (!mounted) return;
@@ -1805,6 +1898,13 @@ class _SelfieVerificationPageState extends State<SelfieVerificationPage> {
         RegExp(r'^(Exception|Error):\s*'),
         '',
       );
+      if (failureStage == 'account creation' &&
+          error is ApiException &&
+          error.code == accountAlreadyExistsErrorCode &&
+          widget.onRegistrationConflict != null) {
+        widget.onRegistrationConflict!(message);
+        return;
+      }
       _setStatus('$failureStage failed. $message');
       _showMessage('$failureStage failed: $message');
     } finally {
@@ -1845,71 +1945,69 @@ class _SelfieVerificationPageState extends State<SelfieVerificationPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFEAF4F0),
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final foreground = theme.colorScheme.onSurface;
+    final muted = dark ? infraDarkMutedText : inkSoft;
+    final accent = dark ? infraDarkAccent : teal;
+    final statusAccent = _score == null
+        ? accent
+        : dark
+        ? const Color(0xFF66D2A5)
+        : green;
+    final buttonForeground = dark ? deepNavy : Colors.white;
+
+    return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
     appBar: AppBar(
-      backgroundColor: Colors.white.withValues(alpha: .36),
+        backgroundColor: theme.scaffoldBackgroundColor,
+        foregroundColor: foreground,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       leading: IconButton(
         onPressed: () => Navigator.pop(context),
-        icon: const Icon(Icons.arrow_back, color: navy),
+          icon: const Icon(Icons.arrow_back),
       ),
     ),
     body: AppScroll(
       paddingTop: 10,
-      child: Align(
-        alignment: Alignment.topCenter,
+        paddingHorizontal: 0,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
-          child: Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: .76),
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: Colors.white.withValues(alpha: .9)),
-              boxShadow: [
-                BoxShadow(
-                  color: navy.withValues(alpha: .10),
-                  blurRadius: 26,
-                  offset: const Offset(0, 12),
-                ),
-              ],
-            ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const _SignupProgress(activeStep: 3),
                 const SizedBox(height: 20),
-                const _StepIcon(
+                      _StepIcon(
                   icon: Icons.face_retouching_natural,
-                  color: teal,
+                        color: accent,
                 ),
                 const SizedBox(height: 14),
                 Text(
                   'Verify with a live selfie',
                   style: infraHeading(
-                    color: navy,
+                          color: foreground,
                     fontSize: 22,
                     weight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Look straight at the camera, then blink once. Your selfie will be captured automatically.',
-                  style: TextStyle(color: inkSoft, fontSize: 12.5, height: 1.5),
-                ),
-                if (_frameDiagnostic != null) ...[
-                  const SizedBox(height: 6),
                   Text(
-                    'Debug: $_frameDiagnostic',
-                    style: const TextStyle(
-                      color: inkSoft,
-                      fontSize: 10,
-                      height: 1.3,
+                        'Look straight at the camera, then blink once. Your selfie will be captured automatically.',
+                        style: TextStyle(
+                          color: muted,
+                          fontSize: 12.5,
+                          height: 1.5,
                     ),
                   ),
-                ],
                 const SizedBox(height: 12),
                 _LivenessSteps(
                   activeStep: _selfie != null
@@ -1917,19 +2015,18 @@ class _SelfieVerificationPageState extends State<SelfieVerificationPage> {
                       : _challengeIndex + 1,
                   challenges: _challenges,
                 ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
                 const SizedBox(height: 12),
                 Container(
+              key: const ValueKey('selfie-camera-viewport'),
                   height: SelfieVerificationPage.previewHeight,
                   width: double.infinity,
-                  margin: const EdgeInsets.only(bottom: 2),
-                  decoration: BoxDecoration(
-                    color: deepNavy,
-                    borderRadius: BorderRadius.circular(32),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: .7),
-                    ),
-                  ),
-                  clipBehavior: Clip.antiAlias,
+              decoration: const BoxDecoration(color: Colors.black),
+              clipBehavior: Clip.hardEdge,
                   child:
                       _selfie == null &&
                           _cameraController != null &&
@@ -1983,25 +2080,28 @@ class _SelfieVerificationPageState extends State<SelfieVerificationPage> {
                         )
                       : _selfie == null
                       ? const _FaceFrame()
-                      : FutureBuilder<Uint8List>(
-                          future: _selfie!.readAsBytes(),
-                          builder: (context, snapshot) => snapshot.hasData
-                              ? Image.memory(snapshot.data!, fit: BoxFit.cover)
-                              : const Center(
-                                  child: CircularProgressIndicator(),
-                                ),
-                        ),
+                  : _selfieReviewBytes == null
+                  ? const Center(child: CircularProgressIndicator())
+                  : Image.memory(_selfieReviewBytes!, fit: BoxFit.cover),
                 ),
                 const SizedBox(height: 14),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 12,
                   ),
                   decoration: BoxDecoration(
-                    color: _score == null
-                        ? teal.withValues(alpha: .10)
-                        : green.withValues(alpha: .12),
+                          color: dark
+                              ? infraDarkControl
+                              : statusAccent.withValues(alpha: .12),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Row(
@@ -2010,14 +2110,14 @@ class _SelfieVerificationPageState extends State<SelfieVerificationPage> {
                         _score == null
                             ? Icons.info_outline
                             : Icons.check_circle_outline,
-                        color: _score == null ? teal : green,
+                              color: statusAccent,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           _status,
-                          style: const TextStyle(
-                            color: ink,
+                                style: TextStyle(
+                                  color: foreground,
                             fontSize: 11.5,
                             height: 1.4,
                           ),
@@ -2030,8 +2130,8 @@ class _SelfieVerificationPageState extends State<SelfieVerificationPage> {
                   const SizedBox(height: 10),
                   Text(
                     'Prototype geometry score: ${(_score! * 100).round()}% · final identity matching must be completed securely on a backend.',
-                    style: const TextStyle(
-                      color: inkSoft,
+                          style: TextStyle(
+                            color: muted,
                       fontSize: 10.5,
                       height: 1.4,
                     ),
@@ -2053,8 +2153,8 @@ class _SelfieVerificationPageState extends State<SelfieVerificationPage> {
                             : 'Retake selfie',
                       ),
                       style: FilledButton.styleFrom(
-                        backgroundColor: clay,
-                        foregroundColor: Colors.white,
+                              backgroundColor: dark ? accent : clay,
+                              foregroundColor: buttonForeground,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -2066,8 +2166,11 @@ class _SelfieVerificationPageState extends State<SelfieVerificationPage> {
           ),
         ),
       ),
+          ],
+        ),
     ),
   );
+}
 }
 
 class AccountCreatedDialog extends StatelessWidget {
@@ -2274,6 +2377,15 @@ class _LivenessSteps extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final accent = dark ? infraDarkAccent : teal;
+    final foreground = theme.colorScheme.onSurface;
+    final muted = dark ? infraDarkMutedText : inkSoft;
+    final inactiveSurface = dark ? infraDarkControl : Colors.white;
+    final inactiveBorder = dark ? infraDarkBorder : line;
+    final completedForeground = dark ? deepNavy : Colors.white;
+
     final labels = [
       'Look straight',
       ...challenges.map((challenge) {
@@ -2297,16 +2409,20 @@ class _LivenessSteps extends StatelessWidget {
                 CircleAvatar(
                   radius: 14,
                   backgroundColor: index < activeStep
-                      ? teal
+                      ? accent
                       : index == activeStep
-                      ? navy
-                      : Colors.white,
+                      ? dark
+                            ? accent
+                            : navy
+                      : inactiveSurface,
                   child: index < activeStep
-                      ? const Icon(Icons.check, color: Colors.white, size: 16)
+                      ? Icon(Icons.check, color: completedForeground, size: 16)
                       : Text(
                           '${index + 1}',
                           style: TextStyle(
-                            color: index == activeStep ? Colors.white : inkSoft,
+                            color: index == activeStep
+                                ? completedForeground
+                                : muted,
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                           ),
@@ -2317,7 +2433,7 @@ class _LivenessSteps extends StatelessWidget {
                   labels[index],
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: index == activeStep ? navy : inkSoft,
+                    color: index == activeStep ? foreground : muted,
                     fontSize: 10,
                     fontWeight: index == activeStep
                         ? FontWeight.w700
@@ -2332,7 +2448,7 @@ class _LivenessSteps extends StatelessWidget {
               child: Container(
                 height: 2,
                 margin: const EdgeInsets.only(bottom: 20),
-                color: index < activeStep ? teal : line,
+                color: index < activeStep ? accent : inactiveBorder,
               ),
             ),
         ],
