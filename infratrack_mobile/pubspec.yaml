@@ -85,6 +85,7 @@ flutter:
     - assets/chatbot_character/chatbot_face/
     - assets/chatbot_character/thinking_animation/
     - assets/icons/
+    - assets/icons/session_expired_hourglass.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -29,6 +29,7 @@ void main() {
       await tester.pumpWidget(
         infraLocalizedTestApp(home: const AppLoadingPage()),
       );
+      await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle(
         const Duration(milliseconds: 100),
         EnginePhase.sendSemanticsUpdate,
@@ -37,6 +38,12 @@ void main() {
 
       expect(find.byType(AppLoadingPage), findsNothing);
       expect(find.text('Your session has ended'), findsOneWidget);
+      expect(
+        find.image(
+          const AssetImage('assets/icons/session_expired_hourglass.png'),
+        ),
+        findsOneWidget,
+      );
       expect(find.textContaining('8 hours of inactivity'), findsOneWidget);
       expect(
         find.textContaining('Your reports and account details are safe'),

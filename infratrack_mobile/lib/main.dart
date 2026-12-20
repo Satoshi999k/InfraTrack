@@ -1981,10 +1981,12 @@ class _SessionNoticeContent extends StatelessWidget {
               color: (dark ? infraDarkAccent : teal).withValues(alpha: .12),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(
-              Icons.lock_clock_rounded,
-              color: dark ? infraDarkAccent : teal,
-              size: 20,
+            child: Image.asset(
+              'assets/icons/session_expired_hourglass.png',
+              width: 38,
+              height: 38,
+              fit: BoxFit.contain,
+              semanticLabel: 'Session expired',
             ),
           ),
           const SizedBox(width: 11),
