@@ -182,11 +182,12 @@ export default function Login({ onLogin }) {
                 <Mail size={17} />
                 <input
                   id="admin-email"
+                  name="username"
                   type="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder="you@matioffice.gov.ph"
-                  autoComplete="email"
+                  autoComplete="username"
                   autoFocus
                 />
               </span>
@@ -198,6 +199,7 @@ export default function Login({ onLogin }) {
                 <LockKeyhole size={17} />
                 <input
                   id="admin-password"
+                  name="password"
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}

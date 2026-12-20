@@ -87,7 +87,7 @@ export function clearAuthSession() {
     return;
   }
 
-  [STORAGE_KEYS.token, STORAGE_KEYS.user, STORAGE_KEYS.rememberMe].forEach((key) => {
+  [STORAGE_KEYS.token, STORAGE_KEYS.user].forEach((key) => {
     globalThis.localStorage.removeItem(key);
     globalThis.sessionStorage.removeItem(key);
   });

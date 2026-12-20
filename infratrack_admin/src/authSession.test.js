@@ -34,6 +34,27 @@ test('remember me stores the session in localStorage', () => {
   assert.equal(globalThis.localStorage.getItem('infratrack.adminRememberedEmail'), 'admin@infratrack.test');
 });
 
+test('clearing a remembered session preserves its remember me choice and email', () => {
+  globalThis.localStorage = createStorage();
+  globalThis.sessionStorage = createStorage();
+  saveAuthSession({
+    token: 'remembered-token',
+    user: { id: 7, name: 'Admin User', role: 'admin' },
+    rememberMe: true,
+    email: 'admin@infratrack.test',
+  });
+
+  clearAuthSession();
+
+  assert.equal(globalThis.localStorage.getItem('infratrack.adminToken'), null);
+  assert.equal(globalThis.localStorage.getItem('infratrack.adminUser'), null);
+  assert.equal(globalThis.localStorage.getItem('infratrack.adminRememberMe'), 'true');
+  assert.equal(
+    globalThis.localStorage.getItem('infratrack.adminRememberedEmail'),
+    'admin@infratrack.test',
+  );
+});
+
 test('non-remembered logins stay in session storage and are not restored automatically', () => {
   globalThis.localStorage = createStorage();
   globalThis.sessionStorage = createStorage();

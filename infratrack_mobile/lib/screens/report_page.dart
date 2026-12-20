@@ -575,6 +575,7 @@ class _ReportPageState extends State<ReportPage> with WidgetsBindingObserver {
                         height: buttonHeight,
                         child: index + 1 < buttons.length
                             ? Row(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   Expanded(child: buttons[index]),
                                   const SizedBox(width: 9),
@@ -584,6 +585,7 @@ class _ReportPageState extends State<ReportPage> with WidgetsBindingObserver {
                             : Center(
                                 child: SizedBox(
                                   width: buttonWidth,
+                                  height: buttonHeight,
                                   child: buttons[index],
                                 ),
                               ),

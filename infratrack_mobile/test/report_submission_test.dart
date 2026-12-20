@@ -133,6 +133,43 @@ void main() {
     expect(find.text('Water'), findsNothing);
   });
 
+  testWidgets('category tiles fill their allocated height on compact screens', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    ApiService.httpClientFactory = () => MockClient((request) async {
+      if (request.url.path.endsWith('/mobile/profile')) {
+        return _verifiedProfileResponse();
+      }
+      return http.Response('Not found', 404);
+    });
+
+    await _openReportForm(tester);
+
+    for (final category in const ['Roads', 'Electric Poles']) {
+      final categoryButton = find
+          .ancestor(
+            of: find.text(category),
+            matching: find.byType(Material),
+          )
+          .first;
+      final categoryCell = find
+          .ancestor(
+            of: categoryButton,
+            matching: find.byType(SizedBox),
+          )
+          .first;
+      expect(
+        tester.getSize(categoryButton).height,
+        tester.getSize(categoryCell).height,
+      );
+    }
+  });
+
   testWidgets('report surfaces and category tiles follow the dark theme', (
     tester,
   ) async {

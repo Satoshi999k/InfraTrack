@@ -22,6 +22,7 @@ import {
   resolveMysqlDumpPath,
 } from "./databaseBackup.js";
 import { serializeAdminAuthUser } from "./authUser.js";
+import { getSessionExpiryHours } from "./sessionExpiry.js";
 import { assessReportSeverity, REPORT_SEVERITIES } from "./severityAssessment.js";
 import ffmpegPath from "ffmpeg-static";
 import { computeDuplicateMatch, escalateIssueSeverity } from "./automation.js";
@@ -1271,9 +1272,12 @@ app.use(async (req, res, next) => {
   if (!user || (!isMobileRoute && !isMobileUpload && !["lgu", "admin", "barangay_staff"].includes(user.role))) {
     return res.status(401).json({ error: "Session expired or invalid" });
   }
-  if (isMobileRoute) {
+  const isMobileResidentUpload = isMobileUpload && user.role === "resident";
+  if (isMobileRoute || !isMobileResidentUpload) {
+    const sessionType = isMobileRoute ? "mobile" : "admin";
+    const expiryHours = getSessionExpiryHours(sessionType);
     await pool.query(
-      "UPDATE admin_sessions SET expires_at = DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 8 HOUR) WHERE token_hash = ?",
+      `UPDATE admin_sessions SET expires_at = DATE_ADD(CURRENT_TIMESTAMP, INTERVAL ${expiryHours} HOUR) WHERE token_hash = ?`,
       [hashSessionToken(token)],
     );
   }
@@ -2291,7 +2295,11 @@ app.patch("/api/mobile/profile/password", async (req, res) => {
   });
   res.json({ ok: true });
 });
-async function handleLogin(req, res, { requireRecaptcha, auditAction }) {
+async function handleLogin(
+  req,
+  res,
+  { requireRecaptcha, auditAction, sessionType },
+) {
   const { email, password, recaptchaToken } = req.body ?? {};
   const ip = clientIp(req);
   const now = Date.now();
@@ -2336,12 +2344,16 @@ async function handleLogin(req, res, { requireRecaptcha, auditAction }) {
     await pool.query("UPDATE users SET password_hash = ? WHERE id = ?", [hashPassword(String(password ?? "")), user.id]);
   }
   const sessionToken = createSessionToken();
-  await pool.query("INSERT INTO admin_sessions (token_hash, user_id, expires_at) VALUES (?, ?, DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 8 HOUR))", [hashSessionToken(sessionToken), user.id]);
+  const expiryHours = getSessionExpiryHours(sessionType);
+  await pool.query(
+    `INSERT INTO admin_sessions (token_hash, user_id, expires_at) VALUES (?, ?, DATE_ADD(CURRENT_TIMESTAMP, INTERVAL ${expiryHours} HOUR))`,
+    [hashSessionToken(sessionToken), user.id],
+  );
   await writeAuditLog(req, { action: auditAction, resourceType: "authentication", actor: user });
   res.json({ token: sessionToken, user: serializeAdminAuthUser(user, publicMediaUrl(req, user.avatar_url)) });
 }
-app.post("/api/auth/login", (req, res) => handleLogin(req, res, { requireRecaptcha: true, auditAction: "login" }));
-app.post("/api/mobile/auth/login", (req, res) => handleLogin(req, res, { requireRecaptcha: false, auditAction: "mobile_login" }));
+app.post("/api/auth/login", (req, res) => handleLogin(req, res, { requireRecaptcha: true, auditAction: "login", sessionType: "admin" }));
+app.post("/api/mobile/auth/login", (req, res) => handleLogin(req, res, { requireRecaptcha: false, auditAction: "mobile_login", sessionType: "mobile" }));
 const passwordResetResponse = {
   message: "If an eligible account matches that email, a reset code will be sent shortly.",
 };
@@ -2657,8 +2669,9 @@ app.post("/api/auth/register", async (req, res) => {
       [normalizedName, normalizedEmail, normalizedMobile, barangay ?? "Mati City", hashPassword(password)],
     );
     const sessionToken = createSessionToken();
+    const expiryHours = getSessionExpiryHours("mobile");
     await connection.query(
-      "INSERT INTO admin_sessions (token_hash, user_id, expires_at) VALUES (?, ?, DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 8 HOUR))",
+      `INSERT INTO admin_sessions (token_hash, user_id, expires_at) VALUES (?, ?, DATE_ADD(CURRENT_TIMESTAMP, INTERVAL ${expiryHours} HOUR))`,
       [hashSessionToken(sessionToken), result.insertId],
     );
     await connection.commit();
