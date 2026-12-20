@@ -206,6 +206,15 @@ ThemeData buildInfraTheme(InfraAppearance appearance, Brightness brightness) {
         side: BorderSide(color: border, width: borderWidth),
       ),
     ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: surface,
+      surfaceTintColor: Colors.transparent,
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: surface,
+      modalBackgroundColor: surface,
+      surfaceTintColor: Colors.transparent,
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: elevatedSurface,

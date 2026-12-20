@@ -133,6 +133,125 @@ void main() {
     expect(find.text('Water'), findsNothing);
   });
 
+  testWidgets('report surfaces and category tiles follow the dark theme', (
+    tester,
+  ) async {
+    ApiService.httpClientFactory = () => MockClient((request) async {
+      if (request.url.path.endsWith('/mobile/profile')) {
+        return _verifiedProfileResponse();
+      }
+      return http.Response('Not found', 404);
+    });
+    final darkTheme = buildInfraTheme(
+      const InfraAppearance(theme: 'dark'),
+      Brightness.dark,
+    );
+
+    await tester.pumpWidget(
+      infraLocalizedTestApp(
+        theme: darkTheme,
+        home: const Scaffold(body: ReportPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final evidenceCard = tester.widget<Card>(
+      find.ancestor(
+        of: find.text('Use your camera to capture evidence'),
+        matching: find.byType(Card),
+      ),
+    );
+    expect(evidenceCard.color, darkTheme.colorScheme.surface);
+    expect(
+      tester
+          .widget<Text>(find.text('Use your camera to capture evidence'))
+          .style
+          ?.color,
+      darkTheme.inputDecorationTheme.hintStyle?.color,
+    );
+
+    final categoryButton = find
+        .ancestor(
+          of: find.text('Public Buildings'),
+          matching: find.byType(Material),
+        )
+        .first;
+    expect(
+      tester.widget<Material>(categoryButton).color,
+      darkTheme.colorScheme.surface,
+    );
+
+    final electricPolesButton = find
+        .ancestor(
+          of: find.text('Electric Poles'),
+          matching: find.byType(Material),
+        )
+        .first;
+    expect(
+      tester.getCenter(electricPolesButton).dx,
+      closeTo(
+        tester.view.physicalSize.width / tester.view.devicePixelRatio / 2,
+        1,
+      ),
+    );
+  });
+
+  testWidgets('report submission dialog uses the dark theme surface', (
+    tester,
+  ) async {
+    ApiService.httpClientFactory = () => MockClient((request) async {
+      if (request.url.path.endsWith('/mobile/profile')) {
+        return _verifiedProfileResponse();
+      }
+      if (request.url.path.endsWith('/mobile/reports/severity')) {
+        return http.Response(
+          jsonEncode({
+            'severity': 'Medium',
+            'analysis': 'No danger described.',
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      if (request.url.path.endsWith('/mobile/reports')) {
+        return http.Response(
+          jsonEncode({
+            'report': {'id': 103},
+          }),
+          201,
+        );
+      }
+      return http.Response('Not found', 404);
+    });
+    final darkTheme = buildInfraTheme(
+      const InfraAppearance(theme: 'dark'),
+      Brightness.dark,
+    );
+
+    await tester.pumpWidget(
+      infraLocalizedTestApp(
+        theme: darkTheme,
+        home: const Scaffold(body: ReportPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byType(TextField),
+      'A pothole is blocking one lane.',
+    );
+    await _scrollToSubmitButton(tester);
+    await tester.tap(find.text('Submit report'));
+    await tester.pump();
+
+    final dialogContainer = tester.widget<Container>(
+      find
+          .descendant(of: find.byType(Dialog), matching: find.byType(Container))
+          .first,
+    );
+    final decoration = dialogContainer.decoration! as BoxDecoration;
+    expect(decoration.color, darkTheme.colorScheme.surface);
+  });
+
   testWidgets('prompts to enable location when device location is off', (
     tester,
   ) async {
