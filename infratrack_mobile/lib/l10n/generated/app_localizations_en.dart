@@ -277,6 +277,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreOptions => 'More options';
 
   @override
+  String get clearChat => 'Clear chat';
+
+  @override
   String get assistantPrompt => 'Ask the assistant...';
 
   @override
@@ -653,6 +656,9 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
 
   @override
   String get moreOptions => 'More options';
+
+  @override
+  String get clearChat => 'Clear chat';
 
   @override
   String get assistantPrompt => 'Ask the assistant...';

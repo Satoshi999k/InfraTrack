@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:infatrack/api_service.dart';
+import 'package:infatrack/appearance_preferences.dart';
 import 'package:infatrack/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -170,6 +171,123 @@ void main() {
       expect(tester.getTopLeft(headerLabel).dy, initialHeaderTop);
       expect(find.text('FILTER BY STATUS'), findsOneWidget);
       expect(find.text('RECENT REPORTS'), findsOneWidget);
+    } finally {
+      ApiService.httpClientFactory = originalClientFactory;
+      await ApiService.signOutForExpiredSession();
+    }
+  });
+
+  testWidgets('my reports summary and status filters use dark colors', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final originalClientFactory = ApiService.httpClientFactory;
+    ApiService.httpClientFactory = () => MockClient((request) async {
+      if (request.url.path.endsWith('/mobile/auth/login')) {
+        return http.Response(
+          jsonEncode({
+            'token': 'my-reports-dark-test-token',
+            'user': {'id': 42, 'name': 'Test Resident'},
+          }),
+          200,
+        );
+      }
+
+      if (request.url.path.endsWith('/mobile/reports')) {
+        return http.Response(
+          jsonEncode({
+            'reports': [
+              {
+                'id': 1,
+                'title': 'Reported road issue',
+                'category': 'Roads',
+                'status': 'Reported',
+                'created_at': '2026-10-20T10:00:00.000Z',
+              },
+              {
+                'id': 2,
+                'title': 'Streetlight repair underway',
+                'category': 'Streetlights',
+                'status': 'In progress',
+                'created_at': '2026-10-21T10:00:00.000Z',
+              },
+              {
+                'id': 3,
+                'title': 'Resolved drainage issue',
+                'category': 'Drainage',
+                'status': 'Resolved',
+                'created_at': '2026-10-22T10:00:00.000Z',
+              },
+            ],
+          }),
+          200,
+        );
+      }
+
+      return http.Response('Not found', 404);
+    });
+
+    try {
+      await ApiService.login('resident@example.test', 'test-password');
+      final darkTheme = buildInfraTheme(
+        const InfraAppearance(theme: 'dark'),
+        Brightness.dark,
+      );
+      await tester.pumpWidget(
+        infraLocalizedTestApp(
+          theme: buildInfraTheme(const InfraAppearance(), Brightness.light),
+          darkTheme: darkTheme,
+          themeMode: ThemeMode.dark,
+          home: const MyReportsPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final summaryCards = find.byWidgetPredicate((widget) {
+        if (widget is! Container || widget.decoration is! BoxDecoration) {
+          return false;
+        }
+        return (widget.decoration! as BoxDecoration).borderRadius ==
+            BorderRadius.circular(18);
+      });
+      expect(summaryCards, findsNWidgets(3));
+      const expectedSummary = [
+        ('3', 'Total'),
+        ('2', 'Open'),
+        ('1', 'Resolved'),
+      ];
+      for (var index = 0; index < expectedSummary.length; index++) {
+        final cardFinder = summaryCards.at(index);
+        final card = tester.widget<Container>(cardFinder);
+        final decoration = card.decoration! as BoxDecoration;
+        expect(decoration.color, infraDarkSurface);
+        expect(decoration.border?.top.color, infraDarkBorder);
+
+        final cardText = tester
+            .widgetList<Text>(
+              find.descendant(of: cardFinder, matching: find.byType(Text)),
+            )
+            .toList();
+        expect(cardText.first.data, expectedSummary[index].$1);
+        expect(cardText.first.style?.color, infraDarkText);
+        expect(cardText.last.data, expectedSummary[index].$2);
+        expect(cardText.last.style?.color, infraDarkMutedText);
+      }
+
+      expect(
+        tester.widget<Text>(find.text('FILTER BY STATUS')).style?.color,
+        infraDarkMutedText,
+      );
+      final reportedFilter = tester.widget<FilterChip>(
+        find.widgetWithText(FilterChip, 'Reported'),
+      );
+      expect(reportedFilter.backgroundColor, infraDarkControl);
+      expect(reportedFilter.labelStyle?.color, infraDarkMutedText);
+      expect(tester.takeException(), isNull);
     } finally {
       ApiService.httpClientFactory = originalClientFactory;
       await ApiService.signOutForExpiredSession();

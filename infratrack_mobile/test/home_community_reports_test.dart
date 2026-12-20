@@ -185,7 +185,10 @@ void main() {
             }),
           ),
         );
-        expect((openReportsCard.decoration! as BoxDecoration).color, navy);
+        expect(
+          (openReportsCard.decoration! as BoxDecoration).color,
+          infraDarkSurface,
+        );
         final reportCards = tester
             .widgetList<ReportCard>(find.byType(ReportCard))
             .toList();

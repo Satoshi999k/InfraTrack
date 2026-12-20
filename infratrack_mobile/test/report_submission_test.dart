@@ -409,6 +409,17 @@ void main() {
       'The image shows a deep pothole affecting one lane.',
     );
     expect(find.text('Report submitted'), findsOneWidget);
+    final successIcon = tester.widget<Image>(
+      find.byKey(const ValueKey('report-submitted-success-icon')),
+    );
+    expect(
+      successIcon.image,
+      isA<AssetImage>().having(
+        (image) => image.assetName,
+        'assetName',
+        'assets/icons/report_submitted_check.png',
+      ),
+    );
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
   });

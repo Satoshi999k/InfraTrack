@@ -2795,14 +2795,18 @@ class _PrivacySecurityPageState extends State<PrivacySecurityPage> {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               'Change password',
                               style: TextStyle(
-                                color: navy,
+                                color:
+                                    Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? Theme.of(context).colorScheme.onSurface
+                                    : navy,
                                 fontSize: 17,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -2810,7 +2814,16 @@ class _PrivacySecurityPageState extends State<PrivacySecurityPage> {
                             SizedBox(height: 3),
                             Text(
                               'Keep your account access secure.',
-                              style: TextStyle(color: inkSoft, fontSize: 11),
+                              style: TextStyle(
+                                color:
+                                    Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant
+                                    : inkSoft,
+                                fontSize: 11,
+                              ),
                             ),
                           ],
                         ),
@@ -2878,8 +2891,17 @@ class _PrivacySecurityPageState extends State<PrivacySecurityPage> {
                         child: OutlinedButton(
                           onPressed: () => Navigator.pop(dialogContext, false),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: navy,
-                            side: const BorderSide(color: line),
+                            foregroundColor:
+                                Theme.of(context).brightness == Brightness.dark
+                                ? Theme.of(context).colorScheme.onSurface
+                                : navy,
+                            side: BorderSide(
+                              color:
+                                  Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? infraDarkBorder
+                                  : line,
+                            ),
                             padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
                           child: const Text('Cancel'),
@@ -3170,70 +3192,92 @@ class _PasswordDialogField extends StatelessWidget {
   final FormFieldValidator<String> validator;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        label.toUpperCase(),
-        style: infraMono(
-          color: inkSoft,
-          fontSize: 9.5,
-          weight: FontWeight.w800,
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final secondaryColor = dark ? infraDarkMutedText : inkSoft;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label.toUpperCase(),
+          style: infraMono(
+            color: secondaryColor,
+            fontSize: 9.5,
+            weight: FontWeight.w800,
+          ),
         ),
-      ),
-      const SizedBox(height: 6),
-      TextFormField(
-        controller: controller,
-        obscureText: obscureText,
-        validator: validator,
-        decoration: InputDecoration(
-          hintText: hint,
-          prefixIcon: const Icon(Icons.lock_outline, color: inkSoft, size: 19),
-          suffixIcon: IconButton(
-            tooltip: obscureText ? 'Show password' : 'Hide password',
-            onPressed: onToggle,
-            icon: Icon(
-              obscureText
-                  ? Icons.visibility_outlined
-                  : Icons.visibility_off_outlined,
+        const SizedBox(height: 6),
+        TextFormField(
+          controller: controller,
+          obscureText: obscureText,
+          validator: validator,
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: dark ? const TextStyle(color: infraDarkMutedText) : null,
+            prefixIcon: Icon(
+              Icons.lock_outline,
+              color: secondaryColor,
               size: 19,
             ),
+            suffixIcon: IconButton(
+              color: dark ? infraDarkMutedText : null,
+              tooltip: obscureText ? 'Show password' : 'Hide password',
+              onPressed: onToggle,
+              icon: Icon(
+                obscureText
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+                size: 19,
+              ),
+            ),
+            filled: true,
+            fillColor: dark
+                ? infraDarkControl
+                : Colors.white.withValues(alpha: .72),
           ),
-          filled: true,
-          fillColor: Colors.white.withValues(alpha: .72),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 class _PasswordHint extends StatelessWidget {
   const _PasswordHint();
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
-    decoration: BoxDecoration(
-      color: teal.withValues(alpha: .08),
-      borderRadius: BorderRadius.circular(11),
-    ),
-    child: const Row(
-      children: [
-        Icon(Icons.info_outline, color: teal, size: 16),
-        SizedBox(width: 7),
-        Expanded(
-          child: Text(
-            'Use 8+ characters with an uppercase letter and a number.',
-            style: TextStyle(
-              color: Color(0xFF0E4F49),
-              fontSize: 10.5,
-              height: 1.3,
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+      decoration: BoxDecoration(
+        color: dark ? infraDarkControl : teal.withValues(alpha: .08),
+        borderRadius: BorderRadius.circular(11),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.info_outline,
+            color: dark ? infraDarkAccent : teal,
+            size: 16,
+          ),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Text(
+              'Use 8+ characters with an uppercase letter and a number.',
+              style: TextStyle(
+                color: dark ? infraDarkText : const Color(0xFF0E4F49),
+                fontSize: 10.5,
+                height: 1.3,
+              ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _BiometricPasswordConfirmationDialog extends StatefulWidget {

@@ -109,6 +109,7 @@
   "reply": "Reply",
   "markAllRead": "Mark all as read",
   "moreOptions": "More options",
+  "clearChat": "Clear chat",
   "assistantPrompt": "Ask the assistant...",
   "sendMessage": "Send message",
   "noReportsMatchFilter": "No reports match this filter",

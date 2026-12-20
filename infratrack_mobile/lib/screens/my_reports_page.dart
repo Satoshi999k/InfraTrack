@@ -309,7 +309,7 @@ class _MyReportsHeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.onFilterChanged,
   });
 
-  static const double _extent = 300;
+  static const double _extent = 308;
 
   final String filter;
   final int totalCount;
@@ -440,12 +440,14 @@ class _MyReportsHeaderDelegate extends SliverPersistentHeaderDelegate {
             ],
           ),
           const SizedBox(height: 18),
-          const Padding(
-            padding: EdgeInsets.only(left: 4, bottom: 9),
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 9),
             child: Text(
               'FILTER BY STATUS',
               style: TextStyle(
-                color: inkSoft,
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? infraMutedTextColor(context)
+                    : inkSoft,
                 fontSize: 10,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 1,
@@ -565,35 +567,48 @@ class _ReportSummary extends StatelessWidget {
   final String number, label;
   final Color color;
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(vertical: 14),
-    decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: .76),
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: Colors.white.withValues(alpha: .9)),
-      boxShadow: [
-        BoxShadow(
-          color: navy.withValues(alpha: .06),
-          blurRadius: 14,
-          offset: const Offset(0, 6),
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: BoxDecoration(
+        color: dark ? infraDarkSurface : Colors.white.withValues(alpha: .76),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: dark ? infraDarkBorder : Colors.white.withValues(alpha: .9),
         ),
-      ],
-    ),
-    child: Column(
-      children: [
-        Text(
-          number,
-          style: infraHeading(
-            color: color,
-            fontSize: 22,
-            weight: FontWeight.w800,
+        boxShadow: [
+          BoxShadow(
+            color: navy.withValues(alpha: .06),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
           ),
-        ),
-        const SizedBox(height: 3),
-        Text(label, style: const TextStyle(color: inkSoft, fontSize: 10)),
-      ],
-    ),
-  );
+        ],
+      ),
+      child: Column(
+        children: [
+          Text(
+            number,
+            style: infraHeading(
+              color: dark ? theme.colorScheme.onSurface : color,
+              fontSize: 22,
+              weight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            label,
+            style: TextStyle(
+              color: dark ? infraMutedTextColor(context) : inkSoft,
+              fontSize: 10,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _MyReportCard extends StatelessWidget {

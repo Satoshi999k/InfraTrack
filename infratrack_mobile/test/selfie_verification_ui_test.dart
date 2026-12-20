@@ -20,6 +20,17 @@ void main() {
     expect(find.text('Your account is ready!'), findsOneWidget);
     expect(find.text('VERIFICATION SUBMITTED'), findsOneWidget);
     expect(find.text('OK, go to sign in'), findsOneWidget);
+    final successIcon = tester.widget<Image>(
+      find.byKey(const ValueKey('account-created-success-icon')),
+    );
+    expect(
+      successIcon.image,
+      isA<AssetImage>().having(
+        (image) => image.assetName,
+        'assetName',
+        'assets/icons/account_ready_check.png',
+      ),
+    );
 
     await tester.tap(find.text('OK, go to sign in'));
     expect(continued, isTrue);

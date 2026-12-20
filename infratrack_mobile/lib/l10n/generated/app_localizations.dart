@@ -613,6 +613,12 @@ abstract class AppLocalizations {
   /// **'More options'**
   String get moreOptions;
 
+  /// No description provided for @clearChat.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Clear chat'**
+  String get clearChat;
+
   /// No description provided for @assistantPrompt.
   ///
   /// In en_US, this message translates to:

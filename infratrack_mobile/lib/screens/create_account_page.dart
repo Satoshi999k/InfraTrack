@@ -586,12 +586,12 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                                               ),
                                             )
                                           : const Text(
-                                        'Continue to ID verification',
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 14,
-                                        ),
-                                      ),
+                                              'Continue to ID verification',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.w700,
+                                                fontSize: 14,
+                                              ),
+                                            ),
                                     ),
                                   ),
                                   const SizedBox(height: 14),
@@ -845,79 +845,116 @@ class _VerifyIdPageState extends State<VerifyIdPage> {
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (sheetContext) => Container(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-        decoration: const BoxDecoration(
-          color: sand,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-        ),
-        child: SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 38,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: line,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Add ${front ? 'front' : 'back'} of ID',
-                style: infraHeading(
-                  color: navy,
-                  fontSize: 18,
-                  weight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 5),
-              const Text(
-                'Choose how you want to add your ID photo.',
-                style: TextStyle(color: inkSoft, fontSize: 12),
-              ),
-              const SizedBox(height: 12),
-              ListTile(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                tileColor: Colors.white.withValues(alpha: .68),
-                leading: const CircleAvatar(
-                  backgroundColor: teal,
-                  foregroundColor: Colors.white,
-                  child: Icon(Icons.camera_alt_outlined),
-                ),
-                title: const Text(
-                  'Take a photo',
-                  style: TextStyle(color: navy, fontWeight: FontWeight.w700),
-                ),
-                subtitle: const Text('Use your phone camera'),
-                onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
-              ),
-              const SizedBox(height: 8),
-              ListTile(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                tileColor: Colors.white.withValues(alpha: .68),
-                leading: const CircleAvatar(
-                  backgroundColor: clay,
-                  foregroundColor: Colors.white,
-                  child: Icon(Icons.photo_library_outlined),
-                ),
-                title: const Text(
-                  'Choose from gallery',
-                  style: TextStyle(color: navy, fontWeight: FontWeight.w700),
-                ),
-                subtitle: const Text('Select an existing clear photo'),
-                onTap: () =>
-                    Navigator.of(sheetContext).pop(ImageSource.gallery),
-              ),
-            ],
+      builder: (sheetContext) {
+        final theme = Theme.of(sheetContext);
+        final dark = theme.brightness == Brightness.dark;
+        final titleColor = dark ? theme.colorScheme.onSurface : navy;
+        final subtitleColor = dark
+            ? theme.colorScheme.onSurfaceVariant
+            : inkSoft;
+        final tileColor = dark
+            ? infraDarkControl
+            : Colors.white.withValues(alpha: .68);
+
+        return Container(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          decoration: BoxDecoration(
+            color: dark ? infraDarkSurface : sand,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
           ),
-        ),
-      ),
+          child: SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: dark ? infraDarkBorder : line,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Add ${front ? 'front' : 'back'} of ID',
+                  style: infraHeading(
+                    color: titleColor,
+                    fontSize: 18,
+                    weight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  'Choose how you want to add your ID photo.',
+                  style: TextStyle(color: subtitleColor, fontSize: 12),
+                ),
+                const SizedBox(height: 12),
+                Material(
+                  color: tileColor,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    leading: const CircleAvatar(
+                      backgroundColor: teal,
+                      foregroundColor: Colors.white,
+                      child: Icon(Icons.camera_alt_outlined),
+                    ),
+                    title: Text(
+                      'Take a photo',
+                      style: TextStyle(
+                        color: titleColor,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Use your phone camera',
+                      style: TextStyle(color: subtitleColor),
+                    ),
+                    onTap: () =>
+                        Navigator.of(sheetContext).pop(ImageSource.camera),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Material(
+                  color: tileColor,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    leading: const CircleAvatar(
+                      backgroundColor: clay,
+                      foregroundColor: Colors.white,
+                      child: Icon(Icons.photo_library_outlined),
+                    ),
+                    title: Text(
+                      'Choose from gallery',
+                      style: TextStyle(
+                        color: titleColor,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Select an existing clear photo',
+                      style: TextStyle(color: subtitleColor),
+                    ),
+                    onTap: () =>
+                        Navigator.of(sheetContext).pop(ImageSource.gallery),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
     if (source == null) return;
 
@@ -1960,131 +1997,22 @@ class _SelfieVerificationPageState extends State<SelfieVerificationPage> {
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-    appBar: AppBar(
+      appBar: AppBar(
         backgroundColor: theme.scaffoldBackgroundColor,
         foregroundColor: foreground,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      leading: IconButton(
-        onPressed: () => Navigator.pop(context),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          onPressed: () => Navigator.pop(context),
           icon: const Icon(Icons.arrow_back),
+        ),
       ),
-    ),
-    body: AppScroll(
-      paddingTop: 10,
+      body: AppScroll(
+        paddingTop: 10,
         paddingHorizontal: 0,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const _SignupProgress(activeStep: 3),
-                const SizedBox(height: 20),
-                      _StepIcon(
-                  icon: Icons.face_retouching_natural,
-                        color: accent,
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  'Verify with a live selfie',
-                  style: infraHeading(
-                          color: foreground,
-                    fontSize: 22,
-                    weight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                  Text(
-                        'Look straight at the camera, then blink once. Your selfie will be captured automatically.',
-                        style: TextStyle(
-                          color: muted,
-                          fontSize: 12.5,
-                          height: 1.5,
-                    ),
-                  ),
-                const SizedBox(height: 12),
-                _LivenessSteps(
-                  activeStep: _selfie != null
-                      ? _challenges.length + 1
-                      : _challengeIndex + 1,
-                  challenges: _challenges,
-                ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-                const SizedBox(height: 12),
-                Container(
-              key: const ValueKey('selfie-camera-viewport'),
-                  height: SelfieVerificationPage.previewHeight,
-                  width: double.infinity,
-              decoration: const BoxDecoration(color: Colors.black),
-              clipBehavior: Clip.hardEdge,
-                  child:
-                      _selfie == null &&
-                          _cameraController != null &&
-                          _cameraController!.value.isInitialized
-                      ? Stack(
-                          children: [
-                            Positioned.fill(
-                              child: CameraPreview(_cameraController!),
-                            ),
-                            Positioned(
-                              top: 18,
-                              left: 18,
-                              right: 18,
-                              child: Center(
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: Colors.black.withValues(alpha: .42),
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: const Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 8,
-                                    ),
-                                    child: Text(
-                                      'Follow the instructions below',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Center(
-                              child: Container(
-                                width: double.infinity,
-                                height: 460,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(220),
-                                  border: Border.all(
-                                    color: Colors.white70,
-                                    width: 4,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        )
-                      : _selfie == null
-                      ? const _FaceFrame()
-                  : _selfieReviewBytes == null
-                  ? const Center(child: CircularProgressIndicator())
-                  : Image.memory(_selfieReviewBytes!, fit: BoxFit.cover),
-                ),
-                const SizedBox(height: 14),
             Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 560),
@@ -2093,84 +2021,193 @@ class _SelfieVerificationPageState extends State<SelfieVerificationPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                          color: dark
-                              ? infraDarkControl
-                              : statusAccent.withValues(alpha: .12),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        _score == null
-                            ? Icons.info_outline
-                            : Icons.check_circle_outline,
-                              color: statusAccent,
+                      const _SignupProgress(activeStep: 3),
+                      const SizedBox(height: 20),
+                      _StepIcon(
+                        icon: Icons.face_retouching_natural,
+                        color: accent,
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          _status,
-                                style: TextStyle(
-                                  color: foreground,
-                            fontSize: 11.5,
-                            height: 1.4,
-                          ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'Verify with a live selfie',
+                        style: infraHeading(
+                          color: foreground,
+                          fontSize: 22,
+                          weight: FontWeight.w800,
                         ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Look straight at the camera, then blink once. Your selfie will be captured automatically.',
+                        style: TextStyle(
+                          color: muted,
+                          fontSize: 12.5,
+                          height: 1.5,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _LivenessSteps(
+                        activeStep: _selfie != null
+                            ? _challenges.length + 1
+                            : _challengeIndex + 1,
+                        challenges: _challenges,
                       ),
                     ],
                   ),
                 ),
-                if (_score != null) ...[
-                  const SizedBox(height: 10),
-                  Text(
-                    'Prototype geometry score: ${(_score! * 100).round()}% · final identity matching must be completed securely on a backend.',
-                          style: TextStyle(
-                            color: muted,
-                      fontSize: 10.5,
-                      height: 1.4,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 20),
-                if (_selfie != null || _livenessComplete)
-                  SizedBox(
-                    width: double.infinity,
-                    height: 54,
-                    child: FilledButton.icon(
-                      onPressed: _processing ? null : _startLivenessCheck,
-                      icon: const Icon(Icons.refresh),
-                      label: Text(
-                        _processing
-                            ? 'Checking face…'
-                            : _selfie == null
-                            ? 'Try liveness again'
-                            : 'Retake selfie',
-                      ),
-                      style: FilledButton.styleFrom(
-                              backgroundColor: dark ? accent : clay,
-                              foregroundColor: buttonForeground,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              key: const ValueKey('selfie-camera-viewport'),
+              height: SelfieVerificationPage.previewHeight,
+              width: double.infinity,
+              decoration: const BoxDecoration(color: Colors.black),
+              clipBehavior: Clip.hardEdge,
+              child:
+                  _selfie == null &&
+                      _cameraController != null &&
+                      _cameraController!.value.isInitialized
+                  ? Stack(
+                      children: [
+                        Positioned.fill(
+                          child: CameraPreview(_cameraController!),
+                        ),
+                        Positioned(
+                          top: 18,
+                          left: 18,
+                          right: 18,
+                          child: Center(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: .42),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: const Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 8,
+                                ),
+                                child: Text(
+                                  'Follow the instructions below',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Center(
+                          child: Container(
+                            width: double.infinity,
+                            height: 460,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(220),
+                              border: Border.all(
+                                color: Colors.white70,
+                                width: 4,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  : _selfie == null
+                  ? const _FaceFrame()
+                  : _selfieReviewBytes == null
+                  ? const Center(child: CircularProgressIndicator())
+                  : Image.memory(_selfieReviewBytes!, fit: BoxFit.cover),
+            ),
+            const SizedBox(height: 14),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: dark
+                              ? infraDarkControl
+                              : statusAccent.withValues(alpha: .12),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              _score == null
+                                  ? Icons.info_outline
+                                  : Icons.check_circle_outline,
+                              color: statusAccent,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                _status,
+                                style: TextStyle(
+                                  color: foreground,
+                                  fontSize: 11.5,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
+                      if (_score != null) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          'Prototype geometry score: ${(_score! * 100).round()}% · final identity matching must be completed securely on a backend.',
+                          style: TextStyle(
+                            color: muted,
+                            fontSize: 10.5,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 20),
+                      if (_selfie != null || _livenessComplete)
+                        SizedBox(
+                          width: double.infinity,
+                          height: 54,
+                          child: FilledButton.icon(
+                            onPressed: _processing ? null : _startLivenessCheck,
+                            icon: const Icon(Icons.refresh),
+                            label: Text(
+                              _processing
+                                  ? 'Checking face…'
+                                  : _selfie == null
+                                  ? 'Try liveness again'
+                                  : 'Retake selfie',
+                            ),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: dark ? accent : clay,
+                              foregroundColor: buttonForeground,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
-              ],
+                ),
+              ),
             ),
-          ),
-        ),
-      ),
           ],
         ),
-    ),
-  );
-}
+      ),
+    );
+  }
 }
 
 class AccountCreatedDialog extends StatelessWidget {
@@ -2206,29 +2243,13 @@ class AccountCreatedDialog extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 82,
-              height: 82,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  colors: [teal, Color(0xFF43A69A)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: teal.withValues(alpha: .26),
-                    blurRadius: 22,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: const Icon(
-                Icons.check_rounded,
-                color: Colors.white,
-                size: 42,
-              ),
+            Image.asset(
+              'assets/icons/account_ready_check.png',
+              key: const ValueKey('account-created-success-icon'),
+              width: 112,
+              height: 116,
+              fit: BoxFit.contain,
+              semanticLabel: 'Account created successfully',
             ),
             const SizedBox(height: 20),
             DecoratedBox(

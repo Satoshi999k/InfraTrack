@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:infatrack/api_service.dart';
+import 'package:infatrack/appearance_preferences.dart';
 import 'package:infatrack/main.dart';
 
 import 'infra_localized_test_app.dart';
@@ -250,4 +251,57 @@ void main() {
       expect(find.text('Passwords match'), findsNothing);
     },
   );
+
+  testWidgets('ID photo source sheet uses dark surfaces in dark mode', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const appearance = InfraAppearance(theme: 'dark');
+    final darkTheme = buildInfraTheme(appearance, Brightness.dark);
+    await tester.pumpWidget(
+      infraLocalizedTestApp(
+        home: const VerifyIdPage(),
+        theme: darkTheme,
+        darkTheme: darkTheme,
+        themeMode: ThemeMode.dark,
+      ),
+    );
+
+    await tester.ensureVisible(find.text('Front side'));
+    await tester.tap(find.text('Front side'));
+    await tester.pumpAndSettle();
+
+    final sheet = find.byWidgetPredicate(
+      (widget) =>
+          widget is Container &&
+          widget.decoration is BoxDecoration &&
+          (widget.decoration! as BoxDecoration).borderRadius ==
+              const BorderRadius.vertical(top: Radius.circular(26)),
+    );
+    expect(tester.widget<Container>(sheet).decoration, isA<BoxDecoration>());
+    expect(
+      (tester.widget<Container>(sheet).decoration! as BoxDecoration).color,
+      infraDarkSurface,
+    );
+    expect(
+      tester.widget<Text>(find.text('Add front of ID')).style?.color,
+      darkTheme.colorScheme.onSurface,
+    );
+    final photoTile = find.widgetWithText(ListTile, 'Take a photo');
+    final photoTileMaterial = find.ancestor(
+      of: photoTile,
+      matching: find.byWidgetPredicate(
+        (widget) => widget is Material && widget.color == infraDarkControl,
+      ),
+    );
+    expect(photoTileMaterial, findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text('Take a photo')).style?.color,
+      darkTheme.colorScheme.onSurface,
+    );
+    expect(tester.takeException(), isNull);
+  });
 }

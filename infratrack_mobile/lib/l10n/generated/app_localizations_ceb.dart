@@ -280,6 +280,9 @@ class AppLocalizationsCeb extends AppLocalizations {
   String get moreOptions => 'Dugang nga mga kapilian';
 
   @override
+  String get clearChat => 'Hawani ang chat';
+
+  @override
   String get assistantPrompt => 'Pangutana sa assistant...';
 
   @override
@@ -661,6 +664,9 @@ class AppLocalizationsCebPh extends AppLocalizationsCeb {
 
   @override
   String get moreOptions => 'Dugang nga mga kapilian';
+
+  @override
+  String get clearChat => 'Hawani ang chat';
 
   @override
   String get assistantPrompt => 'Pangutana sa assistant...';

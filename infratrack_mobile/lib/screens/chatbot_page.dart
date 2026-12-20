@@ -11,14 +11,15 @@ class _ChatbotPageState extends State<ChatbotPage> {
   final _composer = TextEditingController();
   final _scrollController = ScrollController();
   bool _isThinking = false;
-  final _messages = <_ChatMessage>[
-    _ChatMessage(
-      text:
-          'Hi ${ApiService.currentUser?['name'] ?? 'there'}! I can help you track reports, understand city updates, or submit an infrastructure issue.',
-      fromUser: false,
-      time: 'Now',
-    ),
-  ];
+  int _conversationRevision = 0;
+  late final _messages = <_ChatMessage>[_welcomeMessage()];
+
+  _ChatMessage _welcomeMessage() => _ChatMessage(
+    text:
+        'Hi ${ApiService.currentUser?['name'] ?? 'there'}! I can help you track reports, understand city updates, or submit an infrastructure issue.',
+    fromUser: false,
+    time: 'Now',
+  );
 
   @override
   void dispose() {
@@ -30,6 +31,7 @@ class _ChatbotPageState extends State<ChatbotPage> {
   Future<void> _send([String? suggestedText]) async {
     final text = (suggestedText ?? _composer.text).trim();
     if (text.isEmpty || _isThinking) return;
+    final conversationRevision = _conversationRevision;
     setState(() {
       _messages.add(_ChatMessage(text: text, fromUser: true, time: 'Now'));
       _composer.clear();
@@ -40,12 +42,12 @@ class _ChatbotPageState extends State<ChatbotPage> {
       final reply = await ApiService.chatbotReply(
         _chatHistoryForRequest(_messages),
       );
-      if (!mounted) return;
+      if (!mounted || conversationRevision != _conversationRevision) return;
       setState(() {
         _messages.add(_ChatMessage(text: reply, fromUser: false, time: 'Now'));
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || conversationRevision != _conversationRevision) return;
       setState(() {
         _messages.add(
           _ChatMessage(
@@ -57,11 +59,23 @@ class _ChatbotPageState extends State<ChatbotPage> {
         );
       });
     } finally {
-      if (mounted) {
+      if (mounted && conversationRevision == _conversationRevision) {
         setState(() => _isThinking = false);
         _scrollToBottom();
       }
     }
+  }
+
+  void _clearChat() {
+    _conversationRevision++;
+    _composer.clear();
+    setState(() {
+      _messages
+        ..clear()
+        ..add(_welcomeMessage());
+      _isThinking = false;
+    });
+    _scrollToBottom();
   }
 
   void _scrollToBottom() {
@@ -116,9 +130,20 @@ class _ChatbotPageState extends State<ChatbotPage> {
         ],
       ),
       actions: [
-        IconButton(
-          onPressed: () {},
+        PopupMenuButton<_ChatMenuAction>(
           tooltip: AppLocalizations.of(context).moreOptions,
+          onSelected: (action) {
+            switch (action) {
+              case _ChatMenuAction.clearChat:
+                _clearChat();
+            }
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem<_ChatMenuAction>(
+              value: _ChatMenuAction.clearChat,
+              child: Text(AppLocalizations.of(context).clearChat),
+            ),
+          ],
           icon: const Icon(Icons.more_vert),
         ),
       ],
@@ -152,41 +177,33 @@ class _ChatbotPageState extends State<ChatbotPage> {
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children:
-                      [
-                            'Where is my report?',
-                            'How do I report an issue?',
-                            'What is happening in Mati?',
-                          ]
-                          .map(
-                            (prompt) => ActionChip(
-                              label: Text(prompt),
-                              onPressed: () => _send(prompt),
-                              backgroundColor:
-                                  Theme.of(context).brightness ==
-                                      Brightness.dark
-                                  ? infraDarkControl
-                                  : Colors.white.withValues(alpha: .78),
-                              side: BorderSide(
-                                color:
-                                    Theme.of(context).brightness ==
-                                        Brightness.dark
-                                    ? infraDarkBorder
-                                    : line,
-                              ),
-                              shape: const StadiumBorder(),
-                              labelStyle: TextStyle(
-                                color:
-                                    Theme.of(context).brightness ==
-                                        Brightness.dark
-                                    ? infraDarkText
-                                    : navy,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          )
-                          .toList(),
+                  children: ['Where is my report?', 'How do I report an issue?']
+                      .map(
+                        (prompt) => ActionChip(
+                          label: Text(prompt),
+                          onPressed: () => _send(prompt),
+                          backgroundColor:
+                              Theme.of(context).brightness == Brightness.dark
+                              ? infraDarkControl
+                              : Colors.white.withValues(alpha: .78),
+                          side: BorderSide(
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                ? infraDarkBorder
+                                : line,
+                          ),
+                          shape: const StadiumBorder(),
+                          labelStyle: TextStyle(
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                ? infraDarkText
+                                : navy,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      )
+                      .toList(),
                 ),
                 const SizedBox(height: 22),
                 ..._messages.map((message) => _MessageBubble(message: message)),
@@ -207,6 +224,8 @@ class _ChatbotPageState extends State<ChatbotPage> {
     ),
   );
 }
+
+enum _ChatMenuAction { clearChat }
 
 List<Map<String, String>> _chatHistoryForRequest(List<_ChatMessage> messages) {
   final conversation = messages

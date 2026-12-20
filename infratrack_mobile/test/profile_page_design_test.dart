@@ -338,4 +338,89 @@ void main() {
       }
     },
   );
+
+  testWidgets('change password dialog uses dark theme colors', (tester) async {
+    tester.view.physicalSize = const Size(390, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const appearance = InfraAppearance(theme: 'dark');
+    final darkTheme = buildInfraTheme(appearance, Brightness.dark);
+    SharedPreferences.setMockInitialValues({});
+    final originalClientFactory = ApiService.httpClientFactory;
+    ApiService.httpClientFactory = () => MockClient((request) async {
+      if (request.url.path.endsWith('/mobile/auth/login')) {
+        return http.Response(
+          jsonEncode({
+            'token': 'password-dark-mode-test-token',
+            'user': {'id': 42, 'name': 'Test Resident'},
+          }),
+          200,
+        );
+      }
+      return http.Response('Not found', 404);
+    });
+
+    try {
+      await ApiService.login('resident@example.test', 'test-password');
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: darkTheme,
+          darkTheme: darkTheme,
+          themeMode: ThemeMode.dark,
+          localizationsDelegates: infraLocalizationsDelegates,
+          supportedLocales: infraSupportedLocales,
+          home: const PrivacySecurityPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final changePassword = find.text('Change password');
+      await tester.ensureVisible(changePassword);
+      await tester.tap(changePassword);
+      await tester.pumpAndSettle();
+
+      final dialog = find.byType(Dialog);
+      expect(dialog, findsOneWidget);
+      final title = tester.widget<Text>(
+        find.descendant(of: dialog, matching: find.text('Change password')),
+      );
+      expect(title.style?.color, darkTheme.colorScheme.onSurface);
+
+      final fields = find.descendant(
+        of: dialog,
+        matching: find.byType(TextField),
+      );
+      expect(fields, findsNWidgets(3));
+      for (final field in tester.widgetList<TextField>(fields)) {
+        expect(field.decoration?.fillColor, infraDarkControl);
+      }
+      expect(
+        tester
+            .widget<Text>(
+              find.descendant(
+                of: dialog,
+                matching: find.text(
+                  'Use 8+ characters with an uppercase letter and a number.',
+                ),
+              ),
+            )
+            .style
+            ?.color,
+        infraDarkText,
+      );
+      final cancelButton = tester.widget<OutlinedButton>(
+        find.ancestor(
+          of: find.descendant(of: dialog, matching: find.text('Cancel')),
+          matching: find.byType(OutlinedButton),
+        ),
+      );
+      expect(
+        cancelButton.style?.foregroundColor?.resolve({}),
+        darkTheme.colorScheme.onSurface,
+      );
+    } finally {
+      ApiService.httpClientFactory = originalClientFactory;
+      await ApiService.signOutForExpiredSession();
+    }
+  });
 }

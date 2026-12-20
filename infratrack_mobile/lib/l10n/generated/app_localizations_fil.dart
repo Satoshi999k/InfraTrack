@@ -280,6 +280,9 @@ class AppLocalizationsFil extends AppLocalizations {
   String get moreOptions => 'Iba pang opsyon';
 
   @override
+  String get clearChat => 'Burahin ang chat';
+
+  @override
   String get assistantPrompt => 'Magtanong sa assistant...';
 
   @override
@@ -662,6 +665,9 @@ class AppLocalizationsFilPh extends AppLocalizationsFil {
 
   @override
   String get moreOptions => 'Iba pang opsyon';
+
+  @override
+  String get clearChat => 'Burahin ang chat';
 
   @override
   String get assistantPrompt => 'Magtanong sa assistant...';

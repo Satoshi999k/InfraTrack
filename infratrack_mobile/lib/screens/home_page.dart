@@ -468,13 +468,15 @@ class _HomeMetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final darkSurface = dark || Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final isDarkTheme = theme.brightness == Brightness.dark;
+    final darkSurface = dark || isDarkTheme;
 
     return Container(
       constraints: const BoxConstraints(minHeight: 105),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: dark ? navy : (darkSurface ? infraDarkSurface : Colors.white),
+        color: isDarkTheme ? infraDarkSurface : (dark ? navy : Colors.white),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: darkSurface ? infraDarkBorder : line.withValues(alpha: .8),

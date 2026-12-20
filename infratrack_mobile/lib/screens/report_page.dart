@@ -1157,14 +1157,13 @@ class _ReportSubmissionSuccess extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Container(
-        width: 68,
-        height: 68,
-        decoration: BoxDecoration(
-          color: green.withValues(alpha: .11),
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(Icons.check_rounded, color: green, size: 36),
+      Image.asset(
+        'assets/icons/report_submitted_check.png',
+        key: const ValueKey('report-submitted-success-icon'),
+        width: 96,
+        height: 96,
+        fit: BoxFit.contain,
+        semanticLabel: 'Report submitted successfully',
       ),
       const SizedBox(height: 17),
       Text(

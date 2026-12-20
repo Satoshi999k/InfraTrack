@@ -287,6 +287,41 @@ void main() {
     expect((composer.decoration! as BoxDecoration).color, infraDarkSurface);
   });
 
+  testWidgets('quick chat omits the Mati-specific suggested question', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(infraLocalizedTestApp(home: const ChatbotPage()));
+
+    expect(find.text('Where is my report?'), findsOneWidget);
+    expect(find.text('How do I report an issue?'), findsOneWidget);
+    expect(find.text('What is happening in Mati?'), findsNothing);
+  });
+
+  testWidgets('chat options clear messages and restore the welcome greeting', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(infraLocalizedTestApp(home: const ChatbotPage()));
+    await tester.pumpAndSettle();
+
+    final composer = find.byWidgetPredicate(
+      (widget) =>
+          widget is TextField &&
+          widget.decoration?.hintText == 'Ask the assistant...',
+    );
+    await tester.enterText(composer, 'Clear me');
+    await tester.tap(find.byTooltip('Send message'));
+    await tester.pumpAndSettle();
+    expect(find.text('Clear me'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Clear chat'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Clear me'), findsNothing);
+    expect(find.textContaining('I can help you track reports'), findsOneWidget);
+  });
+
   testWidgets('chat composer grows to multiple lines for longer messages', (
     WidgetTester tester,
   ) async {
