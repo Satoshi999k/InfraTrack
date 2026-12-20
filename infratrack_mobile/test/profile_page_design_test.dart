@@ -14,6 +14,108 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  testWidgets('verified identity checklist follows dark theme contrast', (
+    tester,
+  ) async {
+    const appearance = InfraAppearance(theme: 'dark');
+    final darkTheme = buildInfraTheme(appearance, Brightness.dark);
+    SharedPreferences.setMockInitialValues({});
+    final originalClientFactory = ApiService.httpClientFactory;
+    ApiService.httpClientFactory = () => MockClient((request) async {
+      if (request.url.path.endsWith('/mobile/auth/login')) {
+        return http.Response(
+          jsonEncode({
+            'token': 'identity-dark-mode-test-token',
+            'user': {'id': 42, 'name': 'Test Resident'},
+          }),
+          200,
+        );
+      }
+      if (request.url.path.endsWith('/mobile/profile')) {
+        return http.Response(
+          jsonEncode({
+            'user': {
+              'id': 42,
+              'name': 'Test Resident',
+              'verification': 'Verified',
+            },
+          }),
+          200,
+        );
+      }
+      return http.Response('Not found', 404);
+    });
+
+    try {
+      await ApiService.login('resident@example.test', 'test-password');
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: darkTheme,
+          darkTheme: darkTheme,
+          themeMode: ThemeMode.dark,
+          localizationsDelegates: infraLocalizationsDelegates,
+          supportedLocales: infraSupportedLocales,
+          home: const IdentityVerificationPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<AppBar>(find.byType(AppBar)).foregroundColor,
+        darkTheme.colorScheme.onSurface,
+      );
+      expect(
+        find.ancestor(
+          of: find.text('Government ID'),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is Container &&
+                widget.decoration is BoxDecoration &&
+                (widget.decoration! as BoxDecoration).color == infraDarkSurface,
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester.widget<Text>(find.text('Government ID')).style?.color,
+        darkTheme.colorScheme.onSurface,
+      );
+      expect(
+        tester.widget<Text>(find.text('Live selfie')).style?.color,
+        darkTheme.colorScheme.onSurface,
+      );
+      expect(
+        tester
+            .widget<Text>(find.text('Document verified securely'))
+            .style
+            ?.color,
+        darkTheme.colorScheme.onSurfaceVariant,
+      );
+      expect(
+        tester
+            .widget<Text>(find.text('Face check completed securely'))
+            .style
+            ?.color,
+        darkTheme.colorScheme.onSurfaceVariant,
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.text(
+                'Your ID and selfie are used only for verification. They are never shown publicly on your profile or reports.',
+              ),
+            )
+            .style
+            ?.color,
+        darkTheme.colorScheme.onSurfaceVariant,
+      );
+      expect(tester.takeException(), isNull);
+    } finally {
+      ApiService.httpClientFactory = originalClientFactory;
+      await ApiService.signOutForExpiredSession();
+    }
+  });
+
   testWidgets(
     'profile stays readable in dark mode and opens verification on narrow screens',
     (WidgetTester tester) async {

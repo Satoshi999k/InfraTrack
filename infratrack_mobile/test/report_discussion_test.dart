@@ -85,6 +85,117 @@ void main() {
     }
   });
 
+  testWidgets('report progress and follow-up cards use dark surfaces', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final darkTheme = buildInfraTheme(
+      const InfraAppearance(theme: 'dark'),
+      Brightness.dark,
+    );
+    final originalClientFactory = ApiService.httpClientFactory;
+    ApiService.httpClientFactory = () => MockClient(
+      (_) async => http.Response(jsonEncode({'comments': []}), 200),
+    );
+
+    try {
+      await tester.pumpWidget(
+        infraLocalizedTestApp(
+          theme: darkTheme,
+          home: MyReportDetailsPage(
+            report: _report(
+              reportId: 'MT-2026-243',
+              title: 'Dark-mode streetlight report',
+              status: 'In progress',
+              progressUpdates: [
+                {
+                  'note': 'Streetlight wiring replacement has begun.',
+                  'created_at': '2026-10-21T05:00:00.000Z',
+                },
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      for (final heading in ['CITY TEAM PROGRESS', 'OFFICIAL FOLLOW-UP']) {
+        expect(
+          tester
+              .widgetList<Container>(
+                find.ancestor(
+                  of: find.text(heading),
+                  matching: find.byType(Container),
+                ),
+              )
+              .any(
+                (container) =>
+                    container.decoration is BoxDecoration &&
+                    (container.decoration! as BoxDecoration).color ==
+                        darkTheme.colorScheme.surface,
+              ),
+          isTrue,
+        );
+      }
+
+      expect(
+        tester.widget<Text>(find.text('Work is underway')).style?.color,
+        darkTheme.colorScheme.onSurface,
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.text('Streetlight wiring replacement has begun.'),
+            )
+            .style
+            ?.color,
+        darkTheme.colorScheme.onSurface,
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.text(
+                'Visible to the community. Only you and the response team can reply.',
+              ),
+            )
+            .style
+            ?.color,
+        darkTheme.colorScheme.onSurfaceVariant,
+      );
+      expect(
+        tester
+            .widget<Text>(find.text('No follow-up replies yet.'))
+            .style
+            ?.color,
+        darkTheme.colorScheme.onSurfaceVariant,
+      );
+      for (final panelText in [
+        'Streetlight wiring replacement has begun.',
+        'No follow-up replies yet.',
+      ]) {
+        expect(
+          tester
+              .widgetList<Container>(
+                find.ancestor(
+                  of: find.text(panelText),
+                  matching: find.byType(Container),
+                ),
+              )
+              .any(
+                (container) =>
+                    container.decoration is BoxDecoration &&
+                    (container.decoration! as BoxDecoration).color ==
+                        darkTheme.colorScheme.surfaceContainerHighest,
+              ),
+          isTrue,
+        );
+      }
+      expect(tester.takeException(), isNull);
+    } finally {
+      ApiService.httpClientFactory = originalClientFactory;
+    }
+  });
+
   testWidgets('report owner can read, expand, and reply to follow-up', (
     WidgetTester tester,
   ) async {
@@ -298,6 +409,7 @@ _TestReport _report({
   required String reportId,
   required String title,
   required String status,
+  List<Map<String, dynamic>> progressUpdates = const [],
 }) => (
   title: title,
   reportId: reportId,
@@ -308,7 +420,7 @@ _TestReport _report({
   assignedTeam: '',
   resolutionNote: '',
   progressPercentage: 30,
-  progressUpdates: <Map<String, dynamic>>[],
+  progressUpdates: progressUpdates,
   statusHistory: <Map<String, dynamic>>[],
   coordinates: '',
   age: '2026-10-20T10:00:00.000Z',

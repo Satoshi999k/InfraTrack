@@ -2231,7 +2231,7 @@ class _IdentityVerificationPageState extends State<IdentityVerificationPage> {
     appBar: AppBar(
       title: const Text('Identity verification'),
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      foregroundColor: navy,
+      foregroundColor: Theme.of(context).colorScheme.onSurface,
       elevation: 0,
     ),
     body: AppScroll(
@@ -2388,9 +2388,11 @@ class _IdentityVerificationPageState extends State<IdentityVerificationPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: .72),
+              color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white.withValues(alpha: .9)),
+              border: Border.all(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
             ),
             child: Column(
               children: [
@@ -2435,16 +2437,16 @@ class _IdentityVerificationPageState extends State<IdentityVerificationPage> {
               borderRadius: BorderRadius.circular(17),
               border: Border.all(color: teal.withValues(alpha: .18)),
             ),
-            child: const Row(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.lock_outline, color: teal, size: 20),
-                SizedBox(width: 10),
+                const Icon(Icons.lock_outline, color: teal, size: 20),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'Your ID and selfie are used only for verification. They are never shown publicly on your profile or reports.',
                     style: TextStyle(
-                      color: Color(0xFF0E4F49),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                       fontSize: 11.5,
                       height: 1.45,
                     ),
@@ -2497,6 +2499,7 @@ class _IdentityStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final statusColor = isVerified
         ? green
         : isPending
@@ -2549,8 +2552,8 @@ class _IdentityStep extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: ink,
+                  style: TextStyle(
+                    color: colorScheme.onSurface,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
@@ -2558,7 +2561,10 @@ class _IdentityStep extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   subtitle,
-                  style: const TextStyle(color: inkSoft, fontSize: 10.5),
+                  style: TextStyle(
+                    color: colorScheme.onSurfaceVariant,
+                    fontSize: 10.5,
+                  ),
                 ),
               ],
             ),
