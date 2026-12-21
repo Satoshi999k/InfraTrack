@@ -9,17 +9,46 @@ const unavailableResponse = {
   },
 };
 
-function getMobileAppUpdate(release) {
+async function getMobileAppUpdate(release, fetchImpl, signal) {
   if (!release || typeof release !== "object") return null;
 
   const tagName = release.tag_name;
   const match =
     typeof tagName === "string"
-      ? /^v?(\d+\.\d+\.\d+)\+(\d+)$/.exec(tagName.trim())
+      ? /^v?(\d+\.\d+\.\d+)(?:\+(\d+))?$/.exec(tagName.trim())
       : null;
   if (!match) return null;
 
-  const buildNumber = Number(match[2]);
+  let rawBuildNumber = match[2];
+  if (!rawBuildNumber) {
+    const pubspecUrl = new URL(
+      `${encodeURIComponent(tagName.trim())}/infratrack_mobile/pubspec.yaml`,
+      "https://raw.githubusercontent.com/Satoshi999k/InfraTrack/",
+    );
+    const pubspecResponse = await fetchImpl(pubspecUrl, {
+      headers: {
+        Accept: "text/plain",
+        "User-Agent": "InfraTrack-Mobile-App-Update",
+      },
+      signal,
+    });
+    if (!pubspecResponse.ok) {
+      console.error(
+        `GitHub release pubspec lookup returned HTTP ${pubspecResponse.status}.`,
+      );
+      return null;
+    }
+
+    const pubspec = await pubspecResponse.text();
+    const versionLine =
+      typeof pubspec === "string"
+        ? /^version:\s*['"]?(\d+\.\d+\.\d+)\+(\d+)['"]?\s*$/m.exec(pubspec)
+        : null;
+    if (!versionLine || versionLine[1] !== match[1]) return null;
+    rawBuildNumber = versionLine[2];
+  }
+
+  const buildNumber = Number(rawBuildNumber);
   if (!Number.isSafeInteger(buildNumber) || buildNumber < 1) return null;
 
   const assets = Array.isArray(release.assets) ? release.assets : [];
@@ -101,7 +130,7 @@ export function createMobileAppUpdateFetcher({
         }
       } else {
         const release = await response.json();
-        const update = getMobileAppUpdate(release);
+        const update = await getMobileAppUpdate(release, fetchImpl, controller.signal);
         if (update) responseBody = { status: 200, body: update };
       }
     } catch (error) {

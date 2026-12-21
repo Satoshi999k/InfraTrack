@@ -306,7 +306,7 @@ To publish an update:
 
 1. Increment both the version and build number in `infratrack_mobile/pubspec.yaml` (for example, `1.0.1+2` to `1.0.2+3`). Preserve the Android application ID and release signing key.
 2. Build the signed release APK. Upload the universal APK as `app-release.apk` to a new GitHub Release in this repository.
-3. Use a release tag that includes both version and build number, such as `v1.0.2+3`, and publish the release (not as a draft or prerelease). Add release notes if they should appear in the app.
+3. Use a version tag such as `v1.0.2` that matches the version name in the APK, and publish the release (not as a draft or prerelease). The API reads the build number from `infratrack_mobile/pubspec.yaml` at that tag, so the tag must point to the commit containing the version used to build the APK. Add release notes if they should appear in the app.
 
 The API's public `GET /api/mobile/app-update` endpoint reads the latest published release from GitHub; its first deployment enables this integration, and later releases need no API configuration changes. GitHub release checks are cached for up to five minutes. When an installed Android app is older, it displays a full-screen update page at startup. **Update now** opens the APK in the system browser; Android asks the resident to allow installation and confirm the update. **Later** continues to the app for the current session.
 

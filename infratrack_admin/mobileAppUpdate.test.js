@@ -57,9 +57,43 @@ test("maps the latest published GitHub release to mobile update metadata", async
   });
 });
 
+test("reads the build number from pubspec when a release tag contains only the version", async () => {
+  const requestedUrls = [];
+  const getResponse = createMobileAppUpdateFetcher({
+    fetchImpl: async (url) => {
+      const requestUrl = url.toString();
+      requestedUrls.push(requestUrl);
+      if (requestUrl.endsWith("/releases/latest")) {
+        return githubResponse({ ...release, tag_name: "v1.0.2" });
+      }
+      return {
+        ok: true,
+        status: 200,
+        text: async () => "name: infatrack\nversion: 1.0.2+3\n",
+      };
+    },
+  });
+
+  const result = await getResponse();
+
+  assert.deepEqual(requestedUrls, [
+    "https://api.github.com/repos/Satoshi999k/InfraTrack/releases/latest",
+    "https://raw.githubusercontent.com/Satoshi999k/InfraTrack/v1.0.2/infratrack_mobile/pubspec.yaml",
+  ]);
+  assert.deepEqual(result, {
+    status: 200,
+    body: {
+      version: "1.0.2",
+      buildNumber: 3,
+      apkUrl: release.assets[1].browser_download_url,
+      releaseNotes: "Improved reporting.",
+    },
+  });
+});
+
 test("returns unavailable when the release tag has no build number or APK", async () => {
   for (const invalidRelease of [
-    { ...release, tag_name: "v1.0.2" },
+    { ...release, tag_name: "v1.0.2-rc.1" },
     { ...release, assets: [release.assets[0]] },
   ]) {
     const getResponse = createMobileAppUpdateFetcher({

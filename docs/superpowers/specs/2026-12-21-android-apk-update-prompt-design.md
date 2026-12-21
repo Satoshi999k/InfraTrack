@@ -22,8 +22,9 @@ release is available and open its download link from the app.
   or APK-upload interface.
 - The GitHub repository must be public so the API can read its release
   metadata without credentials.
-- Each release tag must include the Android build number in the form
-  `vMAJOR.MINOR.PATCH+BUILD`, such as `v1.0.2+3`.
+- Each release tag must match the release version in the form
+  `vMAJOR.MINOR.PATCH`, such as `v1.0.2`; the matching tagged
+  `infratrack_mobile/pubspec.yaml` provides the Android build number.
 - The release must include a public GitHub APK asset named `app-release.apk`.
 - Preserve the Android application ID and release signing key, and increment
   the build number for each release.
@@ -45,9 +46,10 @@ release is available and open its download link from the app.
 
 - `GET /api/mobile/app-update` reads
   `https://api.github.com/repos/Satoshi999k/InfraTrack/releases/latest`.
-- Parse `vMAJOR.MINOR.PATCH+BUILD` from `tag_name`, select the
-  `app-release.apk` asset, and return the existing update metadata shape:
-  version, build number, APK URL, and release notes.
+- Parse the stable version from `tag_name`, fetch the tagged
+  `infratrack_mobile/pubspec.yaml`, and require its version name to match the
+  release tag. Select the `app-release.apk` asset and return the existing
+  update metadata shape: version, build number, APK URL, and release notes.
 - Cache successful and unavailable lookups for five minutes; concurrent
   requests share one GitHub fetch.
 - On Android startup, the app checks update metadata in the background. When
@@ -65,7 +67,7 @@ release is available and open its download link from the app.
 
 - Use the existing Node.js `fetch`, Flutter dependencies, and API route; add no
   dependencies or release secrets.
-- Validate the tag, build number, and HTTPS GitHub asset URL before returning
-  update metadata.
+- Validate the tag, matching tagged pubspec version/build, and HTTPS GitHub
+  asset URL before returning update metadata.
 - Test GitHub response mapping, cache behavior, invalid/missing release assets,
   full-screen layout, prompt dismissal, and non-blocking startup.
