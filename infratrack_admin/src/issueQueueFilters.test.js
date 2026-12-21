@@ -30,28 +30,24 @@ function getStyles(selector, viewportWidth) {
   return styles;
 }
 
-test("issue queue status filters wrap instead of clipping at narrow container widths", () => {
+test("issue queue status filters stay on one row at every viewport width", () => {
   for (const viewportWidth of [390, 580, 1024]) {
     const filterStyles = getStyles(".queue-filters", viewportWidth);
 
     assert.equal(filterStyles.display, "flex");
-    assert.equal(filterStyles["flex-wrap"], "wrap");
-    assert.equal(filterStyles["overflow-x"], "visible");
-    assert.equal(filterStyles["overflow-y"], "visible");
-    assert.equal(filterStyles["min-width"], "0");
+    assert.equal(filterStyles["flex-wrap"], "nowrap");
+    assert.equal(filterStyles.flex, "0 0 auto");
+    assert.equal(filterStyles["overflow-x"], "auto");
+    assert.equal(filterStyles["overflow-y"], "hidden");
     assert.equal(filterStyles["max-width"], "100%");
-    assert.equal(
-      getStyles(".queue-filters .filter", viewportWidth).flex,
-      "0 0 auto",
-    );
   }
 
   assert.equal(getStyles(".queue-filters", 390).width, "100%");
 });
 
-test("issue queue filters never hide clipped status pills behind a scrollbar", () => {
-  assert.equal(
-    getStyles(".queue-filters::-webkit-scrollbar", 1024).display,
-    undefined,
-  );
+test("issue queue status pills do not shrink and truncate their labels", () => {
+  const filter = getStyles(".queue-filters .filter", 390);
+
+  assert.equal(filter.flex, "0 0 auto");
+  assert.equal(filter["white-space"], "nowrap");
 });

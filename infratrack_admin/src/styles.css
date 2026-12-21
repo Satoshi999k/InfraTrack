@@ -1946,13 +1946,12 @@ a:focus-visible,
 }
 .queue-filters {
   display: flex;
-  flex: 0 1 auto;
-  min-width: 0;
-  flex-wrap: wrap;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
   gap: 6px;
   max-width: 100%;
-  overflow-x: visible;
-  overflow-y: visible;
+  overflow-x: auto;
+  overflow-y: hidden;
   margin: 0;
 }
 .queue-filters .filter {
