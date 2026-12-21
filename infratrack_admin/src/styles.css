@@ -1969,18 +1969,30 @@ a:focus-visible,
 .queue-selects {
   display: flex;
   flex: 1 1 auto;
+  min-width: 0;
   justify-content: flex-end;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-wrap: nowrap;
+  gap: 6px;
 }
 .queue-selects select {
+  min-width: 0;
+  flex: 1 1 0;
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 9px 28px 9px 11px;
+  padding: 9px 22px 9px 9px;
   background: #fff;
   color: var(--ink);
   font-size: calc((12px) * var(--appearance-text-scale, 1));
+}
+.queue-selects .queue-reset-button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.queue-selects .secondary-button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding-inline: 10px;
 }
 .queue-selects select:focus-visible,
 .queue-reset-button:focus-visible,
@@ -1997,6 +2009,7 @@ a:focus-visible,
   font-weight: 700;
   padding: 8px 4px;
   cursor: pointer;
+  white-space: nowrap;
 }
 .queue-reset-button:hover {
   color: var(--navy);

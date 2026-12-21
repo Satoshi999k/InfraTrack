@@ -51,3 +51,17 @@ test("issue queue status pills do not shrink and truncate their labels", () => {
   assert.equal(filter.flex, "0 0 auto");
   assert.equal(filter["white-space"], "nowrap");
 });
+
+test("print report stays alongside the queue dropdowns on wide screens", () => {
+  const controls = getStyles(".queue-selects", 1280);
+  const select = getStyles(".queue-selects select", 1280);
+  const printButton = getStyles(".queue-selects .secondary-button", 1280);
+
+  assert.equal(controls["flex-wrap"], "nowrap");
+  assert.equal(controls.gap, "6px");
+  assert.equal(controls["min-width"], "0");
+  assert.equal(select.flex, "1 1 0");
+  assert.equal(select["min-width"], "0");
+  assert.equal(printButton.flex, "0 0 auto");
+  assert.equal(printButton["white-space"], "nowrap");
+});
