@@ -5320,7 +5320,7 @@ tbody tr:last-child td {
 }
 .advisory-engagement-body {
   overflow-y: auto;
-  padding: 0 24px 24px;
+  padding: 14px 24px 24px;
 }
 .advisory-post-preview {
   padding-bottom: 15px;
@@ -5435,7 +5435,7 @@ tbody tr:last-child td {
 }
 .advisory-comment-replies {
   margin: 0 0 8px 34px;
-  padding-left: 18px;
+  padding-left: 12px;
   border-left: 2px solid var(--line);
 }
 .advisory-engagement-comment.is-reply {
@@ -12034,7 +12034,7 @@ tbody tr:last-child td {
   }
 
   .advisory-engagement-body {
-    padding: 0 18px 18px;
+    padding: 14px 18px 18px;
   }
 
   .advisory-reply-composer {

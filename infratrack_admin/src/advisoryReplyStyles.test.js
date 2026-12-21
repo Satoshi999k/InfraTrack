@@ -10,6 +10,7 @@ const stylesheet = postcss.parse(
 function getStyles(selector) {
   const styles = {};
   stylesheet.walkRules((rule) => {
+    if (rule.parent.type !== "root") return;
     if (!rule.selectors?.includes(selector)) return;
     rule.walkDecls((declaration) => {
       styles[declaration.prop] = declaration.value;
@@ -18,8 +19,8 @@ function getStyles(selector) {
   return styles;
 }
 
-test("advisory reply divider has clear space before the reply avatar", () => {
-  const replies = getStyles(".advisory-comment-replies");
+test("advisory header divider has clear space before the author icon", () => {
+  const body = getStyles(".advisory-engagement-body");
 
-  assert.equal(replies["padding-left"], "18px");
+  assert.equal(body.padding, "14px 24px 24px");
 });
