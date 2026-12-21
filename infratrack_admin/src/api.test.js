@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { apiFetch } from "./api.js";
+import { API_BASE, apiFetch } from "./api.js";
 
 function createStorage(values = {}) {
   const storage = new Map(Object.entries(values));
@@ -10,6 +10,10 @@ function createStorage(values = {}) {
     },
   };
 }
+
+test("production admin API defaults to the deployed backend", () => {
+  assert.equal(API_BASE, "https://infratrack-3a8u.onrender.com/api");
+});
 
 test("authenticated API requests announce expired sessions on 401 responses", async () => {
   const originalFetch = globalThis.fetch;

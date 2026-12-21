@@ -232,7 +232,7 @@ The API reads environment variables from `infratrack_admin/.env`. Start from [`i
 | `DB_PASSWORD` | MySQL password | Empty in the template; configure for your environment |
 | `DB_NAME` | Application database name | `infratrack` |
 | `DB_SSL` | Enable TLS for the MySQL connection | `false` locally; enable for a managed database when required |
-| `VITE_API_URL` | Optional admin frontend API URL | Development defaults to `http://localhost:3001/api`; production defaults to same-origin `/api` |
+| `VITE_API_URL` | Optional admin frontend API URL | Development defaults to `http://localhost:3001/api`; production defaults to `https://infratrack-3a8u.onrender.com/api` |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name for durable advisory media | Optional |
 | `CLOUDINARY_UPLOAD_PRESET` | Cloudinary upload preset | Optional; configure durable storage for serverless deployments |
 | `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Server-side signed Cloudinary upload fallback | Optional; keep the secret server-side |

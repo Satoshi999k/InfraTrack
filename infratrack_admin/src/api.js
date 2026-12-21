@@ -1,11 +1,12 @@
 const apiEnv = typeof import.meta !== "undefined" && import.meta.env ? import.meta.env : {};
 const configuredApiUrl = apiEnv.VITE_API_URL?.trim();
+const productionApiUrl = "https://infratrack-3a8u.onrender.com/api";
 const isLocalApiUrl = /^https?:\/\/(?:localhost|127(?:\.\d{1,3}){3}|\[::1\])(?::\d+)?(?:\/|$)/i.test(
 	configuredApiUrl || "",
 );
 export const API_BASE =
 	(configuredApiUrl && (apiEnv.DEV || !isLocalApiUrl) ? configuredApiUrl : "") ||
-	(apiEnv.DEV ? "http://localhost:3001/api" : "/api");
+	(apiEnv.DEV ? "http://localhost:3001/api" : productionApiUrl);
 
 export const SESSION_EXPIRED_EVENT = "infratrack:session-expired";
 
