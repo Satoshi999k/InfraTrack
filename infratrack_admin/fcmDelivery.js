@@ -10,10 +10,6 @@ export function splitFcmTokens(tokens) {
 export function createAndroidPushMessage(tokens, data) {
   return {
     tokens,
-    notification: {
-      title: data.title,
-      body: data.message,
-    },
     data,
     android: { priority: "high" },
   };
