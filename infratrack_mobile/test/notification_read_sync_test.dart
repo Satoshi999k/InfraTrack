@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:infatrack/api_service.dart';
 import 'package:infatrack/main.dart';
+import 'package:infatrack/push_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'infra_localized_test_app.dart';
@@ -304,6 +305,101 @@ void main() {
       expect(advisoryRequests, greaterThan(initialAdvisoryRequests));
       expect(find.text('Road maintenance tonight'), findsOneWidget);
       expect(find.text('City advisories'), findsOneWidget);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      ApiService.httpClientFactory = originalClientFactory;
+      await ApiService.signOutForExpiredSession();
+    }
+  });
+
+  testWidgets('tapping an advisory push opens its detail page directly', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final originalClientFactory = ApiService.httpClientFactory;
+    var markedRead = false;
+    final requestedSocialAdvisoryIds = <String>[];
+    ApiService.httpClientFactory = () => MockClient((request) async {
+      if (request.url.path.endsWith('/mobile/auth/login')) {
+        return http.Response(
+          jsonEncode({
+            'token': 'advisory-push-test-token',
+            'user': {'id': 42, 'name': 'Test Resident', 'role': 'resident'},
+          }),
+          200,
+        );
+      }
+      if (request.url.path.endsWith('/mobile/notifications/17/read')) {
+        markedRead = true;
+        return http.Response(jsonEncode({'ok': true}), 200);
+      }
+      if (request.url.path.endsWith('/mobile/advisories/88/social')) {
+        requestedSocialAdvisoryIds.add('88');
+        return http.Response(
+          jsonEncode({
+            'advisory': {
+              'id': 88,
+              'type': 'maint',
+              'title': 'Road maintenance tonight',
+              'message': 'Roads will be closed from 8 PM to midnight.',
+              'audience': 'All barangays',
+              'created_at': '2026-10-24T10:00:00.000Z',
+            },
+            'reaction_count': 0,
+            'user_has_reacted': false,
+            'comments': [],
+          }),
+          200,
+        );
+      }
+      if (request.url.path.endsWith('/mobile/advisories')) {
+        return http.Response(
+          jsonEncode({
+            'advisories': [
+              {
+                'id': 88,
+                'type': 'maint',
+                'title': 'Road maintenance tonight',
+                'message': 'Roads will be closed from 8 PM to midnight.',
+                'audience': 'All barangays',
+                'created_at': '2026-10-24T10:00:00.000Z',
+              },
+            ],
+          }),
+          200,
+        );
+      }
+      if (request.url.path.endsWith('/mobile/issues')) {
+        return http.Response(jsonEncode({'issues': []}), 200);
+      }
+      if (request.url.path.endsWith('/mobile/reports')) {
+        return http.Response(jsonEncode({'reports': []}), 200);
+      }
+      if (request.url.path.endsWith('/mobile/overview')) {
+        return http.Response(jsonEncode({'overview': {}}), 200);
+      }
+      if (request.url.path.endsWith('/mobile/notifications')) {
+        return http.Response(jsonEncode({'notifications': []}), 200);
+      }
+      return http.Response('Not found', 404);
+    });
+
+    try {
+      await ApiService.login('resident@example.test', 'test-password');
+      await tester.pumpWidget(infraLocalizedTestApp(home: const MainShell()));
+      await tester.pumpAndSettle();
+
+      final onNotificationTap = PushNotifications.instance.onNotificationTap;
+      expect(onNotificationTap, isNotNull);
+      onNotificationTap!({'notificationId': '17', 'advisoryId': '88'});
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(markedRead, isTrue);
+      expect(requestedSocialAdvisoryIds, ['88']);
+      expect(find.byType(AdvisoryDetailsPage), findsOneWidget);
+      expect(find.text('Road maintenance tonight'), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
     } finally {
       await tester.pumpWidget(const SizedBox.shrink());
       ApiService.httpClientFactory = originalClientFactory;

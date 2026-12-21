@@ -2552,6 +2552,48 @@ class _MainShellState extends State<MainShell> {
     unawaited(_refreshPage(3));
   }
 
+  Future<void> _openAdvisoryFromNotification(String advisoryId) async {
+    try {
+      final advisories = await ApiService.advisories();
+      Map<String, dynamic>? targetAdvisory;
+      for (final advisory in advisories) {
+        if (advisory['id']?.toString() == advisoryId) {
+          targetAdvisory = advisory;
+          break;
+        }
+      }
+
+      if (!mounted) return;
+      if (targetAdvisory == null) {
+        openNewsTab();
+        showInfraNotice(
+          context,
+          'This city advisory is no longer available.',
+          kind: InfraNoticeKind.info,
+        );
+        return;
+      }
+
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => AdvisoryDetailsPage(advisory: targetAdvisory!),
+        ),
+      );
+    } catch (error, stackTrace) {
+      debugPrint(
+        'Could not open the city advisory from a notification: $error',
+      );
+      debugPrintStack(stackTrace: stackTrace);
+      if (!mounted) return;
+      openNewsTab();
+      showInfraNotice(
+        context,
+        'Could not open the city advisory. Showing News instead.',
+        kind: InfraNoticeKind.error,
+      );
+    }
+  }
+
   void _handlePushNotification(Map<String, dynamic> data) {
     final notificationId = int.tryParse(
       data['notificationId']?.toString() ?? '',
@@ -2569,8 +2611,9 @@ class _MainShellState extends State<MainShell> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (data['advisoryId'] != null) {
-        openNewsTab();
+      final advisoryId = int.tryParse(data['advisoryId']?.toString() ?? '');
+      if (advisoryId != null) {
+        unawaited(_openAdvisoryFromNotification(advisoryId.toString()));
         return;
       }
       Navigator.of(context).push(
