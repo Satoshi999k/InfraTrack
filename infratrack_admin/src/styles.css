@@ -6525,8 +6525,10 @@ tbody tr:last-child td {
     width: 100%;
   }
   .queue-filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
+    width: 100%;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    overflow-y: visible;
   }
   .queue-filters .filter {
     justify-content: center;

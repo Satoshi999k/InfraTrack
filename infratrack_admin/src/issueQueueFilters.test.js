@@ -30,29 +30,34 @@ function getStyles(selector, viewportWidth) {
   return styles;
 }
 
-test("issue queue status filters remain in one horizontally scrollable row", () => {
-  for (const viewportWidth of [390, 1024]) {
-    const filterStyles = getStyles(".queue-filters", viewportWidth);
+test("issue queue status filters wrap on narrow screens so every status is visible", () => {
+  const mobileStyles = getStyles(".queue-filters", 390);
 
-    assert.equal(filterStyles.display, "flex");
-    assert.equal(filterStyles["flex-wrap"], "nowrap");
-    assert.equal(filterStyles["overflow-x"], "auto");
-    assert.equal(filterStyles["max-width"], "100%");
-  }
-
+  assert.equal(mobileStyles.display, "flex");
+  assert.equal(mobileStyles["flex-wrap"], "wrap");
+  assert.equal(mobileStyles["overflow-x"], "visible");
+  assert.equal(mobileStyles["overflow-y"], "visible");
+  assert.equal(mobileStyles.width, "100%");
+  assert.equal(mobileStyles["max-width"], "100%");
   assert.equal(getStyles(".queue-filters .filter", 390).flex, "0 0 auto");
 });
 
+test("issue queue status filters remain horizontally scrollable on wide screens", () => {
+  const desktopStyles = getStyles(".queue-filters", 1024);
+
+  assert.equal(desktopStyles.display, "flex");
+  assert.equal(desktopStyles["flex-wrap"], "nowrap");
+  assert.equal(desktopStyles["overflow-x"], "auto");
+  assert.equal(desktopStyles["max-width"], "100%");
+});
+
 test("issue queue status filters hide the scrollbar without losing scrolling", () => {
-  for (const viewportWidth of [390, 1024]) {
-    const filterStyles = getStyles(".queue-filters", viewportWidth);
+  const filterStyles = getStyles(".queue-filters", 1024);
 
-    assert.equal(filterStyles["overflow-x"], "auto");
-    assert.equal(filterStyles["scrollbar-width"], "none");
-  }
-
+  assert.equal(filterStyles["overflow-x"], "auto");
+  assert.equal(filterStyles["scrollbar-width"], "none");
   assert.equal(
-    getStyles(".queue-filters::-webkit-scrollbar", 390).display,
+    getStyles(".queue-filters::-webkit-scrollbar", 1024).display,
     "none",
   );
 });
