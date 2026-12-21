@@ -49,9 +49,10 @@ function releaseNotesFromAtomEntry(entry) {
     .trim();
 }
 
-function releaseFromAtomFeed(feed) {
-  if (typeof feed !== "string") return null;
+function releasesFromAtomFeed(feed) {
+  if (typeof feed !== "string") return [];
 
+  const releases = [];
   for (const [, entry] of feed.matchAll(
     /<entry\b[^>]*>([\s\S]*?)<\/entry>/gi,
   )) {
@@ -84,7 +85,7 @@ function releaseFromAtomFeed(feed) {
     }
     if (!/^v?\d+\.\d+\.\d+(?:\+\d+)?$/.test(tagName)) continue;
 
-    return {
+    releases.push({
       tag_name: tagName,
       body: releaseNotesFromAtomEntry(entry),
       assets: [
@@ -96,10 +97,10 @@ function releaseFromAtomFeed(feed) {
           ).href,
         },
       ],
-    };
+    });
   }
 
-  return null;
+  return releases;
 }
 
 async function getMobileAppUpdate(release, fetchImpl, signal) {
@@ -200,25 +201,28 @@ async function getMobileAppUpdateFromReleaseFeed(fetchImpl, signal) {
     return null;
   }
 
-  const release = releaseFromAtomFeed(await response.text());
-  if (!release) return null;
+  const releases = releasesFromAtomFeed(await response.text());
+  for (const release of releases) {
+    const update = await getMobileAppUpdate(release, fetchImpl, signal);
+    if (!update) continue;
 
-  const update = await getMobileAppUpdate(release, fetchImpl, signal);
-  if (!update) return null;
+    const assetResponse = await fetchImpl(update.apkUrl, {
+      method: "HEAD",
+      headers: { "User-Agent": "InfraTrack-Mobile-App-Update" },
+      signal,
+    });
+    if (assetResponse.status === 404) continue;
+    if (!assetResponse.ok) {
+      console.error(
+        `GitHub release APK lookup returned HTTP ${assetResponse.status}.`,
+      );
+      return null;
+    }
 
-  const assetResponse = await fetchImpl(update.apkUrl, {
-    method: "HEAD",
-    headers: { "User-Agent": "InfraTrack-Mobile-App-Update" },
-    signal,
-  });
-  if (!assetResponse.ok) {
-    console.error(
-      `GitHub release APK lookup returned HTTP ${assetResponse.status}.`,
-    );
-    return null;
+    return update;
   }
 
-  return update;
+  return null;
 }
 
 export function createMobileAppUpdateFetcher({
@@ -251,26 +255,29 @@ export function createMobileAppUpdateFetcher({
         signal: controller.signal,
       });
 
+      let update = null;
       if (!response.ok) {
         if (response.status !== 404) {
           console.error(
             `GitHub release lookup returned HTTP ${response.status}.`,
           );
-          const update = await getMobileAppUpdateFromReleaseFeed(
-            fetchImpl,
-            controller.signal,
-          );
-          if (update) responseBody = { status: 200, body: update };
         }
       } else {
         const release = await response.json();
-        const update = await getMobileAppUpdate(
+        update = await getMobileAppUpdate(
           release,
           fetchImpl,
           controller.signal,
         );
-        if (update) responseBody = { status: 200, body: update };
       }
+
+      if (!update) {
+        update = await getMobileAppUpdateFromReleaseFeed(
+          fetchImpl,
+          controller.signal,
+        );
+      }
+      if (update) responseBody = { status: 200, body: update };
     } catch (error) {
       console.error("Could not retrieve the latest InfraTrack release.", error);
     } finally {

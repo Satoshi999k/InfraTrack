@@ -97,7 +97,19 @@ test("returns unavailable when the release tag has no build number or APK", asyn
     { ...release, assets: [release.assets[0]] },
   ]) {
     const getResponse = createMobileAppUpdateFetcher({
-      fetchImpl: async () => githubResponse(invalidRelease),
+      fetchImpl: async (url) => {
+        if (
+          url.toString() ===
+          "https://api.github.com/repos/Satoshi999k/InfraTrack/releases/latest"
+        ) {
+          return githubResponse(invalidRelease);
+        }
+        return {
+          ok: true,
+          status: 200,
+          text: async () => '<feed xmlns="http://www.w3.org/2005/Atom"></feed>',
+        };
+      },
     });
 
     assert.equal((await getResponse()).status, 503);
@@ -127,17 +139,29 @@ test("caches unavailable GitHub results for five minutes", async () => {
   let currentTime = 1_000;
   const getResponse = createMobileAppUpdateFetcher({
     now: () => currentTime,
-    fetchImpl: async () => {
+    fetchImpl: async (url) => {
       fetchCount++;
-      return { ok: false, status: 404 };
+      if (
+        url.toString() ===
+        "https://api.github.com/repos/Satoshi999k/InfraTrack/releases/latest"
+      ) {
+        return { ok: false, status: 404 };
+      }
+      return {
+        ok: true,
+        status: 200,
+        text: async () => '<feed xmlns="http://www.w3.org/2005/Atom"></feed>',
+      };
     },
   });
 
   await getResponse();
+  const requestCountAfterFirstLookup = fetchCount;
   currentTime += 60_000;
   await getResponse();
 
-  assert.equal(fetchCount, 1);
+  assert.equal(requestCountAfterFirstLookup, 2);
+  assert.equal(fetchCount, requestCountAfterFirstLookup);
 });
 
 test("returns unavailable when GitHub cannot be reached", async () => {
@@ -170,12 +194,16 @@ test("falls back to the public release feed when GitHub's API is rate-limited", 
   const feed = `<?xml version="1.0" encoding="UTF-8"?>
     <feed xmlns="http://www.w3.org/2005/Atom">
       <entry>
+        <link href="https://github.com/Satoshi999k/InfraTrack/releases/tag/v1.0.5"/>
+        <content type="html">&lt;p&gt;Refactor code structure&lt;/p&gt;</content>
+      </entry>
+      <entry>
         <link href="https://github.com/Satoshi999k/InfraTrack/releases/tag/v1.0.4-rc.1"/>
         <content type="html">&lt;p&gt;Preview&lt;/p&gt;</content>
       </entry>
       <entry>
-        <link href="https://github.com/Satoshi999k/InfraTrack/releases/tag/v1.0.3"/>
-        <content type="html">&lt;h2&gt;What&#39;s new&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Update prompts now work.&lt;/li&gt;&lt;/ul&gt;</content>
+        <link href="https://github.com/Satoshi999k/InfraTrack/releases/tag/v1.0.4"/>
+        <content type="html">&lt;h2&gt;What&#39;s new&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Updated mobile app.&lt;/li&gt;&lt;/ul&gt;</content>
       </entry>
     </feed>`;
   const getResponse = createMobileAppUpdateFetcher({
@@ -197,17 +225,27 @@ test("falls back to the public release feed when GitHub's API is rate-limited", 
       }
       if (
         requestUrl ===
-        "https://raw.githubusercontent.com/Satoshi999k/InfraTrack/v1.0.3/infratrack_mobile/pubspec.yaml"
+        "https://raw.githubusercontent.com/Satoshi999k/InfraTrack/v1.0.5/infratrack_mobile/pubspec.yaml"
       ) {
         return {
           ok: true,
           status: 200,
-          text: async () => "name: infatrack\nversion: 1.0.3+4\n",
+          text: async () => "name: infatrack\nversion: 1.0.4+5\n",
         };
       }
       if (
         requestUrl ===
-          "https://github.com/Satoshi999k/InfraTrack/releases/download/v1.0.3/app-release.apk" &&
+        "https://raw.githubusercontent.com/Satoshi999k/InfraTrack/v1.0.4/infratrack_mobile/pubspec.yaml"
+      ) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () => "name: infatrack\nversion: 1.0.4+5\n",
+        };
+      }
+      if (
+        requestUrl ===
+          "https://github.com/Satoshi999k/InfraTrack/releases/download/v1.0.4/app-release.apk" &&
         method === "HEAD"
       ) {
         return { ok: true, status: 200 };
@@ -233,24 +271,82 @@ test("falls back to the public release feed when GitHub's API is rate-limited", 
     ],
     ["https://github.com/Satoshi999k/InfraTrack/releases.atom", "GET"],
     [
-      "https://raw.githubusercontent.com/Satoshi999k/InfraTrack/v1.0.3/infratrack_mobile/pubspec.yaml",
+      "https://raw.githubusercontent.com/Satoshi999k/InfraTrack/v1.0.5/infratrack_mobile/pubspec.yaml",
       "GET",
     ],
     [
-      "https://github.com/Satoshi999k/InfraTrack/releases/download/v1.0.3/app-release.apk",
+      "https://raw.githubusercontent.com/Satoshi999k/InfraTrack/v1.0.4/infratrack_mobile/pubspec.yaml",
+      "GET",
+    ],
+    [
+      "https://github.com/Satoshi999k/InfraTrack/releases/download/v1.0.4/app-release.apk",
       "HEAD",
     ],
   ]);
   assert.deepEqual(result, {
     status: 200,
     body: {
-      version: "1.0.3",
-      buildNumber: 4,
+      version: "1.0.4",
+      buildNumber: 5,
       apkUrl:
-        "https://github.com/Satoshi999k/InfraTrack/releases/download/v1.0.3/app-release.apk",
-      releaseNotes: "What's new\n- Update prompts now work.",
+        "https://github.com/Satoshi999k/InfraTrack/releases/download/v1.0.4/app-release.apk",
+      releaseNotes: "What's new\n- Updated mobile app.",
     },
   });
   assert.equal(loggedErrors.length, 1);
   assert.match(loggedErrors[0][0], /HTTP 403/);
+});
+
+test("falls back to the feed when the API's latest release has no compatible APK", async () => {
+  const feed = `<feed xmlns="http://www.w3.org/2005/Atom">
+    <entry>
+      <link href="https://github.com/Satoshi999k/InfraTrack/releases/tag/v1.0.4"/>
+      <content type="html">&lt;p&gt;Updated mobile app.&lt;/p&gt;</content>
+    </entry>
+  </feed>`;
+  const getResponse = createMobileAppUpdateFetcher({
+    fetchImpl: async (url, options = {}) => {
+      const requestUrl = url.toString();
+      if (
+        requestUrl ===
+        "https://api.github.com/repos/Satoshi999k/InfraTrack/releases/latest"
+      ) {
+        return githubResponse({ ...release, tag_name: "v1.0.5+6", assets: [] });
+      }
+      if (
+        requestUrl === "https://github.com/Satoshi999k/InfraTrack/releases.atom"
+      ) {
+        return { ok: true, status: 200, text: async () => feed };
+      }
+      if (
+        requestUrl ===
+        "https://raw.githubusercontent.com/Satoshi999k/InfraTrack/v1.0.4/infratrack_mobile/pubspec.yaml"
+      ) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () => "name: infatrack\nversion: 1.0.4+5\n",
+        };
+      }
+      if (
+        requestUrl ===
+          "https://github.com/Satoshi999k/InfraTrack/releases/download/v1.0.4/app-release.apk" &&
+        options.method === "HEAD"
+      ) {
+        return { ok: true, status: 200 };
+      }
+      throw new Error(`Unexpected release lookup request: ${requestUrl}`);
+    },
+  });
+
+  assert.deepEqual(await getResponse(), {
+    status: 200,
+    body: {
+      version: "1.0.4",
+      buildNumber: 5,
+      apkUrl:
+        "https://github.com/Satoshi999k/InfraTrack/releases/download/v1.0.4/app-release.apk",
+      releaseNotes: "Updated mobile app.",
+    },
+  });
 });
