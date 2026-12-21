@@ -1,5 +1,7 @@
 const githubLatestReleaseUrl =
   "https://api.github.com/repos/Satoshi999k/InfraTrack/releases/latest";
+const githubReleaseFeedUrl =
+  "https://github.com/Satoshi999k/InfraTrack/releases.atom";
 const githubRequestTimeoutMs = 3_000;
 const cacheDurationMs = 5 * 60 * 1_000;
 const unavailableResponse = {
@@ -8,6 +10,97 @@ const unavailableResponse = {
     error: "No compatible published Android APK release is available.",
   },
 };
+
+function decodeXmlEntities(value) {
+  const namedEntities = {
+    amp: "&",
+    apos: "'",
+    gt: ">",
+    lt: "<",
+    quot: '"',
+  };
+  return value.replace(
+    /&(#x[0-9a-f]+|#\d+|amp|apos|gt|lt|quot);/gi,
+    (entity, value) => {
+      if (value[0] !== "#") {
+        return namedEntities[value.toLowerCase()] ?? entity;
+      }
+
+      const codePoint =
+        value[1].toLowerCase() === "x"
+          ? Number.parseInt(value.slice(2), 16)
+          : Number.parseInt(value.slice(1), 10);
+      return codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : entity;
+    },
+  );
+}
+
+function releaseNotesFromAtomEntry(entry) {
+  const content = /<content\b[^>]*>([\s\S]*?)<\/content>/i.exec(entry);
+  if (!content) return "";
+
+  return decodeXmlEntities(content[1])
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<li\b[^>]*>/gi, "- ")
+    .replace(/<\/li>/gi, "\n")
+    .replace(/<\/(?:h[1-6]|p|div|ul|ol)>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function releaseFromAtomFeed(feed) {
+  if (typeof feed !== "string") return null;
+
+  for (const [, entry] of feed.matchAll(
+    /<entry\b[^>]*>([\s\S]*?)<\/entry>/gi,
+  )) {
+    const link = /<link\b[^>]*\bhref=(["'])(.*?)\1/i.exec(entry);
+    if (!link) continue;
+
+    let releaseUrl;
+    try {
+      releaseUrl = new URL(decodeXmlEntities(link[2]));
+    } catch (error) {
+      if (error instanceof TypeError) continue;
+      throw error;
+    }
+
+    const tagPrefix = "/Satoshi999k/InfraTrack/releases/tag/";
+    if (
+      releaseUrl.protocol !== "https:" ||
+      releaseUrl.hostname !== "github.com" ||
+      !releaseUrl.pathname.startsWith(tagPrefix)
+    ) {
+      continue;
+    }
+
+    let tagName;
+    try {
+      tagName = decodeURIComponent(releaseUrl.pathname.slice(tagPrefix.length));
+    } catch (error) {
+      if (error instanceof URIError) continue;
+      throw error;
+    }
+    if (!/^v?\d+\.\d+\.\d+(?:\+\d+)?$/.test(tagName)) continue;
+
+    return {
+      tag_name: tagName,
+      body: releaseNotesFromAtomEntry(entry),
+      assets: [
+        {
+          name: "app-release.apk",
+          browser_download_url: new URL(
+            `${encodeURIComponent(tagName)}/app-release.apk`,
+            "https://github.com/Satoshi999k/InfraTrack/releases/download/",
+          ).href,
+        },
+      ],
+    };
+  }
+
+  return null;
+}
 
 async function getMobileAppUpdate(release, fetchImpl, signal) {
   if (!release || typeof release !== "object") return null;
@@ -92,6 +185,42 @@ async function getMobileAppUpdate(release, fetchImpl, signal) {
   };
 }
 
+async function getMobileAppUpdateFromReleaseFeed(fetchImpl, signal) {
+  const response = await fetchImpl(githubReleaseFeedUrl, {
+    headers: {
+      Accept: "application/atom+xml",
+      "User-Agent": "InfraTrack-Mobile-App-Update",
+    },
+    signal,
+  });
+  if (!response.ok) {
+    console.error(
+      `GitHub release feed lookup returned HTTP ${response.status}.`,
+    );
+    return null;
+  }
+
+  const release = releaseFromAtomFeed(await response.text());
+  if (!release) return null;
+
+  const update = await getMobileAppUpdate(release, fetchImpl, signal);
+  if (!update) return null;
+
+  const assetResponse = await fetchImpl(update.apkUrl, {
+    method: "HEAD",
+    headers: { "User-Agent": "InfraTrack-Mobile-App-Update" },
+    signal,
+  });
+  if (!assetResponse.ok) {
+    console.error(
+      `GitHub release APK lookup returned HTTP ${assetResponse.status}.`,
+    );
+    return null;
+  }
+
+  return update;
+}
+
 export function createMobileAppUpdateFetcher({
   fetchImpl = globalThis.fetch,
   now = Date.now,
@@ -127,10 +256,19 @@ export function createMobileAppUpdateFetcher({
           console.error(
             `GitHub release lookup returned HTTP ${response.status}.`,
           );
+          const update = await getMobileAppUpdateFromReleaseFeed(
+            fetchImpl,
+            controller.signal,
+          );
+          if (update) responseBody = { status: 200, body: update };
         }
       } else {
         const release = await response.json();
-        const update = await getMobileAppUpdate(release, fetchImpl, controller.signal);
+        const update = await getMobileAppUpdate(
+          release,
+          fetchImpl,
+          controller.signal,
+        );
         if (update) responseBody = { status: 200, body: update };
       }
     } catch (error) {

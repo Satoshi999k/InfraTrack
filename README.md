@@ -300,7 +300,7 @@ The Android APK is generated under `infratrack_mobile/build/app/outputs/flutter-
 
 #### Android APK update prompts
 
-InfraTrack checks for a newer Android release when the app starts. The API reads the latest published stable release from this public GitHub repository and caches the result briefly; publishing a release does not require changing API environment variables or redeploying the API.
+InfraTrack checks for a newer Android release when the app starts. The API reads the latest published stable release from this public GitHub repository and caches the result briefly. If GitHub's REST API is rate-limited, it falls back to the public releases Atom feed. Publishing a release does not require changing API environment variables or redeploying the API after this updater code is deployed.
 
 To publish an update:
 
@@ -308,7 +308,7 @@ To publish an update:
 2. Build the signed release APK. Upload the universal APK as `app-release.apk` to a new GitHub Release in this repository.
 3. Use a version tag such as `v1.0.2` that matches the version name in the APK, and publish the release (not as a draft or prerelease). The API reads the build number from `infratrack_mobile/pubspec.yaml` at that tag, so the tag must point to the commit containing the version used to build the APK. Add release notes if they should appear in the app.
 
-The API's public `GET /api/mobile/app-update` endpoint reads the latest published release from GitHub; its first deployment enables this integration, and later releases need no API configuration changes. GitHub release checks are cached for up to five minutes. When an installed Android app is older, it displays a full-screen update page at startup. **Update now** opens the APK in the system browser; Android asks the resident to allow installation and confirm the update. **Later** continues to the app for the current session.
+The API's public `GET /api/mobile/app-update` endpoint reads the latest published release from GitHub, gets the build number from the tagged `pubspec.yaml`, and checks that the APK exists. It uses GitHub's REST API when available and falls back to the releases Atom feed if that API is rate-limited. Deploy the API when changing this updater code; later releases need no API configuration changes. Release checks are cached for up to five minutes. When an installed Android app is older, it displays a full-screen update page at startup. **Update now** opens the APK in the system browser; Android asks the resident to allow installation and confirm the update. **Later** continues to the app for the current session.
 
 ### Promotional website
 
@@ -326,7 +326,7 @@ npm run build
 - Set `DB_SSL=true` when required by the managed MySQL provider. Configure `TRUST_PROXY=true` only when the API is actually behind a trusted reverse proxy.
 - Configure persistent media storage before using uploads on ephemeral hosting. Configure EmailJS or Resend API variables for transactional email on Render; outbound SMTP is blocked there.
 - InfraTrack emails account-created and account-verified notices to residents, and sends monthly report summaries to active admin/LGU accounts after 8 a.m. on the last day of each month (Mati City time). Scheduled messages require the email provider to be configured and the API service to be running.
-- Android APK updates are discovered from published GitHub Releases. The API host must be able to reach `api.github.com`; no per-release update environment variables are required.
+- Android APK updates are discovered from published GitHub Releases. The API host must be able to reach `api.github.com`, `github.com`, and `raw.githubusercontent.com`; no per-release update environment variables are required.
 - Use HTTPS for deployed services. Android/iOS production builds should be built with the intended API URL and release signing configuration.
 - Deployment providers, secrets, domains, database instances, and account credentials are environment-specific and are not stored in this repository.
 

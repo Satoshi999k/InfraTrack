@@ -162,3 +162,95 @@ test("returns unavailable when GitHub cannot be reached", async () => {
   }
   assert.equal(loggedErrors.length, 1);
 });
+
+test("falls back to the public release feed when GitHub's API is rate-limited", async () => {
+  const requested = [];
+  const loggedErrors = [];
+  const originalConsoleError = console.error;
+  const feed = `<?xml version="1.0" encoding="UTF-8"?>
+    <feed xmlns="http://www.w3.org/2005/Atom">
+      <entry>
+        <link href="https://github.com/Satoshi999k/InfraTrack/releases/tag/v1.0.4-rc.1"/>
+        <content type="html">&lt;p&gt;Preview&lt;/p&gt;</content>
+      </entry>
+      <entry>
+        <link href="https://github.com/Satoshi999k/InfraTrack/releases/tag/v1.0.3"/>
+        <content type="html">&lt;h2&gt;What&#39;s new&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Update prompts now work.&lt;/li&gt;&lt;/ul&gt;</content>
+      </entry>
+    </feed>`;
+  const getResponse = createMobileAppUpdateFetcher({
+    fetchImpl: async (url, options = {}) => {
+      const requestUrl = url.toString();
+      const method = options.method ?? "GET";
+      requested.push([requestUrl, method]);
+
+      if (
+        requestUrl ===
+        "https://api.github.com/repos/Satoshi999k/InfraTrack/releases/latest"
+      ) {
+        return { ok: false, status: 403 };
+      }
+      if (
+        requestUrl === "https://github.com/Satoshi999k/InfraTrack/releases.atom"
+      ) {
+        return { ok: true, status: 200, text: async () => feed };
+      }
+      if (
+        requestUrl ===
+        "https://raw.githubusercontent.com/Satoshi999k/InfraTrack/v1.0.3/infratrack_mobile/pubspec.yaml"
+      ) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () => "name: infatrack\nversion: 1.0.3+4\n",
+        };
+      }
+      if (
+        requestUrl ===
+          "https://github.com/Satoshi999k/InfraTrack/releases/download/v1.0.3/app-release.apk" &&
+        method === "HEAD"
+      ) {
+        return { ok: true, status: 200 };
+      }
+      throw new Error(
+        `Unexpected release lookup request: ${method} ${requestUrl}`,
+      );
+    },
+  });
+
+  console.error = (...args) => loggedErrors.push(args);
+  let result;
+  try {
+    result = await getResponse();
+  } finally {
+    console.error = originalConsoleError;
+  }
+
+  assert.deepEqual(requested, [
+    [
+      "https://api.github.com/repos/Satoshi999k/InfraTrack/releases/latest",
+      "GET",
+    ],
+    ["https://github.com/Satoshi999k/InfraTrack/releases.atom", "GET"],
+    [
+      "https://raw.githubusercontent.com/Satoshi999k/InfraTrack/v1.0.3/infratrack_mobile/pubspec.yaml",
+      "GET",
+    ],
+    [
+      "https://github.com/Satoshi999k/InfraTrack/releases/download/v1.0.3/app-release.apk",
+      "HEAD",
+    ],
+  ]);
+  assert.deepEqual(result, {
+    status: 200,
+    body: {
+      version: "1.0.3",
+      buildNumber: 4,
+      apkUrl:
+        "https://github.com/Satoshi999k/InfraTrack/releases/download/v1.0.3/app-release.apk",
+      releaseNotes: "What's new\n- Update prompts now work.",
+    },
+  });
+  assert.equal(loggedErrors.length, 1);
+  assert.match(loggedErrors[0][0], /HTTP 403/);
+});
