@@ -33,6 +33,7 @@ import {
   ShieldAlert,
   TriangleAlert,
   Layers3,
+  X,
   UserRoundX,
   UserRound,
   Users,
@@ -55,6 +56,7 @@ import {
   updateStoredAuthUser,
 } from "./authSession";
 import {
+  getAdminViewState,
   getInitialAuthStatus,
   shouldRevokeAdminSession,
   validateAdminSession,
@@ -171,11 +173,8 @@ export default function App() {
     setCurrentUser(user);
   };
 
-  if (sessionStatus === "checking") {
-    return <SessionCheckScreen />;
-  }
-
-  if (sessionStatus === "error") {
+  const viewState = getAdminViewState(sessionStatus, Boolean(currentUser));
+  if (viewState === "verification-error") {
     return (
       <SessionCheckScreen
         error={sessionCheckError}
@@ -185,57 +184,49 @@ export default function App() {
     );
   }
 
-  if (sessionStatus === "expired") {
+  if (viewState === "expired") {
     return <SessionExpiredDialog onConfirm={handleLogout} />;
   }
 
-  if (!currentUser) {
+  if (viewState === "login") {
     return <Login onLogin={handleLogin} />;
   }
 
   return (
-    <Dashboard
-      user={currentUser}
-      onLogout={handleLogout}
-      onUserUpdated={handleUserUpdated}
-    />
+    <>
+      <Dashboard
+        user={currentUser}
+        onLogout={handleLogout}
+        onUserUpdated={handleUserUpdated}
+        sessionExpired={viewState === "dashboard-expired"}
+      />
+      {viewState === "dashboard-expired" && (
+        <SessionExpiredDialog onConfirm={handleLogout} />
+      )}
+    </>
   );
 }
 
 function SessionCheckScreen({ error, onRetry, onSignIn }) {
   return (
     <main className="session-bootstrap-screen">
-      <section
-        className="session-bootstrap-card"
-        role={error ? "alert" : "status"}
-        aria-live="polite"
-      >
-        {error ? (
-          <>
-            <h1>Couldn't verify your session</h1>
-            <p>{error}</p>
-            <button
-              className="primary-button session-bootstrap-action"
-              type="button"
-              onClick={onRetry}
-            >
-              Try again
-            </button>
-            <button
-              className="secondary-button session-bootstrap-sign-in"
-              type="button"
-              onClick={onSignIn}
-            >
-              Sign in instead
-            </button>
-          </>
-        ) : (
-          <>
-            <span className="session-bootstrap-spinner" aria-hidden="true" />
-            <h1>Checking your session</h1>
-            <p>Please wait while InfraTrack verifies your sign-in.</p>
-          </>
-        )}
+      <section className="session-bootstrap-card" role="alert">
+        <h1>Couldn't verify your session</h1>
+        <p>{error}</p>
+        <button
+          className="primary-button session-bootstrap-action"
+          type="button"
+          onClick={onRetry}
+        >
+          Try again
+        </button>
+        <button
+          className="secondary-button session-bootstrap-sign-in"
+          type="button"
+          onClick={onSignIn}
+        >
+          Sign in instead
+        </button>
       </section>
     </main>
   );
@@ -251,17 +242,17 @@ function SessionExpiredDialog({ onConfirm }) {
         aria-labelledby="session-expired-title"
         aria-describedby="session-expired-description"
       >
-        <div className="session-expired-icon">
-          <img
-            src="/session-expired-hourglass.png"
-            alt=""
-            aria-hidden="true"
-          />
-        </div>
-        <h2 id="session-expired-title">Your session has ended</h2>
+        <button
+          className="session-expired-close"
+          type="button"
+          aria-label="Close and sign in again"
+          onClick={onConfirm}
+        >
+          <X size={15} aria-hidden="true" />
+        </button>
+        <h2 id="session-expired-title">Session expired</h2>
         <p id="session-expired-description">
-          For your security, please sign in again to continue using InfraTrack
-          Admin.
+          Your session has expired. Sign in to return to your work.
         </p>
         <button
           className="primary-button session-expired-confirm"
@@ -269,7 +260,7 @@ function SessionExpiredDialog({ onConfirm }) {
           onClick={onConfirm}
           autoFocus
         >
-          Sign in again
+          Sign in
         </button>
       </section>
     </div>
@@ -303,7 +294,7 @@ async function fetchUserReports(residentId) {
   return data.reports ?? [];
 }
 
-function Dashboard({ user, onLogout, onUserUpdated }) {
+function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
   const userName = user.name || "Operations Team";
   const isBarangayStaff = user.role === "barangay_staff";
   const navGroups = getNavigationGroups(user.role);
@@ -348,6 +339,7 @@ function Dashboard({ user, onLogout, onUserUpdated }) {
     setToast({ id: ++toastSequence.current, message, tone });
 
   useEffect(() => {
+    if (sessionExpired) return undefined;
     let active = true;
 
     const refreshDashboard = async () => {
@@ -458,7 +450,7 @@ function Dashboard({ user, onLogout, onUserUpdated }) {
       stopIssuePolling();
       stopNotificationPolling();
     };
-  }, [isBarangayStaff, user.id]);
+  }, [isBarangayStaff, sessionExpired, user.id]);
 
   useEffect(() => {
     if (!residentsLoaded) return;
@@ -808,6 +800,8 @@ function Dashboard({ user, onLogout, onUserUpdated }) {
   return (
     <div
       className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}
+      inert={sessionExpired}
+      aria-hidden={sessionExpired}
     >
       <aside className={`sidebar ${drawer ? "open" : ""}`}>
         <div className="sidebar-heading">

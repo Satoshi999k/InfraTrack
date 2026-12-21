@@ -18,19 +18,21 @@ function getStyles(selector) {
   return styles;
 }
 
-test("expired session uses the InfraTrack artwork as a full-screen background", async () => {
+test("expired session popup leaves the dashboard undimmed", () => {
   const backdrop = getStyles(".session-expired-backdrop");
 
-  assert.match(
-    backdrop["background-image"] ?? "",
-    /url\(["']?\/session-expired-background\.png/,
-  );
-  assert.equal(backdrop["background-size"], "cover");
-  assert.match(backdrop["background-position"] ?? "", /center$/);
-  assert.equal(backdrop["background-repeat"], "no-repeat");
+  assert.equal(backdrop.background, "transparent");
+  assert.equal(backdrop["background-image"], "none");
+  assert.equal(backdrop["backdrop-filter"], "none");
 
-  const image = await readFile(
-    new URL("../public/session-expired-background.png", import.meta.url),
+  const darkBackdrop = getStyles(
+    ':root[data-theme="dark"] .session-expired-backdrop',
   );
-  assert.equal(image.subarray(1, 4).toString("ascii"), "PNG");
+  assert.equal(darkBackdrop.background, "transparent");
+
+  const dialog = getStyles(".session-expired-dialog");
+  assert.equal(dialog.width, "min(100%, 360px)");
+
+  const confirm = getStyles(".session-expired-confirm");
+  assert.equal(confirm.width, "max-content");
 });

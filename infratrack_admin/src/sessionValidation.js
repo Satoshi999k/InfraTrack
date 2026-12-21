@@ -4,6 +4,14 @@ export function getInitialAuthStatus({ token, user }) {
   return token && user ? "checking" : "signed-out";
 }
 
+export function getAdminViewState(sessionStatus, hasCurrentUser) {
+  if (sessionStatus === "error") return "verification-error";
+  if (sessionStatus === "expired") {
+    return hasCurrentUser ? "dashboard-expired" : "expired";
+  }
+  return hasCurrentUser ? "dashboard" : "login";
+}
+
 export function shouldRevokeAdminSession(status) {
   return status === "active" || status === "valid";
 }

@@ -26,6 +26,41 @@ test("does not restore a saved user without a stored session token", () => {
   );
 });
 
+test("shows the saved dashboard while validating its session", () => {
+  assert.equal(
+    sessionValidation.getAdminViewState?.("checking", true),
+    "dashboard",
+  );
+});
+
+test("shows the saved dashboard behind an expired-session dialog", () => {
+  assert.equal(
+    sessionValidation.getAdminViewState?.("expired", true),
+    "dashboard-expired",
+  );
+});
+
+test("shows the expired-session dialog without a saved user", () => {
+  assert.equal(
+    sessionValidation.getAdminViewState?.("expired", false),
+    "expired",
+  );
+});
+
+test("keeps the session recovery screen when verification fails", () => {
+  assert.equal(
+    sessionValidation.getAdminViewState?.("error", true),
+    "verification-error",
+  );
+});
+
+test("shows login when there is no saved user", () => {
+  assert.equal(
+    sessionValidation.getAdminViewState?.("signed-out", false),
+    "login",
+  );
+});
+
 test("revokes server sessions for both newly logged-in and restored users", () => {
   assert.equal(typeof sessionValidation.shouldRevokeAdminSession, "function");
   assert.equal(sessionValidation.shouldRevokeAdminSession("active"), true);
