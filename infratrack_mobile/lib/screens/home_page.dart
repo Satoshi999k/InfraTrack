@@ -1,9 +1,9 @@
 part of '../main.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, this.onOpenNews});
+  const HomePage({super.key, this.onOpenAdvisory});
 
-  final VoidCallback? onOpenNews;
+  final Future<void> Function(String advisoryId)? onOpenAdvisory;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -154,7 +154,7 @@ class _HomePageState extends State<HomePage> {
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => NotificationsPage(
-                            onCityUpdateSelected: widget.onOpenNews,
+                            onAdvisorySelected: widget.onOpenAdvisory,
                           ),
                         ),
                       ),

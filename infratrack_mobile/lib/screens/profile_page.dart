@@ -1,9 +1,10 @@
 part of '../main.dart';
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key, this.onStartGuide});
+  const ProfilePage({super.key, this.onStartGuide, this.onOpenAdvisory});
 
   final VoidCallback? onStartGuide;
+  final Future<void> Function(String advisoryId)? onOpenAdvisory;
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -124,8 +125,12 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
   }
 
   Future<void> _openNotifications() async {
-    await Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const NotificationsPage()));
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) =>
+            NotificationsPage(onAdvisorySelected: widget.onOpenAdvisory),
+      ),
+    );
   }
 
   @override

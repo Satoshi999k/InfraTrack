@@ -2395,11 +2395,15 @@ class _MainShellState extends State<MainShell> {
   final _profileKey = GlobalKey<_ProfilePageState>();
 
   late final pages = [
-    HomePage(key: _homeKey, onOpenNews: openNewsTab),
+    HomePage(key: _homeKey, onOpenAdvisory: _openAdvisoryFromNotification),
     MapPage(key: _mapKey),
     ReportPage(key: _reportKey),
     NewsPage(key: _newsKey),
-    ProfilePage(key: _profileKey, onStartGuide: _startGuide),
+    ProfilePage(
+      key: _profileKey,
+      onStartGuide: _startGuide,
+      onOpenAdvisory: _openAdvisoryFromNotification,
+    ),
   ];
 
   @override
@@ -2567,14 +2571,7 @@ class _MainShellState extends State<MainShell> {
 
   Future<void> _openAdvisoryFromNotification(String advisoryId) async {
     try {
-      final advisories = await ApiService.advisories();
-      Map<String, dynamic>? targetAdvisory;
-      for (final advisory in advisories) {
-        if (advisory['id']?.toString() == advisoryId) {
-          targetAdvisory = advisory;
-          break;
-        }
-      }
+      final targetAdvisory = await _findAdvisoryForNotification(advisoryId);
 
       if (!mounted) return;
       if (targetAdvisory == null) {
@@ -2589,7 +2586,7 @@ class _MainShellState extends State<MainShell> {
 
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => AdvisoryDetailsPage(advisory: targetAdvisory!),
+          builder: (_) => AdvisoryDetailsPage(advisory: targetAdvisory),
         ),
       );
     } catch (error, stackTrace) {
@@ -2631,7 +2628,9 @@ class _MainShellState extends State<MainShell> {
       }
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => NotificationsPage(onCityUpdateSelected: openNewsTab),
+          builder: (_) => NotificationsPage(
+            onAdvisorySelected: _openAdvisoryFromNotification,
+          ),
         ),
       );
     });

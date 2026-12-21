@@ -1,9 +1,18 @@
 part of '../main.dart';
 
-class NotificationsPage extends StatefulWidget {
-  const NotificationsPage({super.key, this.onCityUpdateSelected});
+Future<Map<String, dynamic>?> _findAdvisoryForNotification(
+  String advisoryId,
+) async {
+  for (final advisory in await ApiService.advisories()) {
+    if (advisory['id']?.toString() == advisoryId) return advisory;
+  }
+  return null;
+}
 
-  final VoidCallback? onCityUpdateSelected;
+class NotificationsPage extends StatefulWidget {
+  const NotificationsPage({super.key, this.onAdvisorySelected});
+
+  final Future<void> Function(String advisoryId)? onAdvisorySelected;
 
   @override
   State<NotificationsPage> createState() => _NotificationsPageState();
@@ -120,14 +129,47 @@ class _NotificationsPageState extends State<NotificationsPage> {
   Future<void> _openNotification(_NotificationItem notification) async {
     await _markRead(notification);
     if (!mounted || notification.advisoryId == null) return;
-    final onCityUpdateSelected = widget.onCityUpdateSelected;
-    if (onCityUpdateSelected != null) {
+    final onAdvisorySelected = widget.onAdvisorySelected;
+    if (onAdvisorySelected != null) {
       Navigator.of(context).pop();
-      onCityUpdateSelected();
+      await onAdvisorySelected(notification.advisoryId!.toString());
       return;
     }
-    await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => const NewsPage()));
+
+    try {
+      final advisory = await _findAdvisoryForNotification(
+        notification.advisoryId!.toString(),
+      );
+      if (!mounted) return;
+      if (advisory == null) {
+        showInfraNotice(
+          context,
+          'This city advisory is no longer available.',
+          kind: InfraNoticeKind.info,
+        );
+        await Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => const NewsPage()));
+        return;
+      }
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => AdvisoryDetailsPage(advisory: advisory),
+        ),
+      );
+    } catch (error, stackTrace) {
+      debugPrint(
+        'Could not open the city advisory from a notification: $error',
+      );
+      debugPrintStack(stackTrace: stackTrace);
+      if (!mounted) return;
+      showInfraNotice(
+        context,
+        'Could not open the city advisory. Showing News instead.',
+        kind: InfraNoticeKind.error,
+      );
+      await Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => const NewsPage()));
+    }
   }
 
   List<_NotificationItem> get notifications => _serverNotifications.map((item) {

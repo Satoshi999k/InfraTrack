@@ -177,13 +177,14 @@ void main() {
     }
   });
 
-  testWidgets('city advisory notification opens the News page', (
+  testWidgets('in-app city advisory notification opens its matching detail', (
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
     final originalClientFactory = ApiService.httpClientFactory;
     var markedRead = false;
     var advisoryRequests = 0;
+    final requestedSocialAdvisoryIds = <String>[];
     ApiService.httpClientFactory = () => MockClient((request) async {
       if (request.url.path.endsWith('/mobile/auth/login')) {
         return http.Response(
@@ -268,6 +269,25 @@ void main() {
           200,
         );
       }
+      if (request.url.path.endsWith('/mobile/advisories/88/social')) {
+        requestedSocialAdvisoryIds.add('88');
+        return http.Response(
+          jsonEncode({
+            'advisory': {
+              'id': 88,
+              'type': 'maint',
+              'title': 'Road maintenance tonight',
+              'message': 'Roads will be closed from 8 PM to midnight.',
+              'audience': 'All barangays',
+              'created_at': '2026-10-24T10:00:00.000Z',
+            },
+            'reaction_count': 0,
+            'user_has_reacted': false,
+            'comments': [],
+          }),
+          200,
+        );
+      }
       if (request.url.path.endsWith('/mobile/issues')) {
         return http.Response(jsonEncode({'issues': []}), 200);
       }
@@ -297,14 +317,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(markedRead, isTrue);
-      expect(find.byType(NavigationBar), findsOneWidget);
-      expect(
-        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-        3,
-      );
+      expect(find.byType(NavigationBar), findsNothing);
       expect(advisoryRequests, greaterThan(initialAdvisoryRequests));
+      expect(requestedSocialAdvisoryIds, ['88']);
+      expect(find.byType(AdvisoryDetailsPage), findsOneWidget);
       expect(find.text('Road maintenance tonight'), findsOneWidget);
-      expect(find.text('City advisories'), findsOneWidget);
+      expect(find.text('Community meeting'), findsNothing);
     } finally {
       await tester.pumpWidget(const SizedBox.shrink());
       ApiService.httpClientFactory = originalClientFactory;
