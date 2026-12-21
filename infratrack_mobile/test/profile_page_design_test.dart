@@ -225,6 +225,43 @@ void main() {
         expect(find.text('YOUR ACTIVITY'), findsOneWidget);
         expect(find.text('YOUR COMMUNITY IMPACT'), findsOneWidget);
         expect(find.text('1 report resolved'), findsOneWidget);
+
+        final profileAvatar = find.byKey(
+          const ValueKey('profile-photo-avatar'),
+        );
+        expect(profileAvatar, findsOneWidget);
+        await tester.tap(profileAvatar);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('profile-photo-preview')),
+          findsOneWidget,
+        );
+        expect(
+          tester
+              .widget<CircleAvatar>(
+                find.byKey(const ValueKey('profile-photo-preview-image')),
+              )
+              .radius,
+          132,
+        );
+        await tester.tapAt(const Offset(10, 10));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('profile-photo-preview')),
+          findsNothing,
+        );
+
+        await tester.tap(profileAvatar);
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const ValueKey('profile-photo-preview-image')),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('profile-photo-preview')),
+          findsNothing,
+        );
+
         expect(tester.takeException(), isNull);
 
         final logoutAction = find.text('Log out');

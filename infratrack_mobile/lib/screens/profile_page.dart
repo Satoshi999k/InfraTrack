@@ -1125,37 +1125,94 @@ class _ProfileAvatar extends StatelessWidget {
   final String name;
   final XFile? image;
   final String? avatarUrl;
+
+  ImageProvider<Object>? get _imageProvider {
+    if (image != null) return FileImage(File(image!.path));
+    if (avatarUrl != null) return NetworkImage(avatarUrl!);
+    return null;
+  }
+
+  void _showPreview(
+    BuildContext context,
+    ImageProvider<Object>? imageProvider,
+  ) {
+    unawaited(
+      showDialog<void>(
+        context: context,
+        barrierDismissible: true,
+        barrierColor: Colors.black.withValues(alpha: .82),
+        builder: (dialogContext) => Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.all(24),
+          child: GestureDetector(
+            key: const ValueKey('profile-photo-preview'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => Navigator.of(dialogContext).pop(),
+            child: Container(
+              padding: const EdgeInsets.all(5),
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Color(0xFF8FD6CE),
+              ),
+              child: CircleAvatar(
+                key: const ValueKey('profile-photo-preview-image'),
+                radius: 132,
+                backgroundColor: const Color(0xFF2A6C7C),
+                backgroundImage: imageProvider,
+                child: imageProvider == null
+                    ? Text(
+                        _initialsFor(name),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 60,
+                        ),
+                      )
+                    : null,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 72,
-    height: 72,
-    child: Container(
-      padding: const EdgeInsets.all(3),
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        color: Color(0x668FD6CE),
+  Widget build(BuildContext context) {
+    final imageProvider = _imageProvider;
+    return SizedBox(
+      width: 72,
+      height: 72,
+      child: InkWell(
+        key: const ValueKey('profile-photo-avatar'),
+        customBorder: const CircleBorder(),
+        onTap: () => _showPreview(context, imageProvider),
+        child: Container(
+          padding: const EdgeInsets.all(3),
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            color: Color(0x668FD6CE),
+          ),
+          child: CircleAvatar(
+            radius: 33,
+            backgroundColor: const Color(0xFF2A6C7C),
+            backgroundImage: imageProvider,
+            child: imageProvider == null
+                ? Text(
+                    _initialsFor(name),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 20,
+                    ),
+                  )
+                : null,
+          ),
+        ),
       ),
-      child: CircleAvatar(
-        radius: 33,
-        backgroundColor: const Color(0xFF2A6C7C),
-        backgroundImage: image != null
-            ? FileImage(File(image!.path))
-            : avatarUrl != null
-            ? NetworkImage(avatarUrl!)
-            : null,
-        child: image == null && avatarUrl == null
-            ? Text(
-                _initialsFor(name),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 20,
-                ),
-              )
-            : null,
-      ),
-    ),
-  );
+    );
+  }
 }
 
 class _ProfileSectionTitle extends StatelessWidget {
