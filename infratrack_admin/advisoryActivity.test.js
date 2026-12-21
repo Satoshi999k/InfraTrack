@@ -2,9 +2,41 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  getAdvisoryMediaPresentation,
   groupAdvisoryComments,
   normalizeAdvisoryEngagement,
 } from "./advisoryActivity.js";
+
+test(
+  "advisory post media supports photos, GIFs, videos, and missing attachments",
+  () => {
+    assert.deepEqual(
+      getAdvisoryMediaPresentation({
+        media_url: "/uploads/advisory.jpg",
+        media_kind: "photo",
+      }),
+      { src: "/uploads/advisory.jpg", kind: "photo" },
+    );
+    assert.deepEqual(
+      getAdvisoryMediaPresentation({
+        media_url: "/uploads/advisory.gif",
+        media_kind: "gif",
+      }),
+      { src: "/uploads/advisory.gif", kind: "gif" },
+    );
+    assert.deepEqual(
+      getAdvisoryMediaPresentation({
+        media_url: "/uploads/advisory.mp4",
+        media_kind: "video",
+      }),
+      { src: "/uploads/advisory.mp4", kind: "video" },
+    );
+    assert.equal(
+      getAdvisoryMediaPresentation({ media_url: "", media_kind: "video" }),
+      null,
+    );
+  },
+);
 
 test("advisory activity normalizes optional display values and preserves parent IDs", () => {
   const engagement = normalizeAdvisoryEngagement({

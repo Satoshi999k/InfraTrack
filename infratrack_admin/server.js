@@ -3136,6 +3136,10 @@ app.get("/api/advisories/:id/engagement", async (req, res) => {
   const [advisories] = await pool.query(
     `SELECT a.id, a.title, a.message, a.type, a.audience, a.barangay,
       a.published_at, a.created_at, COALESCE(u.name, 'Mati City') AS author_name,
+      (SELECT am.file_path FROM advisory_media am
+       WHERE am.advisory_id = a.id ORDER BY am.id DESC LIMIT 1) AS media_url,
+      (SELECT am.media_type FROM advisory_media am
+       WHERE am.advisory_id = a.id ORDER BY am.id DESC LIMIT 1) AS media_kind,
       (SELECT COUNT(*) FROM advisory_reactions ar WHERE ar.advisory_id = a.id) AS reaction_count,
       (SELECT COUNT(*) FROM advisory_comments ac WHERE ac.advisory_id = a.id) AS comment_count
      FROM advisories a
@@ -3170,7 +3174,10 @@ app.get("/api/advisories/:id/engagement", async (req, res) => {
   );
 
   res.json({
-    advisory,
+    advisory: {
+      ...advisory,
+      media_url: publicMediaUrl(req, advisory.media_url),
+    },
     comments: comments.reverse(),
     reactions,
   });

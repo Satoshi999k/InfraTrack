@@ -56,6 +56,7 @@ import { REPORT_CATEGORIES } from "../../reportCategories.js";
 import { startVisiblePolling } from "../visiblePolling.js";
 import { formatAdvisoryMention } from "../../advisoryReply.js";
 import {
+  getAdvisoryMediaPresentation,
   groupAdvisoryComments,
   normalizeAdvisoryEngagement,
 } from "../../advisoryActivity.js";
@@ -181,6 +182,8 @@ function AdvisoryEngagementModal({ data, onClose }) {
   }, [data.advisoryId]);
 
   const advisory = engagement?.advisory;
+  const media = getAdvisoryMediaPresentation(advisory);
+  const advisoryTitle = advisory?.title || "advisory";
   const comments = engagement?.comments ?? [];
   const reactions = engagement?.reactions ?? [];
   const { topLevelComments, repliesByParent } =
@@ -299,6 +302,24 @@ function AdvisoryEngagementModal({ data, onClose }) {
               <p className="advisory-engagement-message">
                 {advisory?.message}
               </p>
+              {media && (
+                <div className="advisory-post-media">
+                  {media.kind === "video" ? (
+                    <video
+                      src={media.src}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      aria-label={`Video for ${advisoryTitle}`}
+                    />
+                  ) : (
+                    <img
+                      src={media.src}
+                      alt={`${media.kind === "gif" ? "GIF" : "Photo"} for ${advisoryTitle}`}
+                    />
+                  )}
+                </div>
+              )}
             </article>
             <div className="advisory-engagement-stats">
               <div>

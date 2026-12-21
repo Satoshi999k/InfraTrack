@@ -58,6 +58,18 @@ export function normalizeAdvisoryEngagement(result) {
   };
 }
 
+export function getAdvisoryMediaPresentation(advisory) {
+  const src =
+    typeof advisory?.media_url === "string" ? advisory.media_url.trim() : "";
+  if (!src) return null;
+
+  const mediaKind = String(advisory.media_kind ?? "").toLowerCase();
+  return {
+    src,
+    kind: mediaKind === "video" || mediaKind === "gif" ? mediaKind : "photo",
+  };
+}
+
 export function groupAdvisoryComments(comments) {
   const commentsById = new Map(
     comments.map((comment) => [Number(comment.id), comment]),
