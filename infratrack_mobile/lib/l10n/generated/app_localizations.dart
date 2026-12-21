@@ -828,6 +828,42 @@ abstract class AppLocalizations {
   /// In en_US, this message translates to:
   /// **'Required, no glare'**
   String get idBackHint;
+
+  /// No description provided for @appUpdateAvailableTitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Update available'**
+  String get appUpdateAvailableTitle;
+
+  /// No description provided for @appUpdateMessage.
+  ///
+  /// In en_US, this message translates to:
+  /// **'InfraTrack version {version} is ready.'**
+  String appUpdateMessage(String version);
+
+  /// No description provided for @appUpdateReleaseNotesTitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'What\'s new'**
+  String get appUpdateReleaseNotesTitle;
+
+  /// No description provided for @appUpdateNow.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Update now'**
+  String get appUpdateNow;
+
+  /// No description provided for @appUpdateLater.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Later'**
+  String get appUpdateLater;
+
+  /// No description provided for @appUpdateOpenFailed.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Could not open the APK download link. Try again later.'**
+  String get appUpdateOpenFailed;
 }
 
 class _AppLocalizationsDelegate

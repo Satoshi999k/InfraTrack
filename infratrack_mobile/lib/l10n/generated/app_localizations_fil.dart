@@ -390,6 +390,27 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get idBackHint => 'Kailangan, walang silaw';
+
+  @override
+  String get appUpdateAvailableTitle => 'May available na update';
+
+  @override
+  String appUpdateMessage(String version) {
+    return 'Handa nang i-install ang bersyon $version ng InfraTrack.';
+  }
+
+  @override
+  String get appUpdateReleaseNotesTitle => 'Ano ang bago';
+
+  @override
+  String get appUpdateNow => 'I-update ngayon';
+
+  @override
+  String get appUpdateLater => 'Mamaya';
+
+  @override
+  String get appUpdateOpenFailed =>
+      'Hindi mabuksan ang link ng APK. Subukan muli mamaya.';
 }
 
 /// The translations for Filipino Pilipino, as used in Philippines (`fil_PH`).
@@ -777,4 +798,25 @@ class AppLocalizationsFilPh extends AppLocalizationsFil {
 
   @override
   String get idBackHint => 'Kailangan, walang silaw';
+
+  @override
+  String get appUpdateAvailableTitle => 'May available na update';
+
+  @override
+  String appUpdateMessage(String version) {
+    return 'Handa nang i-install ang bersyon $version ng InfraTrack.';
+  }
+
+  @override
+  String get appUpdateReleaseNotesTitle => 'Ano ang bago';
+
+  @override
+  String get appUpdateNow => 'I-update ngayon';
+
+  @override
+  String get appUpdateLater => 'Mamaya';
+
+  @override
+  String get appUpdateOpenFailed =>
+      'Hindi mabuksan ang link ng APK. Subukan muli mamaya.';
 }

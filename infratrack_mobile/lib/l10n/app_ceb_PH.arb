@@ -144,5 +144,18 @@
   "idFront": "Atubangan",
   "idFrontHint": "Klaro, walay silaw",
   "idBack": "Likod",
-  "idBackHint": "Kinahanglan, walay silaw"
+  "idBackHint": "Kinahanglan, walay silaw",
+  "appUpdateAvailableTitle": "Adunay bag-ong update",
+  "appUpdateMessage": "Andam na i-install ang bersyon {version} sa InfraTrack.",
+  "@appUpdateMessage": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateReleaseNotesTitle": "Unsa ang bag-o",
+  "appUpdateNow": "I-update karon",
+  "appUpdateLater": "Sa ulahi",
+  "appUpdateOpenFailed": "Dili maablihan ang link sa APK. Sulayi pag-usab unya."
 }

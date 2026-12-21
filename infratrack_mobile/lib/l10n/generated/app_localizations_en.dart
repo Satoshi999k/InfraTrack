@@ -384,6 +384,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get idBackHint => 'Required, no glare';
+
+  @override
+  String get appUpdateAvailableTitle => 'Update available';
+
+  @override
+  String appUpdateMessage(String version) {
+    return 'InfraTrack version $version is ready.';
+  }
+
+  @override
+  String get appUpdateReleaseNotesTitle => 'What\'s new';
+
+  @override
+  String get appUpdateNow => 'Update now';
+
+  @override
+  String get appUpdateLater => 'Later';
+
+  @override
+  String get appUpdateOpenFailed =>
+      'Could not open the APK download link. Try again later.';
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -765,4 +786,25 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
 
   @override
   String get idBackHint => 'Required, no glare';
+
+  @override
+  String get appUpdateAvailableTitle => 'Update available';
+
+  @override
+  String appUpdateMessage(String version) {
+    return 'InfraTrack version $version is ready.';
+  }
+
+  @override
+  String get appUpdateReleaseNotesTitle => 'What\'s new';
+
+  @override
+  String get appUpdateNow => 'Update now';
+
+  @override
+  String get appUpdateLater => 'Later';
+
+  @override
+  String get appUpdateOpenFailed =>
+      'Could not open the APK download link. Try again later.';
 }

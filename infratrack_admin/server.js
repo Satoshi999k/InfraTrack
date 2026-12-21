@@ -22,6 +22,7 @@ import {
   resolveMysqlDumpPath,
 } from "./databaseBackup.js";
 import { serializeAdminAuthUser } from "./authUser.js";
+import { getMobileAppUpdateResponse } from "./mobileAppUpdate.js";
 import { getSessionExpiryHours } from "./sessionExpiry.js";
 import { assessReportSeverity, REPORT_SEVERITIES } from "./severityAssessment.js";
 import ffmpegPath from "ffmpeg-static";
@@ -1235,6 +1236,7 @@ app.use(async (req, res, next) => {
     "/api/mobile/issues",
     "/api/mobile/overview",
     "/api/mobile/advisories",
+    "/api/mobile/app-update",
   ]);
   const isMobileRoute = req.path.startsWith("/api/mobile/");
   const isPublicDiscussionRead =
@@ -1428,6 +1430,10 @@ async function insertDiscussionComment(req, res, report) {
 app.get("/api/health", async (_req, res) => {
   try { await pool.query("SELECT 1"); res.json({ ok: true, service: "InfraTrack Admin API", database: dbName }); }
   catch { res.status(503).json({ ok: false, error: "Database unavailable" }); }
+});
+app.get("/api/mobile/app-update", (_req, res) => {
+  const { status, body } = getMobileAppUpdateResponse();
+  res.set("Cache-Control", "no-store").status(status).json(body);
 });
 app.get("/api/mobile/issues/:id/discussion", async (req, res) => {
   const report = await findDiscussionReport(req.params.id);

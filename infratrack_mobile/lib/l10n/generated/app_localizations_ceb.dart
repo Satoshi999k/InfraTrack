@@ -389,6 +389,27 @@ class AppLocalizationsCeb extends AppLocalizations {
 
   @override
   String get idBackHint => 'Kinahanglan, walay silaw';
+
+  @override
+  String get appUpdateAvailableTitle => 'Adunay bag-ong update';
+
+  @override
+  String appUpdateMessage(String version) {
+    return 'Andam na i-install ang bersyon $version sa InfraTrack.';
+  }
+
+  @override
+  String get appUpdateReleaseNotesTitle => 'Unsa ang bag-o';
+
+  @override
+  String get appUpdateNow => 'I-update karon';
+
+  @override
+  String get appUpdateLater => 'Sa ulahi';
+
+  @override
+  String get appUpdateOpenFailed =>
+      'Dili maablihan ang link sa APK. Sulayi pag-usab unya.';
 }
 
 /// The translations for Cebuano, as used in Philippines (`ceb_PH`).
@@ -775,4 +796,25 @@ class AppLocalizationsCebPh extends AppLocalizationsCeb {
 
   @override
   String get idBackHint => 'Kinahanglan, walay silaw';
+
+  @override
+  String get appUpdateAvailableTitle => 'Adunay bag-ong update';
+
+  @override
+  String appUpdateMessage(String version) {
+    return 'Andam na i-install ang bersyon $version sa InfraTrack.';
+  }
+
+  @override
+  String get appUpdateReleaseNotesTitle => 'Unsa ang bag-o';
+
+  @override
+  String get appUpdateNow => 'I-update karon';
+
+  @override
+  String get appUpdateLater => 'Sa ulahi';
+
+  @override
+  String get appUpdateOpenFailed =>
+      'Dili maablihan ang link sa APK. Sulayi pag-usab unya.';
 }

@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:camera/camera.dart';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -18,6 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
 
 import 'api_service.dart';
+import 'app_update_service.dart';
 import 'appearance_preferences.dart';
 import 'biometric_sign_in.dart';
 import 'category_icon.dart';
@@ -188,18 +190,91 @@ void showInfraNotice(
 void main() => runApp(const InfraTrackApp());
 
 class InfraTrackApp extends StatefulWidget {
-  const InfraTrackApp({super.key});
+  const InfraTrackApp({super.key, this.updateService});
+
+  final AppUpdateService? updateService;
 
   @override
   State<InfraTrackApp> createState() => _InfraTrackAppState();
 }
 
 class _InfraTrackAppState extends State<InfraTrackApp> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+  late final _updateService = widget.updateService ?? AppUpdateService();
+  late final _startupObserver = _StartupDestinationObserver(
+    _handleStartupDestinationReady,
+  );
+  AppUpdateInfo? _pendingUpdate;
+  bool _startupDestinationReady = false;
+  bool _updatePromptShown = false;
+
   @override
   void initState() {
     super.initState();
     unawaited(loadInfraAppearance());
     unawaited(loadInfraLocale());
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      unawaited(_checkForUpdate());
+    }
+  }
+
+  Future<void> _checkForUpdate() async {
+    final update = await _updateService.checkForUpdate();
+    if (!mounted || update == null) return;
+    _pendingUpdate = update;
+    _showUpdatePromptWhenReady();
+  }
+
+  void _handleStartupDestinationReady() {
+    _startupDestinationReady = true;
+    _showUpdatePromptWhenReady();
+  }
+
+  void _showUpdatePromptWhenReady() {
+    final update = _pendingUpdate;
+    if (!_startupDestinationReady || _updatePromptShown || update == null) {
+      return;
+    }
+    _updatePromptShown = true;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final navigatorContext = _navigatorKey.currentContext;
+      if (!mounted || navigatorContext == null) return;
+
+      showDialog<void>(
+        context: navigatorContext,
+        builder: (dialogContext) => AppUpdatePrompt(
+          update: update,
+          onLater: () => Navigator.of(dialogContext).pop(),
+          onUpdate: () {
+            Navigator.of(dialogContext).pop();
+            unawaited(_openUpdate(update));
+          },
+        ),
+      );
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  Future<void> _openUpdate(AppUpdateInfo update) async {
+    try {
+      await _updateService.openUpdate(update);
+    } on StateError catch (error) {
+      _showUpdateLinkError(error);
+    } on PlatformException catch (error) {
+      _showUpdateLinkError(error);
+    }
+  }
+
+  void _showUpdateLinkError(Object error) {
+    debugPrint('Could not open the InfraTrack APK download link: $error');
+    final context = _navigatorKey.currentContext;
+    if (!mounted || context == null) return;
+    showInfraNotice(
+      context,
+      AppLocalizations.of(context).appUpdateOpenFailed,
+      kind: InfraNoticeKind.error,
+    );
   }
 
   @override
@@ -214,6 +289,8 @@ class _InfraTrackAppState extends State<InfraTrackApp> {
           _ => 1.0,
         };
         return MaterialApp(
+          navigatorKey: _navigatorKey,
+          navigatorObservers: [_startupObserver],
           debugShowCheckedModeBanner: false,
           title: 'InfraTrack',
           locale: locale,
@@ -269,6 +346,79 @@ class _InfraTrackAppState extends State<InfraTrackApp> {
       },
     ),
   );
+}
+
+const _startupDestinationRouteName = 'startup-destination';
+
+class _StartupDestinationObserver extends NavigatorObserver {
+  _StartupDestinationObserver(this.onStartupDestinationReady);
+
+  final VoidCallback onStartupDestinationReady;
+  bool _reported = false;
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
+    if (_reported || newRoute?.settings.name != _startupDestinationRouteName) {
+      return;
+    }
+    _reported = true;
+    onStartupDestinationReady();
+  }
+}
+
+class AppUpdatePrompt extends StatelessWidget {
+  const AppUpdatePrompt({
+    super.key,
+    required this.update,
+    required this.onUpdate,
+    required this.onLater,
+  });
+
+  final AppUpdateInfo update;
+  final VoidCallback onUpdate;
+  final VoidCallback onLater;
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+
+    return AlertDialog(
+      icon: const Icon(Icons.system_update_alt_rounded, color: teal, size: 32),
+      title: Text(localizations.appUpdateAvailableTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(localizations.appUpdateMessage(update.version)),
+          if (update.releaseNotes.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Text(
+              localizations.appUpdateReleaseNotesTitle,
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: navy,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(update.releaseNotes),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: onLater,
+          child: Text(localizations.appUpdateLater),
+        ),
+        FilledButton.icon(
+          onPressed: onUpdate,
+          icon: const Icon(Icons.download_rounded, size: 18),
+          label: Text(localizations.appUpdateNow),
+        ),
+      ],
+    );
+  }
 }
 
 class _ConnectionUnavailablePage extends StatefulWidget {
@@ -421,6 +571,7 @@ class _AppLoadingPageState extends State<AppLoadingPage> {
     if (!_sessionReady || !mounted) return;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
+        settings: const RouteSettings(name: _startupDestinationRouteName),
         builder: (_) {
           final notice = ApiService.consumeSessionNotice();
           return ApiService.isSignedIn
@@ -751,229 +902,229 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-    appBar: AppBar(
-      title: const Text(
-        'Password recovery',
-        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+      appBar: AppBar(
+        title: const Text(
+          'Password recovery',
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+        ),
       ),
-    ),
-    body: SafeArea(
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 390),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 390),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
                   color: theme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(22),
                   boxShadow: dark
                       ? null
                       : [
-                  BoxShadow(
-                    color: deepNavy.withValues(alpha: .08),
-                    blurRadius: 24,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 46,
-                      height: 46,
-                      decoration: BoxDecoration(
+                          BoxShadow(
+                            color: deepNavy.withValues(alpha: .08),
+                            blurRadius: 24,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
+                ),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 46,
+                        height: 46,
+                        decoration: BoxDecoration(
                           color: dark
                               ? infraDarkControl
                               : const Color(0xFFFFF3C9),
-                        borderRadius: BorderRadius.circular(15),
-                      ),
+                          borderRadius: BorderRadius.circular(15),
+                        ),
                         alignment: Alignment.center,
                         child: _resetComplete
                             ? Icon(
                                 Icons.check_circle_outline,
                                 color: foreground,
-                        size: 25,
+                                size: 25,
                               )
                             : Image.asset(
                                 'assets/icons/password_reset.png',
                                 width: 36,
                                 height: 36,
                                 fit: BoxFit.contain,
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    Text(
-                      _resetComplete
-                          ? 'Password updated'
-                          : _codeRequested
-                          ? 'Enter your reset code'
-                          : 'Forgot your password?',
-                      style: infraHeading(
-                          color: foreground,
-                        fontSize: 22,
-                        weight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 7),
-                    Text(
-                      _resetComplete
-                          ? 'Your password has been changed. You can now sign in with the new password.'
-                          : _codeRequested
-                          ? 'Enter the 6-digit code sent to ${_emailController.text.trim()}, then choose a new password.'
-                          : 'We’ll email you a short-lived code so you can securely choose a new password.',
-                        style: TextStyle(
-                          color: muted,
-                        fontSize: 12,
-                        height: 1.5,
-                      ),
-                    ),
-                    if (!_resetComplete && !_codeRequested) ...[
-                      const SizedBox(height: 24),
-                      _LoginField(
-                        label: 'Email address',
-                        hint: 'Enter your account email',
-                        icon: Icons.mail_outline,
-                        controller: _emailController,
-                        keyboardType: TextInputType.emailAddress,
-                        validator: _validateEmail,
-                      ),
-                    ],
-                    if (!_resetComplete && _codeRequested) ...[
-                      const SizedBox(height: 22),
-                      _LoginField(
-                        label: '6-digit code',
-                        hint: 'Enter the code from your email',
-                        icon: Icons.password_outlined,
-                        controller: _codeController,
-                        keyboardType: TextInputType.number,
-                        validator: (value) =>
-                            value == null ||
-                                !RegExp(r'^\d{6}$').hasMatch(value.trim())
-                            ? 'Enter the 6-digit code from your email.'
-                            : null,
-                      ),
-                      _LoginField(
-                        label: 'New password',
-                          hint: '8+ characters, 1 uppercase letter, 1 number',
-                        icon: Icons.lock_outline,
-                        controller: _passwordController,
-                        obscureText: true,
-                          validator: _validateResetPassword,
-                      ),
-                      _LoginField(
-                        label: 'Confirm new password',
-                        hint: 'Re-enter your new password',
-                        icon: Icons.lock_outline,
-                        controller: _confirmPasswordController,
-                        obscureText: true,
-                          validator: (value) =>
-                              value != _passwordController.text
-                            ? 'The passwords do not match.'
-                            : null,
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: _isBusy ? null : _changeEmail,
-                          child: const Text('Change email'),
-                        ),
-                      ),
-                    ],
-                    if (_infoMessage != null) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        _infoMessage!,
-                          style: TextStyle(
-                            color: dark ? infraDarkAccent : teal,
-                          fontSize: 12,
-                          height: 1.45,
-                        ),
-                      ),
-                    ],
-                    if (_errorMessage != null) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        _errorMessage!,
-                          style: TextStyle(
-                            color: theme.colorScheme.error,
-                          fontSize: 12,
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 46,
-                      child: FilledButton(
-                        onPressed: _isBusy
-                            ? null
-                            : _resetComplete
-                            ? () => Navigator.of(context).pop(true)
-                            : _codeRequested
-                            ? _completeReset
-                            : _requestCode,
-                        style: FilledButton.styleFrom(
-                            backgroundColor: buttonBackground,
-                            foregroundColor: buttonForeground,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          textStyle: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        child: _isBusy
-                              ? SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                    color: buttonForeground,
-                                ),
-                              )
-                            : Text(
-                                _resetComplete
-                                    ? 'Back to log in'
-                                    : _codeRequested
-                                    ? 'Reset password'
-                                    : 'Send reset code',
                               ),
                       ),
-                    ),
-                    if (_codeRequested && !_resetComplete) ...[
-                      const SizedBox(height: 7),
-                      Center(
-                        child: TextButton(
-                          onPressed: _isBusy || _resendSeconds > 0
-                              ? null
-                              : _requestCode,
-                          child: Text(
-                            _resendSeconds > 0
-                                ? 'Resend code in $_resendSeconds sec'
-                                : 'Resend code',
-                          ),
+                      const SizedBox(height: 18),
+                      Text(
+                        _resetComplete
+                            ? 'Password updated'
+                            : _codeRequested
+                            ? 'Enter your reset code'
+                            : 'Forgot your password?',
+                        style: infraHeading(
+                          color: foreground,
+                          fontSize: 22,
+                          weight: FontWeight.w800,
                         ),
                       ),
+                      const SizedBox(height: 7),
+                      Text(
+                        _resetComplete
+                            ? 'Your password has been changed. You can now sign in with the new password.'
+                            : _codeRequested
+                            ? 'Enter the 6-digit code sent to ${_emailController.text.trim()}, then choose a new password.'
+                            : 'We’ll email you a short-lived code so you can securely choose a new password.',
+                        style: TextStyle(
+                          color: muted,
+                          fontSize: 12,
+                          height: 1.5,
+                        ),
+                      ),
+                      if (!_resetComplete && !_codeRequested) ...[
+                        const SizedBox(height: 24),
+                        _LoginField(
+                          label: 'Email address',
+                          hint: 'Enter your account email',
+                          icon: Icons.mail_outline,
+                          controller: _emailController,
+                          keyboardType: TextInputType.emailAddress,
+                          validator: _validateEmail,
+                        ),
+                      ],
+                      if (!_resetComplete && _codeRequested) ...[
+                        const SizedBox(height: 22),
+                        _LoginField(
+                          label: '6-digit code',
+                          hint: 'Enter the code from your email',
+                          icon: Icons.password_outlined,
+                          controller: _codeController,
+                          keyboardType: TextInputType.number,
+                          validator: (value) =>
+                              value == null ||
+                                  !RegExp(r'^\d{6}$').hasMatch(value.trim())
+                              ? 'Enter the 6-digit code from your email.'
+                              : null,
+                        ),
+                        _LoginField(
+                          label: 'New password',
+                          hint: '8+ characters, 1 uppercase letter, 1 number',
+                          icon: Icons.lock_outline,
+                          controller: _passwordController,
+                          obscureText: true,
+                          validator: _validateResetPassword,
+                        ),
+                        _LoginField(
+                          label: 'Confirm new password',
+                          hint: 'Re-enter your new password',
+                          icon: Icons.lock_outline,
+                          controller: _confirmPasswordController,
+                          obscureText: true,
+                          validator: (value) =>
+                              value != _passwordController.text
+                              ? 'The passwords do not match.'
+                              : null,
+                        ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: _isBusy ? null : _changeEmail,
+                            child: const Text('Change email'),
+                          ),
+                        ),
+                      ],
+                      if (_infoMessage != null) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          _infoMessage!,
+                          style: TextStyle(
+                            color: dark ? infraDarkAccent : teal,
+                            fontSize: 12,
+                            height: 1.45,
+                          ),
+                        ),
+                      ],
+                      if (_errorMessage != null) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          _errorMessage!,
+                          style: TextStyle(
+                            color: theme.colorScheme.error,
+                            fontSize: 12,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 46,
+                        child: FilledButton(
+                          onPressed: _isBusy
+                              ? null
+                              : _resetComplete
+                              ? () => Navigator.of(context).pop(true)
+                              : _codeRequested
+                              ? _completeReset
+                              : _requestCode,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: buttonBackground,
+                            foregroundColor: buttonForeground,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            textStyle: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          child: _isBusy
+                              ? SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: buttonForeground,
+                                  ),
+                                )
+                              : Text(
+                                  _resetComplete
+                                      ? 'Back to log in'
+                                      : _codeRequested
+                                      ? 'Reset password'
+                                      : 'Send reset code',
+                                ),
+                        ),
+                      ),
+                      if (_codeRequested && !_resetComplete) ...[
+                        const SizedBox(height: 7),
+                        Center(
+                          child: TextButton(
+                            onPressed: _isBusy || _resendSeconds > 0
+                                ? null
+                                : _requestCode,
+                            child: Text(
+                              _resendSeconds > 0
+                                  ? 'Resend code in $_resendSeconds sec'
+                                  : 'Resend code',
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 }
 
 class LoginPage extends StatefulWidget {

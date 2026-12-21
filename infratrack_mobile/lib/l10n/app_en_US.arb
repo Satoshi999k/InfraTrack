@@ -144,5 +144,18 @@
   "idFront": "Front side",
   "idFrontHint": "Clear, no glare",
   "idBack": "Back side",
-  "idBackHint": "Required, no glare"
+  "idBackHint": "Required, no glare",
+  "appUpdateAvailableTitle": "Update available",
+  "appUpdateMessage": "InfraTrack version {version} is ready.",
+  "@appUpdateMessage": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateReleaseNotesTitle": "What's new",
+  "appUpdateNow": "Update now",
+  "appUpdateLater": "Later",
+  "appUpdateOpenFailed": "Could not open the APK download link. Try again later."
 }

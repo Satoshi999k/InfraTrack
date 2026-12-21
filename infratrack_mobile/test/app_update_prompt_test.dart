@@ -1,0 +1,146 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:infatrack/app_update_service.dart';
+import 'package:infatrack/language_preferences.dart';
+import 'package:infatrack/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const _updateMetadata = {
+  'version': '1.0.2',
+  'buildNumber': 3,
+  'apkUrl': 'https://downloads.example.test/InfraTrack-1.0.2.apk',
+  'releaseNotes': 'Improved reporting.',
+};
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('update prompt is localized and opens the published APK', (
+    WidgetTester tester,
+  ) async {
+    final originalPlatform = debugDefaultTargetPlatformOverride;
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final openedUrls = <Uri>[];
+    final service = AppUpdateService(
+      client: MockClient(
+        (_) async => http.Response(jsonEncode(_updateMetadata), 200),
+      ),
+      installedBuildNumberLoader: () async => 2,
+      urlOpener: (uri) async {
+        openedUrls.add(uri);
+        return true;
+      },
+    );
+
+    try {
+      await _pumpAppToDestination(tester, service, locale: 'fil_PH');
+
+      expect(find.text('May available na update'), findsOneWidget);
+      expect(find.text('I-update ngayon'), findsOneWidget);
+      expect(find.text('Mamaya'), findsOneWidget);
+      expect(find.text('Improved reporting.'), findsOneWidget);
+
+      await tester.tap(find.text('I-update ngayon'));
+      await tester.pumpAndSettle();
+
+      expect(openedUrls, [
+        Uri.parse('https://downloads.example.test/InfraTrack-1.0.2.apk'),
+      ]);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      debugDefaultTargetPlatformOverride = originalPlatform;
+      infraLocale.value = const Locale('en', 'US');
+    }
+  });
+
+  testWidgets('Later dismisses the update prompt for the app session', (
+    WidgetTester tester,
+  ) async {
+    final originalPlatform = debugDefaultTargetPlatformOverride;
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final service = AppUpdateService(
+      client: MockClient(
+        (_) async => http.Response(jsonEncode(_updateMetadata), 200),
+      ),
+      installedBuildNumberLoader: () async => 2,
+    );
+
+    try {
+      await _pumpAppToDestination(tester, service);
+      expect(find.text('Update available'), findsOneWidget);
+
+      await tester.tap(find.text('Later'));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 5));
+
+      expect(find.text('Update available'), findsNothing);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      debugDefaultTargetPlatformOverride = originalPlatform;
+      infraLocale.value = const Locale('en', 'US');
+    }
+  });
+
+  testWidgets('startup continues while the update check is still pending', (
+    WidgetTester tester,
+  ) async {
+    final originalPlatform = debugDefaultTargetPlatformOverride;
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final response = Completer<http.Response>();
+    var requestCount = 0;
+    var installedBuildNumberReadCount = 0;
+    final service = AppUpdateService(
+      client: MockClient((_) {
+        requestCount++;
+        return response.future;
+      }),
+      installedBuildNumberLoader: () async {
+        installedBuildNumberReadCount++;
+        return 2;
+      },
+    );
+
+    try {
+      SharedPreferences.setMockInitialValues({});
+      await AppGuidePreferences.markGuideCompleted();
+      await tester.pumpWidget(InfraTrackApp(updateService: service));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LoginPage), findsOneWidget);
+      expect(find.text('Update available'), findsNothing);
+      expect(requestCount, 1);
+
+      response.complete(http.Response(jsonEncode(_updateMetadata), 200));
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(installedBuildNumberReadCount, 1);
+      expect(find.text('Update available'), findsOneWidget);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      debugDefaultTargetPlatformOverride = originalPlatform;
+      infraLocale.value = const Locale('en', 'US');
+    }
+  });
+}
+
+Future<void> _pumpAppToDestination(
+  WidgetTester tester,
+  AppUpdateService service, {
+  String locale = 'en_US',
+}) async {
+  SharedPreferences.setMockInitialValues({languagePreferenceKey: locale});
+  await AppGuidePreferences.markGuideCompleted();
+  await tester.pumpWidget(InfraTrackApp(updateService: service));
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 3));
+  await tester.pumpAndSettle();
+}

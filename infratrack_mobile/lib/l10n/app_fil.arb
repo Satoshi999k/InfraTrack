@@ -144,5 +144,18 @@
   "idFront": "Harap",
   "idFrontHint": "Malinaw at walang silaw",
   "idBack": "Likod",
-  "idBackHint": "Kailangan, walang silaw"
+  "idBackHint": "Kailangan, walang silaw",
+  "appUpdateAvailableTitle": "May available na update",
+  "appUpdateMessage": "Handa nang i-install ang bersyon {version} ng InfraTrack.",
+  "@appUpdateMessage": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateReleaseNotesTitle": "Ano ang bago",
+  "appUpdateNow": "I-update ngayon",
+  "appUpdateLater": "Mamaya",
+  "appUpdateOpenFailed": "Hindi mabuksan ang link ng APK. Subukan muli mamaya."
 }
