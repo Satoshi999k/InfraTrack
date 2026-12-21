@@ -7,65 +7,65 @@ release is available and open its download link from the app.
 
 ## Goals
 
-- Check for a newer Android build during app startup without delaying access to
-  the app when the check is slow or unavailable.
-- Show an optional, dismissible prompt with release notes and **Update now** /
-  **Later** actions.
-- Open the release's public HTTPS APK URL in the system browser; Android remains
-  responsible for confirming and installing the APK.
-- Keep release metadata centrally configurable through the existing API.
+- Discover the latest published stable InfraTrack release from GitHub without
+  per-release API environment changes.
+- Check during Android startup and present a full-screen, optional update page
+  when the release is newer than the installed build.
+- Open the release's public HTTPS APK URL in the system browser; Android
+  remains responsible for confirming and installing the APK.
+- Keep startup non-blocking when GitHub is unavailable or no valid release is
+  published.
 
 ## Non-goals and constraints
 
-- No silent installation, forced update, Play Store integration, iOS updater, or
-  APK-upload interface.
-- The API provides metadata only; the APK must live at a stable public HTTPS
-  URL, not on ephemeral server storage.
-- Android must accept the new APK as an update to the installed app. Preserve
-  the application ID and release signing key, and increment the build number
-  for each release.
-- If update metadata cannot be fetched, the app continues normally and does not
-  show an update prompt.
+- No silent installation, forced update, Play Store integration, iOS updater,
+  or APK-upload interface.
+- The GitHub repository must be public so the API can read its release
+  metadata without credentials.
+- Each release tag must include the Android build number in the form
+  `vMAJOR.MINOR.PATCH+BUILD`, such as `v1.0.2+3`.
+- The release must include a public GitHub APK asset named `app-release.apk`.
+- Preserve the Android application ID and release signing key, and increment
+  the build number for each release.
+- If update metadata cannot be fetched, the app continues normally and does
+  not show an update page.
 
 ## Approaches
 
-- **API-backed metadata (selected):** Add a public, unauthenticated API endpoint
-  that returns the latest app version, Android build number, APK URL, and
-  optional release notes. The mobile app compares the build number with its
-  installed build and prompts only when the server's build is newer. This
-  centralizes release metadata but requires an API deployment and updating
-  server configuration for each release.
-- **Static release manifest:** Host a JSON manifest alongside the release APK
-  and have the app check that URL directly. This avoids backend changes, but
-  release metadata is managed separately from the API.
-
-The API-backed approach was selected because InfraTrack already uses the
-production API from the mobile app and it gives one central place to publish
-release metadata. The update prompt is optional, not mandatory.
+- **API-backed GitHub lookup (selected):** The existing public mobile API
+  endpoint reads GitHub's latest-release API and caches the result briefly.
+  The mobile app continues using the same API route and compares build
+  numbers. This preserves compatibility with already-installed app versions,
+  while making GitHub Releases the source of truth.
+- **Direct mobile GitHub lookup:** Each app installation reads GitHub itself.
+  This would make every device share GitHub's unauthenticated API rate limit
+  and would not help existing app versions that already check the API.
 
 ## Proposed behavior
 
-- Add a public Android update endpoint under `/api/mobile/` that returns the
-  latest version/build, download URL, and release notes from server environment
-  configuration. It does not depend on authentication or the database.
-- On Android startup, fetch update metadata in the background and compare build
-  numbers, not version-name strings.
-- Once the main app screen is available, show a branded dialog only when a
-  newer build exists. **Update now** opens the HTTPS APK URL; **Later** dismisses
-  the dialog.
-- Do not block sign-in, session restoration, or normal app use on network or
-  configuration errors. Do not repeatedly show a dismissed prompt during the
-  same app session.
-- Configure the release values and APK URL in the API hosting environment.
-  Publishing a release remains a manual step: upload the signed APK to durable
-  public HTTPS storage, then update the API configuration and deploy it.
+- `GET /api/mobile/app-update` reads
+  `https://api.github.com/repos/Satoshi999k/InfraTrack/releases/latest`.
+- Parse `vMAJOR.MINOR.PATCH+BUILD` from `tag_name`, select the
+  `app-release.apk` asset, and return the existing update metadata shape:
+  version, build number, APK URL, and release notes.
+- Cache successful and unavailable lookups for five minutes; concurrent
+  requests share one GitHub fetch.
+- On Android startup, the app checks update metadata in the background. When
+  a newer build exists, show a full-screen page above the app with release
+  notes, **Update now**, and **Later**.
+- **Update now** opens the HTTPS APK URL externally; **Later** dismisses the
+  page for the current app session.
+- Do not block sign-in, session restoration, or normal app use when the check
+  fails or no published stable release is available.
+- Publishing a release requires uploading the signed APK and publishing the
+  matching release tag. The API does not require per-release metadata
+  configuration or redeployment.
 
 ## Builder decisions
 
-- Choose field names, validation, and error handling consistent with existing
-  server and mobile API patterns.
-- Use the project's existing dependencies where suitable; add only the
-  maintained Flutter package(s) needed to read the installed build number and
-  open the external APK URL.
-- Add focused backend and Flutter tests for valid update metadata, no-update
-  behavior, update prompting, dismissal, and non-blocking fetch failure.
+- Use the existing Node.js `fetch`, Flutter dependencies, and API route; add no
+  dependencies or release secrets.
+- Validate the tag, build number, and HTTPS GitHub asset URL before returning
+  update metadata.
+- Test GitHub response mapping, cache behavior, invalid/missing release assets,
+  full-screen layout, prompt dismissal, and non-blocking startup.

@@ -22,7 +22,7 @@ import {
   resolveMysqlDumpPath,
 } from "./databaseBackup.js";
 import { serializeAdminAuthUser } from "./authUser.js";
-import { getMobileAppUpdateResponse } from "./mobileAppUpdate.js";
+import { createMobileAppUpdateFetcher } from "./mobileAppUpdate.js";
 import { getSessionExpiryHours } from "./sessionExpiry.js";
 import { assessReportSeverity, REPORT_SEVERITIES } from "./severityAssessment.js";
 import ffmpegPath from "ffmpeg-static";
@@ -106,6 +106,7 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
+const getMobileAppUpdateResponse = createMobileAppUpdateFetcher();
 app.set("trust proxy", process.env.TRUST_PROXY === "true");
 const port = Number(process.env.PORT || 3001);
 const forceHttps = String(process.env.FORCE_HTTPS || "false").toLowerCase() === "true";
@@ -1431,8 +1432,8 @@ app.get("/api/health", async (_req, res) => {
   try { await pool.query("SELECT 1"); res.json({ ok: true, service: "InfraTrack Admin API", database: dbName }); }
   catch { res.status(503).json({ ok: false, error: "Database unavailable" }); }
 });
-app.get("/api/mobile/app-update", (_req, res) => {
-  const { status, body } = getMobileAppUpdateResponse();
+app.get("/api/mobile/app-update", async (_req, res) => {
+  const { status, body } = await getMobileAppUpdateResponse();
   res.set("Cache-Control", "no-store").status(status).json(body);
 });
 app.get("/api/mobile/issues/:id/discussion", async (req, res) => {

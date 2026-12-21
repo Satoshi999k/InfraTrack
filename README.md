@@ -300,17 +300,15 @@ The Android APK is generated under `infratrack_mobile/build/app/outputs/flutter-
 
 #### Android APK update prompts
 
-InfraTrack checks the API at startup for a newer Android build. To publish an update:
+InfraTrack checks for a newer Android release when the app starts. The API reads the latest published stable release from this public GitHub repository and caches the result briefly; publishing a release does not require changing API environment variables or redeploying the API.
 
-1. Increment the build-number part after `+` in `infratrack_mobile/pubspec.yaml` (for example, `1.0.1+2` to `1.0.2+3`) and preserve the Android application ID and release signing key.
-2. Build the release APK and upload it to durable storage that provides a public HTTPS download URL.
-3. Configure these variables in the API hosting environment, then deploy the API:
-   - `MOBILE_APP_VERSION`: user-facing version name, such as `1.0.2`.
-   - `MOBILE_APP_BUILD_NUMBER`: positive integer build number, such as `3`; it must be higher than the installed build.
-   - `MOBILE_APP_APK_URL`: public HTTPS URL for that release APK.
-   - `MOBILE_APP_RELEASE_NOTES`: optional notes shown in the update prompt.
+To publish an update:
 
-The public `GET /api/mobile/app-update` endpoint returns 503 until the required values are configured. The app treats an unavailable update check as non-blocking. **Update now** opens the APK link in the system browser; Android asks the resident to allow installation and confirm the update. Keep using the same signing key so Android can install the new APK over the existing app.
+1. Increment both the version and build number in `infratrack_mobile/pubspec.yaml` (for example, `1.0.1+2` to `1.0.2+3`). Preserve the Android application ID and release signing key.
+2. Build the signed release APK. Upload the universal APK as `app-release.apk` to a new GitHub Release in this repository.
+3. Use a release tag that includes both version and build number, such as `v1.0.2+3`, and publish the release (not as a draft or prerelease). Add release notes if they should appear in the app.
+
+The API's public `GET /api/mobile/app-update` endpoint reads the latest published release from GitHub; its first deployment enables this integration, and later releases need no API configuration changes. GitHub release checks are cached for up to five minutes. When an installed Android app is older, it displays a full-screen update page at startup. **Update now** opens the APK in the system browser; Android asks the resident to allow installation and confirm the update. **Later** continues to the app for the current session.
 
 ### Promotional website
 
@@ -328,7 +326,7 @@ npm run build
 - Set `DB_SSL=true` when required by the managed MySQL provider. Configure `TRUST_PROXY=true` only when the API is actually behind a trusted reverse proxy.
 - Configure persistent media storage before using uploads on ephemeral hosting. Configure EmailJS or Resend API variables for transactional email on Render; outbound SMTP is blocked there.
 - InfraTrack emails account-created and account-verified notices to residents, and sends monthly report summaries to active admin/LGU accounts after 8 a.m. on the last day of each month (Mati City time). Scheduled messages require the email provider to be configured and the API service to be running.
-- Android APK updates require the `MOBILE_APP_VERSION`, `MOBILE_APP_BUILD_NUMBER`, and `MOBILE_APP_APK_URL` environment variables, plus optional `MOBILE_APP_RELEASE_NOTES`; host the APK on durable public HTTPS storage and redeploy the API whenever release metadata changes.
+- Android APK updates are discovered from published GitHub Releases. The API host must be able to reach `api.github.com`; no per-release update environment variables are required.
 - Use HTTPS for deployed services. Android/iOS production builds should be built with the intended API URL and release signing configuration.
 - Deployment providers, secrets, domains, database instances, and account credentials are environment-specific and are not stored in this repository.
 

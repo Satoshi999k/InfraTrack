@@ -201,12 +201,7 @@ class InfraTrackApp extends StatefulWidget {
 class _InfraTrackAppState extends State<InfraTrackApp> {
   final _navigatorKey = GlobalKey<NavigatorState>();
   late final _updateService = widget.updateService ?? AppUpdateService();
-  late final _startupObserver = _StartupDestinationObserver(
-    _handleStartupDestinationReady,
-  );
   AppUpdateInfo? _pendingUpdate;
-  bool _startupDestinationReady = false;
-  bool _updatePromptShown = false;
 
   @override
   void initState() {
@@ -221,39 +216,7 @@ class _InfraTrackAppState extends State<InfraTrackApp> {
   Future<void> _checkForUpdate() async {
     final update = await _updateService.checkForUpdate();
     if (!mounted || update == null) return;
-    _pendingUpdate = update;
-    _showUpdatePromptWhenReady();
-  }
-
-  void _handleStartupDestinationReady() {
-    _startupDestinationReady = true;
-    _showUpdatePromptWhenReady();
-  }
-
-  void _showUpdatePromptWhenReady() {
-    final update = _pendingUpdate;
-    if (!_startupDestinationReady || _updatePromptShown || update == null) {
-      return;
-    }
-    _updatePromptShown = true;
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final navigatorContext = _navigatorKey.currentContext;
-      if (!mounted || navigatorContext == null) return;
-
-      showDialog<void>(
-        context: navigatorContext,
-        builder: (dialogContext) => AppUpdatePrompt(
-          update: update,
-          onLater: () => Navigator.of(dialogContext).pop(),
-          onUpdate: () {
-            Navigator.of(dialogContext).pop();
-            unawaited(_openUpdate(update));
-          },
-        ),
-      );
-    });
-    WidgetsBinding.instance.ensureVisualUpdate();
+    setState(() => _pendingUpdate = update);
   }
 
   Future<void> _openUpdate(AppUpdateInfo update) async {
@@ -290,7 +253,6 @@ class _InfraTrackAppState extends State<InfraTrackApp> {
         };
         return MaterialApp(
           navigatorKey: _navigatorKey,
-          navigatorObservers: [_startupObserver],
           debugShowCheckedModeBanner: false,
           title: 'InfraTrack',
           locale: locale,
@@ -334,6 +296,18 @@ class _InfraTrackAppState extends State<InfraTrackApp> {
                             message: issue,
                             onRetry: ApiService.checkServerConnection,
                           ),
+                        if (_pendingUpdate case final update?)
+                          Positioned.fill(
+                            child: AppUpdatePrompt(
+                              update: update,
+                              onLater: () =>
+                                  setState(() => _pendingUpdate = null),
+                              onUpdate: () {
+                                setState(() => _pendingUpdate = null);
+                                unawaited(_openUpdate(update));
+                              },
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -346,25 +320,6 @@ class _InfraTrackAppState extends State<InfraTrackApp> {
       },
     ),
   );
-}
-
-const _startupDestinationRouteName = 'startup-destination';
-
-class _StartupDestinationObserver extends NavigatorObserver {
-  _StartupDestinationObserver(this.onStartupDestinationReady);
-
-  final VoidCallback onStartupDestinationReady;
-  bool _reported = false;
-
-  @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
-    super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
-    if (_reported || newRoute?.settings.name != _startupDestinationRouteName) {
-      return;
-    }
-    _reported = true;
-    onStartupDestinationReady();
-  }
 }
 
 class AppUpdatePrompt extends StatelessWidget {
@@ -384,39 +339,98 @@ class AppUpdatePrompt extends StatelessWidget {
     final localizations = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    return AlertDialog(
-      icon: const Icon(Icons.system_update_alt_rounded, color: teal, size: 32),
-      title: Text(localizations.appUpdateAvailableTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(localizations.appUpdateMessage(update.version)),
-          if (update.releaseNotes.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Text(
-              localizations.appUpdateReleaseNotesTitle,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: navy,
-                fontWeight: FontWeight.w700,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: sand,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+        systemNavigationBarColor: sand,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: sand,
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: SizedBox(
+                width: double.infinity,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(28, 32, 28, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 88,
+                          height: 88,
+                          decoration: const BoxDecoration(
+                            color: Color(0x1F1B8A83),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.system_update_alt_rounded,
+                            color: teal,
+                            size: 42,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      Text(
+                        localizations.appUpdateAvailableTitle,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          color: navy,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        localizations.appUpdateMessage(update.version),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyLarge,
+                      ),
+                      if (update.releaseNotes.isNotEmpty) ...[
+                        const SizedBox(height: 28),
+                        Text(
+                          localizations.appUpdateReleaseNotesTitle,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: navy,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          update.releaseNotes,
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ],
+                      const SizedBox(height: 32),
+                      FilledButton.icon(
+                        onPressed: onUpdate,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: teal,
+                          minimumSize: const Size.fromHeight(54),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        icon: const Icon(Icons.download_rounded, size: 18),
+                        label: Text(localizations.appUpdateNow),
+                      ),
+                      const SizedBox(height: 8),
+                      TextButton(
+                        onPressed: onLater,
+                        child: Text(localizations.appUpdateLater),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
-            const SizedBox(height: 4),
-            Text(update.releaseNotes),
-          ],
-        ],
+          ),
+        ),
       ),
-      actions: [
-        TextButton(
-          onPressed: onLater,
-          child: Text(localizations.appUpdateLater),
-        ),
-        FilledButton.icon(
-          onPressed: onUpdate,
-          icon: const Icon(Icons.download_rounded, size: 18),
-          label: Text(localizations.appUpdateNow),
-        ),
-      ],
     );
   }
 }
@@ -571,7 +585,6 @@ class _AppLoadingPageState extends State<AppLoadingPage> {
     if (!_sessionReady || !mounted) return;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
-        settings: const RouteSettings(name: _startupDestinationRouteName),
         builder: (_) {
           final notice = ApiService.consumeSessionNotice();
           return ApiService.isSignedIn

@@ -1,86 +1,130 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import {
-  getMobileAppUpdateConfig,
-  getMobileAppUpdateResponse,
-} from "./mobileAppUpdate.js";
+import { createMobileAppUpdateFetcher } from "./mobileAppUpdate.js";
 
-const validEnv = {
-  MOBILE_APP_VERSION: "1.0.2",
-  MOBILE_APP_BUILD_NUMBER: "3",
-  MOBILE_APP_APK_URL: "https://downloads.example.test/InfraTrack-1.0.2.apk",
-  MOBILE_APP_RELEASE_NOTES: "Improved reporting.",
+const release = {
+  tag_name: "v1.0.2+3",
+  body: "Improved reporting.",
+  assets: [
+    {
+      name: "checksums.txt",
+      browser_download_url:
+        "https://github.com/Satoshi999k/InfraTrack/releases/download/v1.0.2%2B3/checksums.txt",
+    },
+    {
+      name: "app-release.apk",
+      browser_download_url:
+        "https://github.com/Satoshi999k/InfraTrack/releases/download/v1.0.2%2B3/app-release.apk",
+    },
+  ],
 };
 
-test("returns normalized mobile update metadata from valid configuration", () => {
-  assert.deepEqual(getMobileAppUpdateConfig(validEnv), {
-    version: "1.0.2",
-    buildNumber: 3,
-    apkUrl: "https://downloads.example.test/InfraTrack-1.0.2.apk",
-    releaseNotes: "Improved reporting.",
+function githubResponse(json) {
+  return {
+    ok: true,
+    status: 200,
+    json: async () => json,
+  };
+}
+
+test("maps the latest published GitHub release to mobile update metadata", async () => {
+  let requestUrl;
+  let requestOptions;
+  const getResponse = createMobileAppUpdateFetcher({
+    fetchImpl: async (url, options) => {
+      requestUrl = url;
+      requestOptions = options;
+      return githubResponse(release);
+    },
   });
-});
 
-test("returns null when required update configuration is missing", () => {
-  assert.equal(getMobileAppUpdateConfig({}), null);
+  const result = await getResponse();
+
   assert.equal(
-    getMobileAppUpdateConfig({
-      ...validEnv,
-      MOBILE_APP_APK_URL: " ",
-    }),
-    null,
+    requestUrl,
+    "https://api.github.com/repos/Satoshi999k/InfraTrack/releases/latest",
   );
-});
-
-test("rejects build numbers that are not positive integers", () => {
-  for (const buildNumber of ["0", "-1", "2.5", "2abc"]) {
-    assert.equal(
-      getMobileAppUpdateConfig({
-        ...validEnv,
-        MOBILE_APP_BUILD_NUMBER: buildNumber,
-      }),
-      null,
-      `build number ${buildNumber} should be rejected`,
-    );
-  }
-});
-
-test("rejects malformed or non-HTTPS APK URLs", () => {
-  for (const apkUrl of [
-    "not-a-url",
-    "http://downloads.example.test/app.apk",
-    "javascript:alert(1)",
-  ]) {
-    assert.equal(
-      getMobileAppUpdateConfig({ ...validEnv, MOBILE_APP_APK_URL: apkUrl }),
-      null,
-      `APK URL ${apkUrl} should be rejected`,
-    );
-  }
-});
-
-test("release notes are optional and normalized to an empty string", () => {
-  const { MOBILE_APP_RELEASE_NOTES: _releaseNotes, ...env } = validEnv;
-
-  assert.equal(getMobileAppUpdateConfig(env).releaseNotes, "");
-});
-
-test("available update metadata is returned with an HTTP success status", () => {
-  assert.deepEqual(getMobileAppUpdateResponse(validEnv), {
+  assert.equal(requestOptions.headers.Accept, "application/vnd.github+json");
+  assert.deepEqual(result, {
     status: 200,
     body: {
       version: "1.0.2",
       buildNumber: 3,
-      apkUrl: "https://downloads.example.test/InfraTrack-1.0.2.apk",
+      apkUrl: release.assets[1].browser_download_url,
       releaseNotes: "Improved reporting.",
     },
   });
 });
 
-test("unconfigured update metadata returns an explicit unavailable response", () => {
-  assert.deepEqual(getMobileAppUpdateResponse({}), {
-    status: 503,
-    body: { error: "Mobile app update is not configured." },
+test("returns unavailable when the release tag has no build number or APK", async () => {
+  for (const invalidRelease of [
+    { ...release, tag_name: "v1.0.2" },
+    { ...release, assets: [release.assets[0]] },
+  ]) {
+    const getResponse = createMobileAppUpdateFetcher({
+      fetchImpl: async () => githubResponse(invalidRelease),
+    });
+
+    assert.equal((await getResponse()).status, 503);
+  }
+});
+
+test("caches and shares concurrent GitHub release lookups", async () => {
+  let fetchCount = 0;
+  const getResponse = createMobileAppUpdateFetcher({
+    fetchImpl: async () => {
+      fetchCount++;
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      return githubResponse(release);
+    },
   });
+
+  const [first, concurrent] = await Promise.all([getResponse(), getResponse()]);
+  const cached = await getResponse();
+
+  assert.deepEqual(first, concurrent);
+  assert.deepEqual(cached, first);
+  assert.equal(fetchCount, 1);
+});
+
+test("caches unavailable GitHub results for five minutes", async () => {
+  let fetchCount = 0;
+  let currentTime = 1_000;
+  const getResponse = createMobileAppUpdateFetcher({
+    now: () => currentTime,
+    fetchImpl: async () => {
+      fetchCount++;
+      return { ok: false, status: 404 };
+    },
+  });
+
+  await getResponse();
+  currentTime += 60_000;
+  await getResponse();
+
+  assert.equal(fetchCount, 1);
+});
+
+test("returns unavailable when GitHub cannot be reached", async () => {
+  const loggedErrors = [];
+  const originalConsoleError = console.error;
+  console.error = (...args) => loggedErrors.push(args);
+  const getResponse = createMobileAppUpdateFetcher({
+    fetchImpl: async () => {
+      throw new Error("network unavailable");
+    },
+  });
+
+  try {
+    assert.deepEqual(await getResponse(), {
+      status: 503,
+      body: {
+        error: "No compatible published Android APK release is available.",
+      },
+    });
+  } finally {
+    console.error = originalConsoleError;
+  }
+  assert.equal(loggedErrors.length, 1);
 });

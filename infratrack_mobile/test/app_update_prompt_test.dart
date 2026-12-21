@@ -21,7 +21,7 @@ const _updateMetadata = {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('update prompt is localized and opens the published APK', (
+  testWidgets('update prompt fills the screen and opens the published APK', (
     WidgetTester tester,
   ) async {
     final originalPlatform = debugDefaultTargetPlatformOverride;
@@ -41,6 +41,11 @@ void main() {
     try {
       await _pumpAppToDestination(tester, service, locale: 'fil_PH');
 
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(
+        tester.getSize(find.byType(AppUpdatePrompt)),
+        tester.getSize(find.byType(MaterialApp)),
+      );
       expect(find.text('May available na update'), findsOneWidget);
       expect(find.text('I-update ngayon'), findsOneWidget);
       expect(find.text('Mamaya'), findsOneWidget);

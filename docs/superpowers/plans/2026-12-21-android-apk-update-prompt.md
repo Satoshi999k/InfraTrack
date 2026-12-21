@@ -1,5 +1,7 @@
 # Android APK Update Prompt Implementation Plan
 
+> **Status:** Historical plan for the initial environment-backed updater. The current GitHub-release design is documented in [the updated spec](../specs/2026-12-21-android-apk-update-prompt-design.md); follow that spec for future changes.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Notify InfraTrack Android users when a newer signed APK is available and let them open its download link.
