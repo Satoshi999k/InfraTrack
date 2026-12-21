@@ -338,6 +338,9 @@ class AppUpdatePrompt extends StatelessWidget {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final releaseNotes = _withoutDuplicateReleaseNotesHeading(
+      update.releaseNotes,
+    );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -361,21 +364,16 @@ class AppUpdatePrompt extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Center(
-                        child: Container(
-                          width: 88,
-                          height: 88,
-                          decoration: const BoxDecoration(
-                            color: Color(0x1F1B8A83),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.system_update_alt_rounded,
-                            color: teal,
-                            size: 42,
-                          ),
+                        child: Image.asset(
+                          'assets/icons/app_update_illustration.png',
+                          key: const ValueKey('app-update-illustration'),
+                          width: 184,
+                          height: 184,
+                          fit: BoxFit.contain,
+                          excludeFromSemantics: true,
                         ),
                       ),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 20),
                       Text(
                         localizations.appUpdateAvailableTitle,
                         textAlign: TextAlign.center,
@@ -390,7 +388,7 @@ class AppUpdatePrompt extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyLarge,
                       ),
-                      if (update.releaseNotes.isNotEmpty) ...[
+                      if (releaseNotes.isNotEmpty) ...[
                         const SizedBox(height: 28),
                         Text(
                           localizations.appUpdateReleaseNotesTitle,
@@ -400,16 +398,14 @@ class AppUpdatePrompt extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Text(
-                          update.releaseNotes,
-                          style: theme.textTheme.bodyMedium,
-                        ),
+                        Text(releaseNotes, style: theme.textTheme.bodyMedium),
                       ],
                       const SizedBox(height: 32),
                       FilledButton.icon(
                         onPressed: onUpdate,
                         style: FilledButton.styleFrom(
                           backgroundColor: teal,
+                          foregroundColor: Colors.white,
                           minimumSize: const Size.fromHeight(54),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
@@ -433,6 +429,18 @@ class AppUpdatePrompt extends StatelessWidget {
       ),
     );
   }
+}
+
+String _withoutDuplicateReleaseNotesHeading(String releaseNotes) {
+  final lines = releaseNotes.trimLeft().split(RegExp(r'\r?\n'));
+  if (lines.isEmpty ||
+      !RegExp(
+        r"^#{0,6}\s*what['’]s new\s*$",
+        caseSensitive: false,
+      ).hasMatch(lines.first.trim())) {
+    return releaseNotes.trim();
+  }
+  return lines.skip(1).join('\n').trim();
 }
 
 class _ConnectionUnavailablePage extends StatefulWidget {

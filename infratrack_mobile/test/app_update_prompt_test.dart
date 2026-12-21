@@ -15,13 +15,13 @@ const _updateMetadata = {
   'version': '1.0.2',
   'buildNumber': 3,
   'apkUrl': 'https://downloads.example.test/InfraTrack-1.0.2.apk',
-  'releaseNotes': 'Improved reporting.',
+  'releaseNotes': "## What's new\n\n- Improved reporting.",
 };
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('update prompt fills the screen and opens the published APK', (
+  testWidgets('update prompt uses the supplied artwork and readable copy', (
     WidgetTester tester,
   ) async {
     final originalPlatform = debugDefaultTargetPlatformOverride;
@@ -49,7 +49,28 @@ void main() {
       expect(find.text('May available na update'), findsOneWidget);
       expect(find.text('I-update ngayon'), findsOneWidget);
       expect(find.text('Mamaya'), findsOneWidget);
-      expect(find.text('Improved reporting.'), findsOneWidget);
+      expect(find.text('Ano ang bago'), findsOneWidget);
+      expect(find.textContaining("What's new"), findsNothing);
+      final releaseNotes = tester
+          .widgetList<Text>(find.byType(Text))
+          .singleWhere(
+            (text) => text.data?.contains('Improved reporting.') ?? false,
+          );
+      expect(releaseNotes.data, '- Improved reporting.');
+      final updateButtonFinder = find.descendant(
+        of: find.byType(AppUpdatePrompt),
+        matching: find.byType(FilledButton),
+      );
+      final updateButton = tester.widget<FilledButton>(updateButtonFinder);
+      expect(updateButton.style?.foregroundColor?.resolve({}), Colors.white);
+      final illustration = tester.widget<Image>(
+        find.byKey(const ValueKey('app-update-illustration')),
+      );
+      expect(illustration.image, isA<AssetImage>());
+      expect(
+        (illustration.image as AssetImage).assetName,
+        'assets/icons/app_update_illustration.png',
+      );
 
       await tester.tap(find.text('I-update ngayon'));
       await tester.pumpAndSettle();
