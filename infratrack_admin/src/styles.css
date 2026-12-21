@@ -1947,15 +1947,13 @@ a:focus-visible,
 .queue-filters {
   display: flex;
   flex: 0 1 auto;
-  flex-wrap: nowrap;
+  min-width: 0;
+  flex-wrap: wrap;
   gap: 6px;
   max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
+  overflow-x: visible;
+  overflow-y: visible;
   margin: 0;
-}
-.queue-filters::-webkit-scrollbar {
-  display: none;
 }
 .queue-filters .filter {
   display: inline-flex;
@@ -6526,9 +6524,6 @@ tbody tr:last-child td {
   }
   .queue-filters {
     width: 100%;
-    flex-wrap: wrap;
-    overflow-x: visible;
-    overflow-y: visible;
   }
   .queue-filters .filter {
     justify-content: center;
