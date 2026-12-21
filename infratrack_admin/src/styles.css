@@ -5435,7 +5435,7 @@ tbody tr:last-child td {
 }
 .advisory-comment-replies {
   margin: 0 0 8px 34px;
-  padding-left: 12px;
+  padding-left: 18px;
   border-left: 2px solid var(--line);
 }
 .advisory-engagement-comment.is-reply {

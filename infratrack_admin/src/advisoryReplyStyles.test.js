@@ -1,0 +1,25 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import postcss from "postcss";
+
+const stylesheet = postcss.parse(
+  await readFile(new URL("./styles.css", import.meta.url), "utf8"),
+);
+
+function getStyles(selector) {
+  const styles = {};
+  stylesheet.walkRules((rule) => {
+    if (!rule.selectors?.includes(selector)) return;
+    rule.walkDecls((declaration) => {
+      styles[declaration.prop] = declaration.value;
+    });
+  });
+  return styles;
+}
+
+test("advisory reply divider has clear space before the reply avatar", () => {
+  const replies = getStyles(".advisory-comment-replies");
+
+  assert.equal(replies["padding-left"], "18px");
+});
