@@ -100,6 +100,15 @@ void main() {
       await tester.pumpWidget(infraLocalizedTestApp(home: const NewsPage()));
       await tester.pumpAndSettle();
 
+      final advisoryImage = find.byKey(
+        const ValueKey('https://example.test/equipment.jpg-0'),
+      );
+      expect(advisoryImage, findsOneWidget);
+      expect(tester.getSize(advisoryImage).width, 390);
+      final postSeparators = find.byType(Divider);
+      expect(postSeparators, findsNWidgets(2));
+      expect(tester.getSize(postSeparators.first).width, 390);
+
       expect(find.text('Report updates'), findsOneWidget);
       expect(find.text('City advisories'), findsOneWidget);
       expect(find.text('Road repair on Rizal Street'), findsOneWidget);

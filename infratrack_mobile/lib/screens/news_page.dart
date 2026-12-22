@@ -210,6 +210,7 @@ class _NewsPageState extends State<NewsPage> {
     child: Builder(
       builder: (context) {
         final visibleIssues = _visibleIssues;
+        final visibleAdvisories = _visibleAdvisories;
         final displayedIssues = _showAllIssues
             ? visibleIssues
             : visibleIssues.take(_initialIssueLimit).toList();
@@ -337,7 +338,7 @@ class _NewsPageState extends State<NewsPage> {
                   isAdvisory: true,
                 ),
                 const SizedBox(height: 12),
-                if (_visibleAdvisories.isEmpty)
+                if (visibleAdvisories.isEmpty)
                   _NewsEmptyState(
                     icon: Icons.notifications_none_rounded,
                     title: _advisories.isEmpty
@@ -348,18 +349,21 @@ class _NewsPageState extends State<NewsPage> {
                         : 'Try another advisory type to see more official updates.',
                   )
                 else
-                  ..._visibleAdvisories.map(
-                    (advisory) => _PublicAdvisoryCard(
-                      key: ValueKey('advisory-${advisory['id']}'),
-                      advisory: advisory,
+                  for (var index = 0; index < visibleAdvisories.length; index++)
+                    _PublicAdvisoryCard(
+                      key: ValueKey(
+                        'advisory-${visibleAdvisories[index]['id']}',
+                      ),
+                      advisory: visibleAdvisories[index],
+                      showSeparator: index < visibleAdvisories.length - 1,
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) =>
-                              AdvisoryDetailsPage(advisory: advisory),
+                          builder: (_) => AdvisoryDetailsPage(
+                            advisory: visibleAdvisories[index],
+                          ),
                         ),
                       ),
                     ),
-                  ),
               ],
             ],
           ),
@@ -800,10 +804,12 @@ class _PublicAdvisoryCard extends StatefulWidget {
     super.key,
     required this.advisory,
     required this.onTap,
+    required this.showSeparator,
   });
 
   final Map<String, dynamic> advisory;
   final VoidCallback onTap;
+  final bool showSeparator;
 
   @override
   State<_PublicAdvisoryCard> createState() => _PublicAdvisoryCardState();
@@ -885,6 +891,23 @@ class _PublicAdvisoryCardState extends State<_PublicAdvisoryCard> {
       ),
     ),
   );
+
+  Widget _fullBleed(
+    BuildContext context,
+    Widget child, {
+    required double height,
+  }) {
+    final width = MediaQuery.sizeOf(context).width;
+    return SizedBox(
+      height: height,
+      child: OverflowBox(
+        alignment: Alignment.center,
+        minWidth: width,
+        maxWidth: width,
+        child: SizedBox(width: width, height: height, child: child),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -991,7 +1014,11 @@ class _PublicAdvisoryCardState extends State<_PublicAdvisoryCard> {
                   ),
                 ),
                 if (mediaUrl != null)
-                  _AdvisoryMedia(url: mediaUrl, kind: mediaKind),
+                  _fullBleed(
+                    context,
+                    _AdvisoryMedia(url: mediaUrl, kind: mediaKind),
+                    height: _AdvisoryMedia.defaultHeight,
+                  ),
               ],
             ),
           ),
@@ -1124,6 +1151,15 @@ class _PublicAdvisoryCardState extends State<_PublicAdvisoryCard> {
               ],
             ),
           ),
+          if (widget.showSeparator)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: _fullBleed(
+                context,
+                Divider(height: 1, thickness: 1, color: theme.dividerColor),
+                height: 1,
+              ),
+            ),
         ],
       ),
     );
@@ -2143,10 +2179,12 @@ class _AdvisoryInlineError extends StatelessWidget {
 }
 
 class _AdvisoryMedia extends StatefulWidget {
+  static const defaultHeight = 170.0;
+
   const _AdvisoryMedia({
     required this.url,
     required this.kind,
-    this.height = 170,
+    this.height = defaultHeight,
   });
 
   final String url;
