@@ -236,7 +236,8 @@ The API reads environment variables from `infratrack_admin/.env`. Start from [`i
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name for durable advisory media | Optional |
 | `CLOUDINARY_UPLOAD_PRESET` | Cloudinary upload preset | Optional; configure durable storage for serverless deployments |
 | `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Server-side signed Cloudinary upload fallback | Optional; keep the secret server-side |
-| `LOGIN_MAX_ATTEMPTS` | Login attempts allowed per IP within the server's rate-limit window | Defaults to `10` |
+| `LOGIN_MAX_ATTEMPTS` | Login attempts allowed per account and IP within the server's 15-minute rate-limit window | Defaults to `10` |
+| `LOGIN_MAX_IP_ATTEMPTS` | Total login attempts allowed from one IP within the server's 15-minute rate-limit window | Defaults to `100` |
 | `EMAILJS_SERVICE_ID` / `EMAILJS_TEMPLATE_ID` | EmailJS Gmail service and email template IDs | Configure when using EmailJS to send from a connected Gmail account |
 | `EMAILJS_PUBLIC_KEY` / `EMAILJS_PRIVATE_KEY` | EmailJS API keys | Required with the service and template IDs; keep the private key server-side |
 | `EMAILJS_FROM_NAME` | Sender display name for EmailJS messages | Defaults to `InfraTrack`; the connected Gmail account is the sender |

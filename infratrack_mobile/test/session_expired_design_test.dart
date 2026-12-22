@@ -15,7 +15,7 @@ void main() {
     WidgetTester tester,
   ) async {
     final lastOpened = DateTime.now()
-        .subtract(const Duration(hours: 9))
+        .subtract(const Duration(days: 8))
         .millisecondsSinceEpoch;
     SharedPreferences.setMockInitialValues({
       'session_token': 'expired-session-test-token',
@@ -44,7 +44,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.textContaining('8 hours of inactivity'), findsOneWidget);
+      expect(find.textContaining('7 days of inactivity'), findsOneWidget);
       expect(
         find.textContaining('Your reports and account details are safe'),
         findsOneWidget,
@@ -55,6 +55,26 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
+      await ApiService.signOutForExpiredSession();
+    }
+  });
+
+  test('restores a session used within the previous seven days', () async {
+    final lastOpened = DateTime.now()
+        .subtract(const Duration(days: 6))
+        .millisecondsSinceEpoch;
+    SharedPreferences.setMockInitialValues({
+      'session_token': 'active-session-test-token',
+      'session_user': jsonEncode({'id': 42, 'name': 'Test Resident'}),
+      'session_last_opened': lastOpened,
+    });
+
+    try {
+      await ApiService.restoreSession();
+
+      expect(ApiService.isSignedIn, isTrue);
+      expect(ApiService.consumeSessionNotice(), isNull);
+    } finally {
       await ApiService.signOutForExpiredSession();
     }
   });

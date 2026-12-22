@@ -24,6 +24,7 @@ import {
 import { serializeAdminAuthUser } from "./authUser.js";
 import { createMobileAppUpdateFetcher } from "./mobileAppUpdate.js";
 import { getSessionExpiryHours } from "./sessionExpiry.js";
+import { createLoginAttemptLimiter } from "./loginAttemptLimiter.js";
 import { assessReportSeverity, REPORT_SEVERITIES } from "./severityAssessment.js";
 import ffmpegPath from "ffmpeg-static";
 import { computeDuplicateMatch, escalateIssueSeverity } from "./automation.js";
@@ -111,17 +112,18 @@ app.set("trust proxy", process.env.TRUST_PROXY === "true");
 const port = Number(process.env.PORT || 3001);
 const forceHttps = String(process.env.FORCE_HTTPS || "false").toLowerCase() === "true";
 const recaptchaSecret = process.env.RECAPTCHA_SECRET_KEY || "";
-const loginAttempts = new Map();
+const loginMaxAttempts = Number(process.env.LOGIN_MAX_ATTEMPTS || 10);
+const loginMaxIpAttempts = Number(process.env.LOGIN_MAX_IP_ATTEMPTS || 100);
+const loginAttemptLimiter = createLoginAttemptLimiter({
+  maxAttemptsPerIdentity: loginMaxAttempts,
+  maxAttemptsPerIp: loginMaxIpAttempts,
+});
 const passwordResetRequestAttempts = new Map();
 const registrationAvailabilityAttempts = new Map();
 const chatbotRequests = new Map();
 let firebaseMessaging = null;
 let firebaseConfigurationWarningLogged = false;
 let firebaseConfigurationErrorLogged = false;
-const loginMaxAttempts = Number(process.env.LOGIN_MAX_ATTEMPTS || 10);
-if (!Number.isInteger(loginMaxAttempts) || loginMaxAttempts < 1) {
-  throw new Error("LOGIN_MAX_ATTEMPTS must be a positive integer");
-}
 const dbName = process.env.DB_NAME || "infratrack";
 const dbSsl = /^true$/i.test(process.env.DB_SSL || "false");
 const dbConfig = {
@@ -2312,31 +2314,27 @@ async function handleLogin(
 ) {
   const { email, password, recaptchaToken } = req.body ?? {};
   const ip = clientIp(req);
-  const now = Date.now();
-  const attempt = loginAttempts.get(ip) || { count: 0, resetAt: now + 15 * 60 * 1000 };
-  if (now > attempt.resetAt) { attempt.count = 0; attempt.resetAt = now + 15 * 60 * 1000; }
-  if (attempt.count >= loginMaxAttempts || isAutomatedUserAgent(req)) {
-    await writeAuditLog(req, { action: "login_blocked", resourceType: "authentication", details: { reason: isAutomatedUserAgent(req) ? "automated_user_agent" : "rate_limit", email: String(email ?? "").trim() } });
+  const automatedUserAgent = isAutomatedUserAgent(req);
+  if (loginAttemptLimiter.isBlocked(ip, email) || automatedUserAgent) {
+    await writeAuditLog(req, { action: "login_blocked", resourceType: "authentication", details: { reason: automatedUserAgent ? "automated_user_agent" : "rate_limit", email: String(email ?? "").trim() } });
     return res.status(429).json({ error: "Too many or automated login attempts. Please try again later." });
   }
   if (requireRecaptcha) {
     const captcha = await verifyRecaptcha(recaptchaToken, ip);
     if (!captcha.ok) {
-      attempt.count += 1;
-      loginAttempts.set(ip, attempt);
+      loginAttemptLimiter.record(ip, email);
       await writeAuditLog(req, { action: "login_blocked", resourceType: "authentication", details: { reason: "recaptcha_failed", email: String(email ?? "").trim() } });
       return res.status(403).json({ error: "Security verification failed. Please try again." });
     }
   }
-  attempt.count += 1;
-  loginAttempts.set(ip, attempt);
+  loginAttemptLimiter.record(ip, email);
   const [rows] = await pool.query("SELECT * FROM users WHERE email = ?", [String(email ?? "").trim()]);
   const user = rows[0];
   if (!user || !verifyPassword(String(password ?? ""), user.password_hash)) {
     await writeAuditLog(req, { action: "login_failed", resourceType: "authentication", details: { email: String(email ?? "").trim() }, actor: user ? { ...user, role: user.role } : { email: String(email ?? "").trim() } });
     return res.status(401).json({ error: "Invalid email or password" });
   }
-  loginAttempts.delete(ip);
+  loginAttemptLimiter.reset(ip, email);
   await restoreExpiredSuspension(user);
   if (user.role === "resident" && user.standing === "Banned") {
     await writeAuditLog(req, {

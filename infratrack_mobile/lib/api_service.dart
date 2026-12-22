@@ -82,7 +82,7 @@ class ApiService {
   static const _sessionUserKey = 'session_user';
   static const _lastOpenedKey = 'session_last_opened';
   // Keep the local restore window aligned with the server session lifetime.
-  static const _sessionLifetime = Duration(hours: 8);
+  static const _sessionLifetime = Duration(days: 7);
 
   static Map<String, dynamic>? currentUser;
   static Map<String, dynamic>? lastAccountCreatedEmailNotification;
@@ -131,7 +131,7 @@ class ApiService {
       lastOpenedMilliseconds,
     );
     if (DateTime.now().difference(lastOpened) >= _sessionLifetime) {
-      _sessionNotice = 'Your InfraTrack session expired after 8 hours of inactivity. Please sign in again.';
+      _sessionNotice = 'Your InfraTrack session expired after 7 days of inactivity. Please sign in again.';
       await _clearStoredSession(preferences);
       return;
     }
@@ -524,27 +524,27 @@ class ApiService {
       final response = await client
           .send(request)
           .timeout(const Duration(seconds: 60));
-    final body = await response.stream.bytesToString();
-    if (response.statusCode != 401) {
-      await _recordSessionActivity(requestToken);
-    }
-    if (response.statusCode == 401) {
-      _sessionNotice = 'Your session has expired. For your security, please sign in again to continue.';
-      await _clearSession();
-      sessionExpired.value++;
-    }
-    if (response.statusCode >= 400) {
+      final body = await response.stream.bytesToString();
+      if (response.statusCode != 401) {
+        await _recordSessionActivity(requestToken);
+      }
+      if (response.statusCode == 401) {
+        _sessionNotice = 'Your session has expired. For your security, please sign in again to continue.';
+        await _clearSession();
+        sessionExpired.value++;
+      }
+      if (response.statusCode >= 400) {
+        final decoded = body.isEmpty ? <String, dynamic>{} : jsonDecode(body);
+        throw Exception(
+          decoded['error'] ?? 'Could not submit verification documents.',
+        );
+      }
       final decoded = body.isEmpty ? <String, dynamic>{} : jsonDecode(body);
-      throw Exception(
-        decoded['error'] ?? 'Could not submit verification documents.',
-      );
-    }
-    final decoded = body.isEmpty ? <String, dynamic>{} : jsonDecode(body);
-    final verification = decoded['verification'];
-    if (currentUser != null && verification is String) {
-      currentUser = {...currentUser!, 'verification': verification};
-      await _persistSession();
-    }
+      final verification = decoded['verification'];
+      if (currentUser != null && verification is String) {
+        currentUser = {...currentUser!, 'verification': verification};
+        await _persistSession();
+      }
     } finally {
       client.close();
     }
