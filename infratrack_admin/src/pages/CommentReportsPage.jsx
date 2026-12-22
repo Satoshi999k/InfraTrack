@@ -33,8 +33,8 @@ export default function CommentReportsPage({
     <section className="comment-moderation-page">
       <header className="comment-moderation-heading">
         <div>
-          <h2>Resident flags</h2>
-          <p>Review comments residents report on public advisories.</p>
+          <h2>Resident reports</h2>
+          <p>Review comments reported on public advisories.</p>
         </div>
         <div
           className={`comment-moderation-count ${reports.length ? "has-reports" : "is-clear"}`}
@@ -81,43 +81,59 @@ export default function CommentReportsPage({
           )}
           {reports.map((report) => (
             <article className="comment-report-card" key={report.id}>
-              <div className="comment-report-topline">
+              <header className="comment-report-topline">
                 <span className="comment-report-reason">
                   <Flag size={14} />
-                  {getCommentReportReasonLabel(report.reason)}
+                  <span>{getCommentReportReasonLabel(report.reason)}</span>
                 </span>
-                <span className="comment-report-time">
+                <time
+                  className="comment-report-time"
+                  dateTime={report.created_at}
+                >
                   <CalendarClock size={14} />
-                  {new Date(report.created_at).toLocaleString()}
-                </span>
+                  <span>{new Date(report.created_at).toLocaleString()}</span>
+                </time>
+              </header>
+              <div className="comment-report-content">
+                <h3 className="comment-report-advisory">
+                  <MessageCircle size={16} aria-hidden="true" />
+                  <span className="comment-report-advisory-copy">
+                    <span className="comment-report-advisory-label">
+                      Comment on advisory
+                    </span>
+                    <span>{report.advisory_title}</span>
+                  </span>
+                </h3>
+                <blockquote aria-label="Reported comment">
+                  {report.body}
+                </blockquote>
               </div>
-              <p className="comment-report-advisory">
-                <MessageCircle size={15} />
-                {report.advisory_title}
-              </p>
-              <blockquote>{report.body}</blockquote>
-              <div className="comment-report-people">
-                <span>
-                  Reported by{" "}
-                  <button
-                    type="button"
-                    onClick={() => onOpenResident(report.reporter_id)}
-                  >
-                    {report.reporter_name}
-                  </button>
-                </span>
-                <span>
-                  Comment by{" "}
-                  <button
-                    type="button"
-                    onClick={() => onOpenResident(report.author_id)}
-                    disabled={!report.author_id}
-                  >
-                    {report.author_name}
-                  </button>
-                </span>
-              </div>
-              <div className="comment-report-actions">
+              <dl className="comment-report-people">
+                <div>
+                  <dt>Reported by</dt>
+                  <dd>
+                    <button
+                      type="button"
+                      onClick={() => onOpenResident(report.reporter_id)}
+                    >
+                      {report.reporter_name}
+                    </button>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Comment author</dt>
+                  <dd>
+                    <button
+                      type="button"
+                      onClick={() => onOpenResident(report.author_id)}
+                      disabled={!report.author_id}
+                    >
+                      {report.author_name}
+                    </button>
+                  </dd>
+                </div>
+              </dl>
+              <footer className="comment-report-actions">
                 <button
                   type="button"
                   className="comment-report-review"
@@ -135,7 +151,7 @@ export default function CommentReportsPage({
                     ? "Dismissing..."
                     : "Dismiss report"}
                 </button>
-              </div>
+              </footer>
             </article>
           ))}
         </div>
