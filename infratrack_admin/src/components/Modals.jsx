@@ -71,6 +71,9 @@ export function Modal({
   onUserSave,
   onUserVerification,
   onFetchUserReports,
+  onFetchUserActivity,
+  onOpenResident,
+  onModerateCommentReport,
 }) {
   if (data.type === "user")
     return (
@@ -80,6 +83,8 @@ export function Modal({
         onSave={onUserSave}
         onVerification={onUserVerification}
         onFetchReports={onFetchUserReports}
+        onFetchActivity={onFetchUserActivity}
+        presentation={data.presentation}
       />
     );
   if (data.type === "walkin")
@@ -88,7 +93,12 @@ export function Modal({
   if (data.type === "advisory-engagement")
     return (
       <AdvisoryEngagementErrorBoundary onClose={onClose}>
-        <AdvisoryEngagementModal data={data} onClose={onClose} />
+        <AdvisoryEngagementModal
+          data={data}
+          onClose={onClose}
+          onOpenResident={onOpenResident}
+          onModerateCommentReport={onModerateCommentReport}
+        />
       </AdvisoryEngagementErrorBoundary>
     );
   return (
@@ -132,7 +142,12 @@ class AdvisoryEngagementErrorBoundary extends Component {
   }
 }
 
-function AdvisoryEngagementModal({ data, onClose }) {
+function AdvisoryEngagementModal({
+  data,
+  onClose,
+  onOpenResident,
+  onModerateCommentReport,
+}) {
   const [engagement, setEngagement] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -140,6 +155,9 @@ function AdvisoryEngagementModal({ data, onClose }) {
   const [replyingTo, setReplyingTo] = useState(null);
   const [replyError, setReplyError] = useState("");
   const [sendingReply, setSendingReply] = useState(false);
+  const [reloadCount, setReloadCount] = useState(0);
+  const [moderatingReportId, setModeratingReportId] = useState(null);
+  const [moderationError, setModerationError] = useState("");
   const replyInputRef = useRef(null);
 
   useEffect(() => {
@@ -153,6 +171,8 @@ function AdvisoryEngagementModal({ data, onClose }) {
   useEffect(() => {
     let active = true;
     const loadEngagement = async () => {
+      setLoading(true);
+      setError("");
       try {
         const response = await apiFetch(
           `/advisories/${encodeURIComponent(data.advisoryId)}/engagement`,
@@ -179,7 +199,7 @@ function AdvisoryEngagementModal({ data, onClose }) {
     return () => {
       active = false;
     };
-  }, [data.advisoryId]);
+  }, [data.advisoryId, reloadCount]);
 
   const advisory = engagement?.advisory;
   const media = getAdvisoryMediaPresentation(advisory);
@@ -188,13 +208,56 @@ function AdvisoryEngagementModal({ data, onClose }) {
   const reactions = engagement?.reactions ?? [];
   const { topLevelComments, repliesByParent } =
     groupAdvisoryComments(comments);
+  const moderateReport = async (reportId, action) => {
+    if (!reportId || !onModerateCommentReport) return;
+    setModeratingReportId(Number(reportId));
+    setModerationError("");
+    try {
+      await onModerateCommentReport(reportId, action);
+      setReloadCount((current) => current + 1);
+    } catch (actionError) {
+      setModerationError(
+        actionError instanceof Error
+          ? actionError.message
+          : "Could not update this comment report.",
+      );
+    } finally {
+      setModeratingReportId(null);
+    }
+  };
+
+  useEffect(() => {
+    if (loading || !data.focusCommentId) return;
+    const comment = document.getElementById(
+      `advisory-comment-${data.focusCommentId}`,
+    );
+    if (!comment) return;
+    comment.scrollIntoView({ block: "center" });
+    comment.focus({ preventScroll: true });
+  }, [data.focusCommentId, engagement, loading]);
+
   const renderComment = (comment, { replyToName = null, isReply = false } = {}) => {
     const body = String(comment.body ?? "");
+    const isRemoved =
+      comment.is_removed === true ||
+      comment.is_removed === 1 ||
+      comment.is_removed === "1";
+    const visibleBody = isRemoved
+      ? "This comment was removed for violating community guidelines."
+      : body;
     const mention = replyToName ? `@${replyToName}` : "";
-    const hasMention = mention && body.startsWith(mention);
+    const hasMention = mention && visibleBody.startsWith(mention);
+    const isFocused =
+      Number(comment.id) === Number(data.focusCommentId) &&
+      Boolean(data.focusCommentId);
+    const reportId =
+      isFocused && data.reportId ? data.reportId : comment.open_report_id;
+    const reportCount = Number(comment.open_report_count || 0);
     return (
       <article
-        className={`advisory-engagement-comment ${isReply ? "is-reply" : ""} ${comment.author_role && comment.author_role !== "resident" ? "from-staff" : ""}`}
+        id={`advisory-comment-${comment.id}`}
+        tabIndex={-1}
+        className={`advisory-engagement-comment ${isReply ? "is-reply" : ""} ${comment.author_role && comment.author_role !== "resident" ? "from-staff" : ""} ${isFocused ? "reported-focus" : ""}`}
         key={comment.id}
       >
         <span className="advisory-comment-avatar" aria-hidden="true">
@@ -203,7 +266,19 @@ function AdvisoryEngagementModal({ data, onClose }) {
         <div className="advisory-comment-content">
           <div className="advisory-comment-bubble">
             <div className="advisory-comment-meta">
-              <strong>{comment.author_name}</strong>
+              {comment.author_role === "resident" &&
+              comment.author_id &&
+              onOpenResident ? (
+                <button
+                  type="button"
+                  className="advisory-comment-author"
+                  onClick={() => onOpenResident(comment.author_id)}
+                >
+                  {comment.author_name}
+                </button>
+              ) : (
+                <strong>{comment.author_name}</strong>
+              )}
               {comment.author_role &&
                 comment.author_role !== "resident" && (
                   <span className="advisory-comment-staff">City staff</span>
@@ -215,7 +290,7 @@ function AdvisoryEngagementModal({ data, onClose }) {
                   {mention}
                 </strong>
               )}
-              {hasMention ? body.slice(mention.length) : body}
+              {hasMention ? visibleBody.slice(mention.length) : visibleBody}
             </p>
           </div>
           <div className="advisory-comment-actions">
@@ -242,6 +317,29 @@ function AdvisoryEngagementModal({ data, onClose }) {
               Reply
             </button>
           </div>
+          {reportCount > 0 && !isRemoved && reportId && (
+            <div className="advisory-comment-moderation">
+              <span>
+                Reported {reportCount} {reportCount === 1 ? "time" : "times"}
+              </span>
+              <button
+                type="button"
+                disabled={moderatingReportId === Number(reportId)}
+                onClick={() => moderateReport(reportId, "remove")}
+              >
+                {moderatingReportId === Number(reportId)
+                  ? "Saving..."
+                  : "Remove comment"}
+              </button>
+              <button
+                type="button"
+                disabled={moderatingReportId === Number(reportId)}
+                onClick={() => moderateReport(reportId, "dismiss")}
+              >
+                Dismiss report
+              </button>
+            </div>
+          )}
         </div>
       </article>
     );
@@ -282,6 +380,11 @@ function AdvisoryEngagementModal({ data, onClose }) {
           </div>
         ) : (
           <div className="advisory-engagement-body">
+            {moderationError && (
+              <p className="advisory-moderation-error" role="alert">
+                {moderationError}
+              </p>
+            )}
             <article className="advisory-post-preview">
               <div className="advisory-post-author">
                 <span aria-hidden="true">
@@ -2089,6 +2192,8 @@ export function UserModal({
   onSave,
   onVerification,
   onFetchReports,
+  onFetchActivity,
+  presentation = "modal",
 }) {
   const modalRef = useRef(null);
   const closeButtonRef = useRef(null);
@@ -2104,6 +2209,9 @@ export function UserModal({
   const [recentReports, setRecentReports] = useState([]);
   const [reportsLoading, setReportsLoading] = useState(true);
   const [reportsError, setReportsError] = useState("");
+  const [recentActivity, setRecentActivity] = useState([]);
+  const [activityLoading, setActivityLoading] = useState(true);
+  const [activityError, setActivityError] = useState("");
   const [imagePreview, setImagePreview] = useState(null);
   const imagePreviewRef = useRef(null);
   const imagePreviewTriggerRef = useRef(null);
@@ -2198,6 +2306,29 @@ export function UserModal({
     };
   }, [user.id, onFetchReports]);
 
+  useEffect(() => {
+    let active = true;
+    setActivityLoading(true);
+    setActivityError("");
+    onFetchActivity(user.id)
+      .then((activity) => {
+        if (active) setRecentActivity(activity);
+      })
+      .catch((loadError) => {
+        if (active) {
+          setActivityError(
+            loadError.message || "Could not load resident activity.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setActivityLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user.id, onFetchActivity]);
+
   const retryLoadReports = () => {
     setReportsLoading(true);
     setReportsError("");
@@ -2207,6 +2338,19 @@ export function UserModal({
         setReportsError(loadError.message || "Could not load recent reports."),
       )
       .finally(() => setReportsLoading(false));
+  };
+
+  const retryLoadActivity = () => {
+    setActivityLoading(true);
+    setActivityError("");
+    onFetchActivity(user.id)
+      .then(setRecentActivity)
+      .catch((loadError) =>
+        setActivityError(
+          loadError.message || "Could not load resident activity.",
+        ),
+      )
+      .finally(() => setActivityLoading(false));
   };
 
   const chooseAction = (action) => {
@@ -2250,9 +2394,12 @@ export function UserModal({
   };
 
   return (
-    <div className="modal-backdrop user-modal-backdrop" onClick={onClose}>
+    <div
+      className={`modal-backdrop user-modal-backdrop ${presentation === "drawer" ? "user-modal-drawer-backdrop" : ""}`}
+      onClick={onClose}
+    >
       <div
-        className="modal wide-modal user-detail-modal"
+        className={`modal wide-modal user-detail-modal ${presentation === "drawer" ? "user-profile-drawer" : ""}`}
         ref={modalRef}
         role="dialog"
         aria-modal="true"
@@ -2442,6 +2589,58 @@ export function UserModal({
                     </div>
                   ))
                 )}
+              </div>
+
+              <div className="moderation-box">
+                <h3>Recent activity</h3>
+                <div className="resident-social-activity">
+                  {activityLoading ? (
+                    <p className="recent-reports-message">
+                      Loading resident activity...
+                    </p>
+                  ) : activityError ? (
+                    <p className="recent-reports-message error" role="alert">
+                      {activityError}{" "}
+                      <button type="button" onClick={retryLoadActivity}>
+                        Retry
+                      </button>
+                    </p>
+                  ) : recentActivity.length === 0 ? (
+                    <div className="user-modal-empty-state compact">
+                      <MessageCircle size={16} aria-hidden="true" />
+                      <span>No recent advisory activity.</span>
+                    </div>
+                  ) : (
+                    recentActivity.map((activity, index) => {
+                      const isComment = activity.activity_type === "comment";
+                      const ActivityIcon = isComment ? MessageCircle : Heart;
+                      return (
+                        <article
+                          className="resident-activity-item"
+                          key={`${activity.activity_type}-${activity.created_at}-${index}`}
+                        >
+                          <span className="resident-activity-icon">
+                            <ActivityIcon size={15} aria-hidden="true" />
+                          </span>
+                          <div>
+                            <strong>
+                              {isComment ? "Commented on" : "Liked"}
+                            </strong>
+                            <span>{activity.advisory_title}</span>
+                            {isComment && activity.body && (
+                              <p>{activity.body}</p>
+                            )}
+                            <time dateTime={activity.created_at}>
+                              {new Date(
+                                activity.created_at,
+                              ).toLocaleString()}
+                            </time>
+                          </div>
+                        </article>
+                      );
+                    })
+                  )}
+                </div>
               </div>
 
               <div className="moderation-box">

@@ -2,11 +2,34 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  canAccessCommentReport,
   getAdvisoryReadScope,
   getAdvisoryScope,
   getResidentScope,
   getReportScope,
 } from "./advisoryAccess.js";
+
+test("barangay staff can moderate only reports about residents in their area", () => {
+  const staff = { role: "barangay_staff", barangay: "Brgy. Central" };
+  const report = {
+    barangay: "Brgy. Dawan",
+    audience: "All barangays",
+    author_barangay: "Brgy. Dawan",
+  };
+
+  assert.equal(canAccessCommentReport(staff, report), false);
+  assert.equal(
+    canAccessCommentReport(staff, {
+      ...report,
+      author_barangay: "Barangay Central",
+    }),
+    true,
+  );
+  assert.equal(
+    canAccessCommentReport({ role: "lgu" }, report),
+    true,
+  );
+});
 
 const reports = [
   { public_id: "CENTRAL-1", location: "Brgy. Central" },

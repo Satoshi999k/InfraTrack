@@ -46,6 +46,7 @@ import MapPage, { LeafletInfrastructureMap } from "./pages/MapPage";
 import { BrandMark } from "./components/BrandMark";
 import UsersPage from "./pages/UsersPage";
 import AdvisoryPage from "./pages/AdvisoryPage";
+import CommentReportsPage from "./pages/CommentReportsPage";
 import SettingsPage from "./pages/SettingsPage";
 import Login from "./Login";
 import { API_BASE, apiFetch, SESSION_EXPIRED_EVENT } from "./api";
@@ -80,6 +81,10 @@ import {
   getVisibleNewResidentCount,
   saveResidentBadgeCursor,
 } from "./newResidentBadge.js";
+import {
+  getCommentReportReasonLabel,
+  getCommentReportReviewTarget,
+} from "../advisoryCommentModeration.js";
 
 const navIcons = {
   overview: LayoutDashboard,
@@ -90,6 +95,7 @@ const navIcons = {
   announce: Megaphone,
   published: FileText,
   logs: ScrollText,
+  "comment-moderation": Flag,
 };
 
 function Icon({ icon: IconComponent, size = 18 }) {
@@ -294,6 +300,24 @@ async function fetchUserReports(residentId) {
   return data.reports ?? [];
 }
 
+async function fetchUserActivity(residentId) {
+  const response = await apiFetch(`/users/${residentId}/activity`);
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || "Could not load resident activity.");
+  }
+  return data.activity ?? [];
+}
+
+async function fetchCommentReports() {
+  const response = await apiFetch("/advisory-comment-reports");
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || "Could not load comment reports.");
+  }
+  return data.reports ?? [];
+}
+
 function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
   const userName = user.name || "Operations Team";
   const isBarangayStaff = user.role === "barangay_staff";
@@ -306,6 +330,9 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
   const [modal, setModal] = useState(null);
   const [issues, setIssues] = useState([]);
   const [advisoryActivity, setAdvisoryActivity] = useState([]);
+  const [commentReports, setCommentReports] = useState([]);
+  const [commentReportsLoading, setCommentReportsLoading] = useState(true);
+  const [commentReportsError, setCommentReportsError] = useState("");
   const [applicationNotifications, setApplicationNotifications] = useState([]);
   const [users, setUsers] = useState([]);
   const [residentsLoaded, setResidentsLoaded] = useState(false);
@@ -429,6 +456,26 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
       }
     };
 
+    const refreshCommentReports = async () => {
+      try {
+        const reports = await fetchCommentReports();
+        if (active) {
+          setCommentReports(reports);
+          setCommentReportsError("");
+        }
+      } catch (error) {
+        if (active) {
+          setCommentReportsError(
+            error instanceof Error
+              ? error.message
+              : "Could not load comment reports",
+          );
+        }
+      } finally {
+        if (active) setCommentReportsLoading(false);
+      }
+    };
+
     const stopPolling = startVisiblePolling(refreshDashboard, {
       documentRef: document,
       intervalMs: 30_000,
@@ -444,11 +491,19 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
         intervalMs: 15_000,
       },
     );
+    const stopCommentReportPolling = startVisiblePolling(
+      refreshCommentReports,
+      {
+        documentRef: document,
+        intervalMs: 15_000,
+      },
+    );
     return () => {
       active = false;
       stopPolling();
       stopIssuePolling();
       stopNotificationPolling();
+      stopCommentReportPolling();
     };
   }, [isBarangayStaff, sessionExpired, user.id]);
 
@@ -497,6 +552,10 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
     published: [
       isBarangayStaff ? user.barangay : "Administration",
       "Published Advisories",
+    ],
+    "comment-moderation": [
+      isBarangayStaff ? user.barangay : "Administration",
+      "Comment Reports",
     ],
     settings: [
       isBarangayStaff ? "Account" : "Administration",
@@ -571,13 +630,20 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
             ? `${activity.advisory_title} · ${activity.body}`
             : activity.advisory_title,
       })),
+      ...commentReports.slice(0, 4).map((report) => ({
+        ...report,
+        activity_type: "comment-report",
+        notification_id: `comment-report:${report.id}`,
+        notification_title: "Reported comment",
+        notification_message: `${getCommentReportReasonLabel(report.reason)} · ${report.advisory_title}`,
+      })),
     ]
       .sort(
         (a, b) =>
           new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
       )
       .slice(0, 8);
-  }, [advisoryActivity, applicationNotifications, issues]);
+  }, [advisoryActivity, applicationNotifications, commentReports, issues]);
   const unreadNotificationCount = notifications.filter(
     (notification) =>
       !notification.read_at &&
@@ -724,6 +790,52 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
     setDrawer(false);
   };
 
+  const openResidentProfile = (residentId) => {
+    const resident = users.find(
+      (item) => Number(item.id) === Number(residentId),
+    );
+    if (!resident) {
+      showToast(
+        "This resident profile is not available in your access area.",
+        "error",
+      );
+      return;
+    }
+    setModal({ type: "user", user: resident, presentation: "drawer" });
+  };
+
+  const moderateCommentReport = async (reportId, action) => {
+    const response = await apiFetch(
+      `/advisory-comment-reports/${encodeURIComponent(reportId)}`,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      },
+    );
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(result.error || "Could not update the comment report.");
+    }
+
+    try {
+      setCommentReports(await fetchCommentReports());
+      setCommentReportsError("");
+    } catch (error) {
+      setCommentReportsError(
+        error instanceof Error
+          ? error.message
+          : "The action was saved, but reports could not be refreshed.",
+      );
+    }
+
+    showToast(
+      action === "remove"
+        ? "Comment removed for violating community guidelines."
+        : "Comment report dismissed.",
+    );
+  };
+
   const handleSearch = (event) => {
     const nextQuery = event.target.value;
     setQuery(nextQuery);
@@ -849,7 +961,9 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
                 key={id}
                 title={sidebarCollapsed ? label : undefined}
                 aria-label={
-                  id === "users" && newResidentCount > 0
+                  id === "comment-moderation" && commentReports.length > 0
+                    ? `${label}, ${commentReports.length} open comment reports`
+                    : id === "users" && newResidentCount > 0
                     ? `${label}, ${newResidentCount} new resident sign-ups`
                     : sidebarCollapsed
                       ? id === "queue" && pendingIssueCount > 0
@@ -861,6 +975,9 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
               >
                 <Icon icon={navIcons[id]} />
                 <span>{label}</span>
+                {id === "comment-moderation" && commentReports.length > 0 && (
+                  <b>{commentReports.length}</b>
+                )}
                 {id === "queue" && <b>{pendingIssueCount}</b>}
                 {id === "users" && newResidentCount > 0 && (
                   <b>{newResidentCount}</b>
@@ -997,6 +1114,18 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
                             await markNotificationRead(notification);
                             if (notification.activity_type === "issue") {
                               setModal({ type: "issue", ...notification });
+                            } else if (
+                              notification.activity_type === "comment-report"
+                            ) {
+                              const target = getCommentReportReviewTarget(
+                                notification,
+                              );
+                              if (target) setModal(target);
+                              else
+                                showToast(
+                                  "This comment report could not be opened.",
+                                  "error",
+                                );
                             } else if (
                               notification.activity_type === "application"
                             ) {
@@ -1206,11 +1335,25 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
             page={page}
             issues={filteredIssues}
             users={users}
+            commentReports={commentReports}
+            commentReportsLoading={commentReportsLoading}
+            commentReportsError={commentReportsError}
             isLoading={isLoading}
             onOpenIssue={(issue) =>
               setModal({ type: "issue", ...issue, teams })
             }
-            onOpenUser={(user) => setModal({ type: "user", user })}
+            onOpenUser={(resident) =>
+              setModal({ type: "user", user: resident })
+            }
+            onOpenResident={openResidentProfile}
+            onReviewCommentReport={(report) => {
+              const target = getCommentReportReviewTarget(report);
+              if (target) setModal(target);
+              else showToast("This comment report could not be opened.", "error");
+            }}
+            onDismissCommentReport={(report) =>
+              moderateCommentReport(report.id, "dismiss")
+            }
             onNavigate={navigate}
             onViewEngagement={(advisory) =>
               setModal({
@@ -1231,6 +1374,8 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
           data={modal}
           user={user}
           onClose={() => setModal(null)}
+          onOpenResident={openResidentProfile}
+          onModerateCommentReport={moderateCommentReport}
           onRequestLguSupport={async (reportId) => {
             const response = await apiFetch(
               `/issues/${encodeURIComponent(reportId)}/lgu-support-request`,
@@ -1302,6 +1447,7 @@ function Dashboard({ user, onLogout, onUserUpdated, sessionExpired }) {
             }
           }}
           onFetchUserReports={fetchUserReports}
+          onFetchUserActivity={fetchUserActivity}
           onUserSave={async (changes) => {
             const response = await apiFetch(
               `/users/${modal.user.id}/moderation`,
@@ -1404,9 +1550,15 @@ function PageContent({
   page,
   issues,
   users,
+  commentReports,
+  commentReportsLoading,
+  commentReportsError,
   isLoading,
   onOpenIssue,
   onOpenUser,
+  onOpenResident,
+  onReviewCommentReport,
+  onDismissCommentReport,
   onNavigate,
   onViewEngagement,
   onNotify,
@@ -1436,6 +1588,17 @@ function PageContent({
     pageView = <AnalyticsLive user={user} />;
   } else if (page === "users") {
     pageView = <UsersPage users={users} onOpenUser={onOpenUser} user={user} />;
+  } else if (page === "comment-moderation") {
+    pageView = (
+      <CommentReportsPage
+        reports={commentReports}
+        isLoading={commentReportsLoading}
+        error={commentReportsError}
+        onReviewReport={onReviewCommentReport}
+        onDismissReport={onDismissCommentReport}
+        onOpenResident={onOpenResident}
+      />
+    );
   } else if (page === "announce") {
     pageView = (
       <AdvisoryPage

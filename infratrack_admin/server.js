@@ -37,6 +37,7 @@ import {
   validateBarangayCoordinates,
 } from "./barangay-boundaries.js";
 import {
+  canAccessCommentReport,
   getAdvisoryReadScope,
   getAdvisoryScope,
   getResidentScope,
@@ -63,6 +64,11 @@ import {
   standingAfterModeration,
   suspensionHours,
 } from "./moderationPolicy.js";
+import {
+  formatPublicAdvisoryComment,
+  normalizeCommentModerationAction,
+  normalizeCommentReportReason,
+} from "./advisoryCommentModeration.js";
 import {
   attachReportEventsToReports,
   progressUpdateError,
@@ -1021,7 +1027,9 @@ async function initializeDatabase() {
   await pool.query(`CREATE TABLE IF NOT EXISTS advisory_comments (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, advisory_id INT UNSIGNED NOT NULL,
     author_id INT UNSIGNED NULL, parent_comment_id INT UNSIGNED NULL,
-    body TEXT NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    body TEXT NOT NULL, is_removed TINYINT(1) NOT NULL DEFAULT 0,
+    removed_at TIMESTAMP NULL, removed_by INT UNSIGNED NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT advisory_comments_advisory_fk FOREIGN KEY (advisory_id) REFERENCES advisories(id) ON DELETE CASCADE,
     CONSTRAINT advisory_comments_author_fk FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL,
     INDEX advisory_comments_thread_idx (advisory_id, parent_comment_id, created_at, id)
@@ -1029,6 +1037,27 @@ async function initializeDatabase() {
   await pool.query(
     "ALTER TABLE advisory_comments ADD COLUMN IF NOT EXISTS parent_comment_id INT UNSIGNED NULL",
   );
+  await pool.query(
+    "ALTER TABLE advisory_comments ADD COLUMN IF NOT EXISTS is_removed TINYINT(1) NOT NULL DEFAULT 0",
+  );
+  await pool.query(
+    "ALTER TABLE advisory_comments ADD COLUMN IF NOT EXISTS removed_at TIMESTAMP NULL",
+  );
+  await pool.query(
+    "ALTER TABLE advisory_comments ADD COLUMN IF NOT EXISTS removed_by INT UNSIGNED NULL",
+  );
+  await pool.query(`CREATE TABLE IF NOT EXISTS advisory_comment_reports (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    comment_id INT UNSIGNED NOT NULL, reporter_id INT UNSIGNED NOT NULL,
+    reason VARCHAR(40) NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'open',
+    reviewed_by INT UNSIGNED NULL, reviewed_at TIMESTAMP NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT advisory_comment_reports_comment_fk FOREIGN KEY (comment_id) REFERENCES advisory_comments(id) ON DELETE CASCADE,
+    CONSTRAINT advisory_comment_reports_reporter_fk FOREIGN KEY (reporter_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT advisory_comment_reports_reviewer_fk FOREIGN KEY (reviewed_by) REFERENCES users(id) ON DELETE SET NULL,
+    UNIQUE KEY advisory_comment_reports_reporter_unique (comment_id, reporter_id),
+    INDEX advisory_comment_reports_status_idx (status, created_at)
+  ) ENGINE=InnoDB`);
   await pool.query(`CREATE TABLE IF NOT EXISTS advisory_reactions (
     advisory_id INT UNSIGNED NOT NULL, user_id INT UNSIGNED NOT NULL,
     reacted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -1668,14 +1697,17 @@ app.get("/api/mobile/advisories/:id/social", async (req, res) => {
       ? [advisory.id, req.auth.id, advisory.id]
       : [advisory.id],
   );
+  const isMineColumn = req.auth ? "c.author_id = ? AS is_mine," : "0 AS is_mine,";
   const [comments] = await pool.query(
-    `SELECT c.id, c.parent_comment_id, c.body, c.created_at, u.name AS author_name
+    `SELECT c.id, c.parent_comment_id, c.body, c.is_removed, ${isMineColumn}
+      c.created_at,
+      u.name AS author_name
      FROM advisory_comments c
      LEFT JOIN users u ON u.id = c.author_id
      WHERE c.advisory_id = ?
      ORDER BY c.created_at DESC, c.id DESC
      LIMIT 100`,
-    [advisory.id],
+    req.auth ? [req.auth.id, advisory.id] : [advisory.id],
   );
   res.json({
     advisory: {
@@ -1685,11 +1717,10 @@ app.get("/api/mobile/advisories/:id/social", async (req, res) => {
     reaction_count: Number(reactionSummary.reaction_count || 0),
     user_has_reacted: Boolean(reactionSummary.user_has_reacted),
     comments: comments.reverse().map((comment) => ({
-      id: comment.id,
-      parent_comment_id: comment.parent_comment_id,
-      body: comment.body,
-      author_name: comment.author_name || "Former user",
-      created_at: comment.created_at,
+      ...formatPublicAdvisoryComment({
+        ...comment,
+        author_name: comment.author_name || "Former user",
+      }),
     })),
   });
 });
@@ -1729,19 +1760,79 @@ app.post("/api/mobile/advisories/:id/comments", async (req, res) => {
     [advisory.id, req.auth.id, parentCommentId, body.trim()],
   );
   const [[comment]] = await pool.query(
-    `SELECT c.id, c.parent_comment_id, c.body, c.created_at, u.name AS author_name
+    `SELECT c.id, c.parent_comment_id, c.body, c.is_removed, c.created_at,
+      u.name AS author_name
      FROM advisory_comments c
      LEFT JOIN users u ON u.id = c.author_id
      WHERE c.id = ?`,
     [result.insertId],
   );
   res.status(201).json({
-    comment: {
+    comment: formatPublicAdvisoryComment({
       ...comment,
       author_name: comment.author_name || "Resident",
-    },
+      is_mine: true,
+    }),
   });
 });
+
+app.post(
+  "/api/mobile/advisories/:id/comments/:commentId/report",
+  async (req, res) => {
+    if (req.auth.role !== "resident") {
+      return res.status(403).json({ error: "Only residents can report comments." });
+    }
+    const reason = normalizeCommentReportReason(req.body?.reason);
+    if (!reason) {
+      return res.status(400).json({ error: "Choose a valid reason for this report." });
+    }
+    const advisory = await findPublicMobileAdvisory(req.params.id, req.auth);
+    if (!advisory) {
+      return res.status(404).json({ error: "Advisory not found." });
+    }
+    const commentId = Number(req.params.commentId);
+    if (!Number.isSafeInteger(commentId) || commentId <= 0) {
+      return res.status(400).json({ error: "A valid comment is required." });
+    }
+    const [[comment]] = await pool.query(
+      `SELECT id, author_id, is_removed
+       FROM advisory_comments
+       WHERE id = ? AND advisory_id = ?`,
+      [commentId, advisory.id],
+    );
+    if (!comment) {
+      return res.status(404).json({ error: "Comment not found." });
+    }
+    if (Number(comment.author_id) === Number(req.auth.id)) {
+      return res.status(400).json({ error: "You cannot report your own comment." });
+    }
+    if (Number(comment.is_removed) === 1) {
+      return res.status(409).json({ error: "This comment has already been removed." });
+    }
+    try {
+      const [result] = await pool.query(
+        `INSERT INTO advisory_comment_reports (comment_id, reporter_id, reason)
+         VALUES (?, ?, ?)`,
+        [comment.id, req.auth.id, reason],
+      );
+      return res.status(201).json({
+        report: {
+          id: result.insertId,
+          comment_id: comment.id,
+          reason,
+          status: "open",
+        },
+      });
+    } catch (error) {
+      if (error.code === "ER_DUP_ENTRY") {
+        return res.status(409).json({
+          error: "You have already reported this comment.",
+        });
+      }
+      throw error;
+    }
+  },
+);
 
 app.post("/api/mobile/advisories/:id/reaction", async (req, res) => {
   const advisory = await findPublicMobileAdvisory(req.params.id, req.auth);
@@ -2968,6 +3059,60 @@ app.get("/api/users/:id/reports", async (req, res) => {
   res.json({ reports });
 });
 
+app.get("/api/users/:id/activity", async (req, res) => {
+  const userId = Number(req.params.id);
+  if (!Number.isSafeInteger(userId) || userId < 1) {
+    return res.status(400).json({ error: "A valid resident account is required." });
+  }
+  const [[resident]] = await pool.query(
+    "SELECT id, barangay FROM users WHERE id = ? AND role = 'resident'",
+    [userId],
+  );
+  if (!resident) {
+    return res.status(404).json({ error: "Resident account not found." });
+  }
+  if (!getResidentScope(req.auth).allows(resident)) {
+    return res.status(403).json({
+      error: "You can only view residents in your barangay.",
+    });
+  }
+
+  const [comments] = await pool.query(
+    `SELECT 'comment' AS activity_type, a.title AS advisory_title,
+      c.body, c.is_removed, c.created_at
+     FROM advisory_comments c
+     JOIN advisories a ON a.id = c.advisory_id
+     WHERE c.author_id = ? AND a.status = 'published'
+     ORDER BY c.created_at DESC, c.id DESC
+     LIMIT 10`,
+    [resident.id],
+  );
+  const [likes] = await pool.query(
+    `SELECT 'like' AS activity_type, a.title AS advisory_title,
+      ar.reacted_at AS created_at
+     FROM advisory_reactions ar
+     JOIN advisories a ON a.id = ar.advisory_id
+     WHERE ar.user_id = ? AND a.status = 'published'
+     ORDER BY ar.reacted_at DESC
+     LIMIT 10`,
+    [resident.id],
+  );
+  const activity = [
+    ...comments.map((comment) => ({
+      ...comment,
+      body: formatPublicAdvisoryComment(comment).body,
+    })),
+    ...likes,
+  ]
+    .sort(
+      (left, right) =>
+        new Date(right.created_at).getTime() -
+        new Date(left.created_at).getTime(),
+    )
+    .slice(0, 20);
+  res.json({ activity });
+});
+
 app.post("/api/mobile/verification-documents", (req, res, next) => {
   upload.fields([
     { name: "idFrontImage", maxCount: 1 },
@@ -3110,7 +3255,7 @@ app.get("/api/advisory-activity", async (req, res) => {
        SELECT 'comment' AS activity_type, c.id AS activity_id,
          a.id AS advisory_id, a.title AS advisory_title,
          COALESCE(u.name, 'Former user') AS actor_name,
-         c.body, c.created_at
+         c.body, c.is_removed, c.created_at
        FROM advisory_comments c
        JOIN advisories a ON a.id = c.advisory_id
        LEFT JOIN users u ON u.id = c.author_id
@@ -3119,7 +3264,7 @@ app.get("/api/advisory-activity", async (req, res) => {
        SELECT 'like' AS activity_type, ar.user_id AS activity_id,
          a.id AS advisory_id, a.title AS advisory_title,
          COALESCE(u.name, 'Former user') AS actor_name,
-         NULL AS body, ar.reacted_at AS created_at
+         NULL AS body, NULL AS is_removed, ar.reacted_at AS created_at
        FROM advisory_reactions ar
        JOIN advisories a ON a.id = ar.advisory_id
        LEFT JOIN users u ON u.id = ar.user_id
@@ -3132,9 +3277,133 @@ app.get("/api/advisory-activity", async (req, res) => {
   res.json({
     activity: activity.map((item) => ({
       ...item,
+      body:
+        item.activity_type === "comment"
+          ? formatPublicAdvisoryComment(item).body
+          : item.body,
       id: `${item.activity_type}:${item.activity_id}:${item.advisory_id}`,
     })),
   });
+});
+app.get("/api/advisory-comment-reports", async (req, res) => {
+  if (!["lgu", "admin", "barangay_staff"].includes(req.auth.role)) {
+    return res.status(403).json({ error: "Administrator access required." });
+  }
+  const advisoryScope = getAdvisoryReadScope(req.auth, "a");
+  const residentScope = getResidentScope(req.auth, "author.barangay");
+  const reporterScope = getResidentScope(req.auth, "reporter.barangay");
+  const [reports] = await pool.query(
+    `SELECT cr.id, cr.comment_id, cr.reporter_id, cr.reason, cr.created_at,
+      c.parent_comment_id, c.body, c.author_id,
+      COALESCE(author.name, 'Former user') AS author_name,
+      author.role AS author_role,
+      COALESCE(reporter.name, 'Former user') AS reporter_name,
+      a.id AS advisory_id, a.title AS advisory_title
+     FROM advisory_comment_reports cr
+     JOIN advisory_comments c ON c.id = cr.comment_id
+     JOIN advisories a ON a.id = c.advisory_id
+     LEFT JOIN users author ON author.id = c.author_id
+     JOIN users reporter ON reporter.id = cr.reporter_id
+     WHERE cr.status = 'open' AND a.status = 'published'
+       ${advisoryScope.sql}${residentScope.sql}${reporterScope.sql}
+     ORDER BY cr.created_at DESC, cr.id DESC
+     LIMIT 100`,
+    [...advisoryScope.params, ...residentScope.params, ...reporterScope.params],
+  );
+  res.json({ reports });
+});
+app.patch("/api/advisory-comment-reports/:id", async (req, res) => {
+  if (!["lgu", "admin", "barangay_staff"].includes(req.auth.role)) {
+    return res.status(403).json({ error: "Administrator access required." });
+  }
+  const reportId = Number(req.params.id);
+  if (!Number.isSafeInteger(reportId) || reportId <= 0) {
+    return res.status(400).json({ error: "A valid comment report is required." });
+  }
+  const action = normalizeCommentModerationAction(req.body?.action);
+  if (!action) {
+    return res.status(400).json({ error: "Choose remove or dismiss for this report." });
+  }
+  const [[report]] = await pool.query(
+    `SELECT cr.id, cr.comment_id, cr.status, c.is_removed,
+      author.barangay AS author_barangay,
+      a.id AS advisory_id, a.audience, a.barangay
+     FROM advisory_comment_reports cr
+     JOIN advisory_comments c ON c.id = cr.comment_id
+     LEFT JOIN users author ON author.id = c.author_id
+     JOIN advisories a ON a.id = c.advisory_id
+     WHERE cr.id = ? AND a.status = 'published'`,
+    [reportId],
+  );
+  if (!report) return res.status(404).json({ error: "Comment report not found." });
+  if (!canAccessCommentReport(req.auth, report)) {
+    return res.status(403).json({ error: "You cannot moderate this comment report." });
+  }
+  if (report.status !== "open") {
+    return res.status(409).json({ error: "This comment report was already reviewed." });
+  }
+
+  if (action === "dismiss") {
+    const [result] = await pool.query(
+      `UPDATE advisory_comment_reports
+       SET status = 'dismissed', reviewed_by = ?, reviewed_at = CURRENT_TIMESTAMP
+       WHERE id = ? AND status = 'open'`,
+      [req.auth.id, report.id],
+    );
+    if (result.affectedRows !== 1) {
+      return res.status(409).json({ error: "This comment report was already reviewed." });
+    }
+    await writeAuditLog(req, {
+      actorId: req.auth.id,
+      action: "advisory_comment_report_dismissed",
+      resourceType: "advisory_comment",
+      resourceId: report.comment_id,
+      details: { reportId: report.id },
+    });
+    return res.json({ report: { id: report.id, status: "dismissed" } });
+  }
+
+  if (Number(report.is_removed) === 1) {
+    return res.status(409).json({ error: "This comment has already been removed." });
+  }
+  const connection = await pool.getConnection();
+  let transactionStarted = false;
+  try {
+    await connection.beginTransaction();
+    transactionStarted = true;
+    const [commentResult] = await connection.query(
+      `UPDATE advisory_comments
+       SET is_removed = 1, removed_at = CURRENT_TIMESTAMP, removed_by = ?
+       WHERE id = ? AND is_removed = 0`,
+      [req.auth.id, report.comment_id],
+    );
+    if (commentResult.affectedRows !== 1) {
+      await connection.rollback();
+      transactionStarted = false;
+      return res.status(409).json({ error: "This comment has already been removed." });
+    }
+    await connection.query(
+      `UPDATE advisory_comment_reports
+       SET status = 'removed', reviewed_by = ?, reviewed_at = CURRENT_TIMESTAMP
+       WHERE comment_id = ? AND status = 'open'`,
+      [req.auth.id, report.comment_id],
+    );
+    await connection.commit();
+    transactionStarted = false;
+  } catch (error) {
+    if (transactionStarted) await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+  await writeAuditLog(req, {
+    actorId: req.auth.id,
+    action: "advisory_comment_removed",
+    resourceType: "advisory_comment",
+    resourceId: report.comment_id,
+    details: { reportId: report.id },
+  });
+  return res.json({ report: { id: report.id, status: "removed" } });
 });
 app.get("/api/advisories/:id/engagement", async (req, res) => {
   const scope = getAdvisoryReadScope(req.auth, "a");
@@ -3157,9 +3426,14 @@ app.get("/api/advisories/:id/engagement", async (req, res) => {
   if (!advisory) return res.status(404).json({ error: "Advisory not found" });
 
   const [comments] = await pool.query(
-    `SELECT c.id, c.parent_comment_id, c.body, c.created_at,
+    `SELECT c.id, c.parent_comment_id, c.author_id, c.body, c.is_removed,
+      c.created_at,
       COALESCE(u.name, 'Former user') AS author_name,
-      u.role AS author_role
+      u.role AS author_role,
+      (SELECT MIN(cr.id) FROM advisory_comment_reports cr
+       WHERE cr.comment_id = c.id AND cr.status = 'open') AS open_report_id,
+      (SELECT COUNT(*) FROM advisory_comment_reports cr
+       WHERE cr.comment_id = c.id AND cr.status = 'open') AS open_report_count
      FROM advisory_comments c
      LEFT JOIN users u ON u.id = c.author_id
      WHERE c.advisory_id = ?

@@ -122,6 +122,13 @@ export function getResidentScope(user, column = "u.barangay") {
   };
 }
 
+export function canAccessCommentReport(user, report) {
+  return (
+    getAdvisoryReadScope(user).allows(report) &&
+    getResidentScope(user).allows({ barangay: report?.author_barangay })
+  );
+}
+
 export function getReportScope(user, tableAlias = "r") {
   if (user?.role !== "barangay_staff") {
     return { sql: "", params: [], allows: () => true };

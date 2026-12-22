@@ -15,6 +15,7 @@ const adminManagement = {
     ["announce", "Public Advisory"],
     ["published", "Published Advisories"],
     ["logs", "Activity Logs"],
+    ["comment-moderation", "Comment Reports"],
   ],
 };
 
@@ -25,6 +26,7 @@ const barangayManagement = {
     ["announce", "Public Advisory"],
     ["published", "Published Advisories"],
     ["logs", "Activity Logs"],
+    ["comment-moderation", "Comment Reports"],
   ],
 };
 

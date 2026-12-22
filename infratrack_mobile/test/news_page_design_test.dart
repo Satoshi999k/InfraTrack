@@ -8,6 +8,7 @@ import 'package:infatrack/api_service.dart';
 import 'package:infatrack/appearance_preferences.dart';
 import 'package:infatrack/main.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'infra_localized_test_app.dart';
 
@@ -254,6 +255,9 @@ void main() {
         if (request.url.path.endsWith('/mobile/issues')) {
           return http.Response(jsonEncode({'issues': []}), 200);
         }
+        if (request.url.path.endsWith('/mobile/reports')) {
+          return http.Response(jsonEncode({'reports': []}), 200);
+        }
         if (request.url.path.endsWith('/mobile/advisories')) {
           return http.Response(
             jsonEncode({
@@ -447,6 +451,110 @@ void main() {
     } finally {
       await tester.pumpWidget(const SizedBox.shrink());
       ApiService.httpClientFactory = originalClientFactory;
+    }
+  });
+
+  testWidgets('residents can report an advisory comment with a reason', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final originalClientFactory = ApiService.httpClientFactory;
+    String? reportAuthorization;
+    Map<String, dynamic>? reportPayload;
+    ApiService.httpClientFactory = () => MockClient((request) async {
+      if (request.url.path.endsWith('/mobile/auth/login')) {
+        return http.Response(
+          jsonEncode({
+            'token': 'report-session',
+            'user': {'id': 42, 'name': 'Mati Resident'},
+          }),
+          200,
+        );
+      }
+      if (request.url.path.endsWith('/mobile/issues')) {
+        return http.Response(jsonEncode({'issues': []}), 200);
+      }
+      if (request.url.path.endsWith('/mobile/reports')) {
+        return http.Response(jsonEncode({'reports': []}), 200);
+      }
+      if (request.url.path.endsWith('/mobile/advisories')) {
+        return http.Response(
+          jsonEncode({
+            'advisories': [_advisory(51, 'Community update', 'gen')],
+          }),
+          200,
+        );
+      }
+      if (request.url.path.endsWith('/mobile/advisories/51/social')) {
+        return http.Response(
+          jsonEncode({
+            'advisory': _advisory(51, 'Community update', 'gen'),
+            'reaction_count': 0,
+            'user_has_reacted': false,
+            'comments': [
+              {
+                'id': 4,
+                'author_id': 7,
+                'author_name': 'Another Resident',
+                'body': 'A comment that needs review.',
+                'created_at': '2026-10-21T02:30:00.000Z',
+              },
+            ],
+          }),
+          200,
+        );
+      }
+      if (request.url.path.endsWith('/comments/4/report') &&
+          request.method == 'POST') {
+        reportAuthorization = request.headers['authorization'];
+        reportPayload = jsonDecode(request.body) as Map<String, dynamic>;
+        return http.Response(
+          jsonEncode({
+            'report': {'id': 12, 'comment_id': 4, 'status': 'open'},
+          }),
+          201,
+        );
+      }
+      return http.Response('{}', 404);
+    });
+
+    try {
+      SharedPreferences.setMockInitialValues({});
+      await ApiService.login('resident@example.test', 'test-password');
+      await tester.pumpWidget(infraLocalizedTestApp(home: const NewsPage()));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ListView), findsWidgets);
+      expect(find.text('Community update'), findsWidgets);
+      final commentIcon = find.byIcon(LucideIcons.messageCircle);
+      await tester.dragUntilVisible(
+        commentIcon,
+        find.byType(ListView).first,
+        const Offset(0, -500),
+      );
+      await tester.tap(commentIcon);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Comment actions for Another Resident'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Report comment'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hate speech or slurs'));
+      await tester.pumpAndSettle();
+
+      expect(reportAuthorization, 'Bearer report-session');
+      expect(reportPayload, {'reason': 'hate_or_slurs'});
+      expect(
+        find.text('Thanks for helping keep this community respectful.'),
+        findsOneWidget,
+      );
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      ApiService.httpClientFactory = originalClientFactory;
+      await ApiService.signOutForExpiredSession();
     }
   });
 

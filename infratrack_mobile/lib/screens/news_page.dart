@@ -68,6 +68,15 @@ String _newsMonth(int month) => const [
   'Dec',
 ][month - 1];
 
+const _advisoryCommentReportReasons = <Map<String, String>>[
+  {'value': 'harassment', 'label': 'Harassment or bullying'},
+  {'value': 'hate_or_slurs', 'label': 'Hate speech or slurs'},
+  {'value': 'threats', 'label': 'Threats or violence'},
+  {'value': 'sexual_content', 'label': 'Sexual or graphic content'},
+  {'value': 'spam', 'label': 'Spam or scams'},
+  {'value': 'other', 'label': 'Other'},
+];
+
 class NewsPage extends StatefulWidget {
   const NewsPage({super.key});
 
@@ -1364,6 +1373,80 @@ class _AdvisoryDetailsPageState extends State<AdvisoryDetailsPage> {
     _commentFocusNode.requestFocus();
   }
 
+  Future<void> _reportComment(Map<String, dynamic> comment) async {
+    if (!ApiService.isSignedIn) {
+      showInfraNotice(
+        context,
+        'Sign in to report a comment.',
+        kind: InfraNoticeKind.warning,
+      );
+      return;
+    }
+    final commentId = int.tryParse('${comment['id']}');
+    if (commentId == null) return;
+    final reason = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 4, 18, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Report comment',
+                style: infraHeading(
+                  color: Theme.of(context).colorScheme.onSurface,
+                  fontSize: 20,
+                  weight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                'Choose the reason that best fits. Your report is private.',
+                style: TextStyle(
+                  color: infraMutedTextColor(context),
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 12),
+              for (final reason in _advisoryCommentReportReasons)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.flag_outlined),
+                  title: Text(reason['label']!),
+                  onTap: () => Navigator.pop(context, reason['value']),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted || reason == null) return;
+    try {
+      await ApiService.reportAdvisoryComment(
+        advisoryId: _advisoryId,
+        commentId: commentId,
+        reason: reason,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Thanks for helping keep this community respectful.'),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error.toString().replaceFirst('Exception: ', '')),
+        ),
+      );
+    }
+  }
+
   List<Widget> _buildCommentThreads() {
     final commentsById = {
       for (final comment in _comments)
@@ -1397,6 +1480,7 @@ class _AdvisoryDetailsPageState extends State<AdvisoryDetailsPage> {
                 _AdvisoryCommentCard(
                   comment: comment,
                   onReply: () => _replyToComment(comment),
+                  onReport: () => _reportComment(comment),
                 ),
                 for (final reply in replies)
                   _AdvisoryCommentCard(
@@ -1404,6 +1488,7 @@ class _AdvisoryDetailsPageState extends State<AdvisoryDetailsPage> {
                     replyToName: comment['author_name']?.toString(),
                     isReply: true,
                     onReply: () => _replyToComment(reply),
+                    onReport: () => _reportComment(reply),
                   ),
               ],
             );
@@ -2022,12 +2107,14 @@ class _AdvisoryCommentCard extends StatelessWidget {
   const _AdvisoryCommentCard({
     required this.comment,
     required this.onReply,
+    required this.onReport,
     this.replyToName,
     this.isReply = false,
   });
 
   final Map<String, dynamic> comment;
   final VoidCallback onReply;
+  final VoidCallback onReport;
   final String? replyToName;
   final bool isReply;
 
@@ -2039,6 +2126,71 @@ class _AdvisoryCommentCard extends StatelessWidget {
     final initial = author.trim().isEmpty
         ? 'R'
         : author.trim().characters.first.toUpperCase();
+    final isRemoved =
+        comment['is_removed'] == true ||
+        comment['is_removed'] == 1 ||
+        comment['is_removed'] == '1';
+    final isMine =
+        comment['is_mine'] == true ||
+        comment['is_mine'] == 1 ||
+        comment['is_mine'] == '1';
+    final commentBody = isRemoved
+        ? Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerHighest.withValues(
+                alpha: .55,
+              ),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.shield_outlined, size: 16, color: muted),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Text(
+                    comment['body']?.toString() ?? 'This comment was removed for violating community guidelines.',
+                    style: TextStyle(
+                      color: muted,
+                      fontSize: 11,
+                      fontStyle: FontStyle.italic,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          )
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _AdvisoryCommentBody(
+                body: comment['body']?.toString() ?? '',
+                replyToName: replyToName,
+                color: theme.colorScheme.onSurface,
+                mentionColor: theme.colorScheme.primary,
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: onReply,
+                  icon: const Icon(Icons.reply_rounded, size: 15),
+                  label: Text(AppLocalizations.of(context).reply),
+                  style: TextButton.styleFrom(
+                    foregroundColor: muted,
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    textStyle: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
     return Container(
       margin: EdgeInsets.only(left: isReply ? 24 : 0, bottom: 12),
       decoration: BoxDecoration(
@@ -2111,6 +2263,29 @@ class _AdvisoryCommentCard extends StatelessWidget {
                               ),
                             ),
                           ),
+                          if (!isRemoved && !isMine)
+                            PopupMenuButton<String>(
+                              tooltip: 'Comment actions for $author',
+                              iconSize: 18,
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(
+                                minWidth: 40,
+                                minHeight: 40,
+                              ),
+                              onSelected: (action) {
+                                if (action == 'report') onReport();
+                              },
+                              itemBuilder: (context) => const [
+                                PopupMenuItem(
+                                  value: 'report',
+                                  child: Text('Report comment'),
+                                ),
+                              ],
+                              icon: Icon(
+                                Icons.more_horiz_rounded,
+                                color: muted,
+                              ),
+                            ),
                           Text(
                             _newsDate(comment['created_at']?.toString()),
                             style: TextStyle(color: muted, fontSize: 9),
@@ -2118,29 +2293,7 @@ class _AdvisoryCommentCard extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 5),
-                      _AdvisoryCommentBody(
-                        body: comment['body']?.toString() ?? '',
-                        replyToName: replyToName,
-                        color: theme.colorScheme.onSurface,
-                        mentionColor: theme.colorScheme.primary,
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton.icon(
-                          onPressed: onReply,
-                          icon: const Icon(Icons.reply_rounded, size: 15),
-                          label: Text(AppLocalizations.of(context).reply),
-                          style: TextButton.styleFrom(
-                            foregroundColor: muted,
-                            visualDensity: VisualDensity.compact,
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            textStyle: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
+                      commentBody,
                     ],
                   ),
                 ),

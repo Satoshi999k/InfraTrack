@@ -692,6 +692,26 @@ class ApiService {
     return Map<String, dynamic>.from(body['comment'] as Map);
   }
 
+  static Future<Map<String, dynamic>> reportAdvisoryComment({
+    required String advisoryId,
+    required int commentId,
+    required String reason,
+  }) async {
+    if (commentId <= 0 || reason.trim().isEmpty) {
+      throw Exception('Choose a valid reason for reporting this comment.');
+    }
+    final body = await _request(
+      'POST',
+      '/mobile/advisories/${Uri.encodeComponent(advisoryId)}/comments/$commentId/report',
+      authenticated: true,
+      body: {'reason': reason},
+    );
+    if (body['report'] is! Map) {
+      throw Exception('The server returned an invalid comment report.');
+    }
+    return Map<String, dynamic>.from(body['report'] as Map);
+  }
+
   static Future<({bool liked, int reactionCount})> toggleAdvisoryReaction(
     String advisoryId,
   ) async {

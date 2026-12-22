@@ -17,6 +17,7 @@ test("barangay staff see scoped operations and barangay work, not LGU user manag
       "announce",
       "published",
       "logs",
+      "comment-moderation",
     ],
   );
   assert.equal(groups[1].items[0][1], "Residents");
@@ -26,6 +27,7 @@ test("barangay staff see scoped operations and barangay work, not LGU user manag
 test("barangay staff cannot access LGU-only pages but retain account settings", () => {
   assert.equal(canAccessAdminPage("barangay_staff", "users"), true);
   assert.equal(canAccessAdminPage("barangay_staff", "announce"), true);
+  assert.equal(canAccessAdminPage("barangay_staff", "comment-moderation"), true);
   assert.equal(canAccessAdminPage("barangay_staff", "settings"), true);
   assert.equal(canAccessAdminPage("barangay_staff", "backup"), false);
   assert.equal(canAccessAdminPage("resident", "overview"), false);
@@ -36,5 +38,6 @@ test("LGU administrators keep administration navigation", () => {
 
   assert.equal(groups[1].label, "Administration");
   assert.equal(groups[1].items[0][1], "User Management");
+  assert.equal(canAccessAdminPage("lgu", "comment-moderation"), true);
   assert.equal(canAccessAdminPage("lgu", "users"), true);
 });
