@@ -45,6 +45,7 @@ function releaseNotesFromAtomEntry(entry) {
     .replace(/<\/li>/gi, "\n")
     .replace(/<\/(?:h[1-6]|p|div|ul|ol)>/gi, "\n")
     .replace(/<[^>]*>/g, "")
+    .replace(/^([*-])[ \t]*(?:\r?\n[ \t]*)+/gm, "$1 ")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
@@ -113,34 +114,37 @@ async function getMobileAppUpdate(release, fetchImpl, signal) {
       : null;
   if (!match) return null;
 
-  let rawBuildNumber = match[2];
-  if (!rawBuildNumber) {
-    const pubspecUrl = new URL(
-      `${encodeURIComponent(tagName.trim())}/infratrack_mobile/pubspec.yaml`,
-      "https://raw.githubusercontent.com/Satoshi999k/InfraTrack/",
+  const pubspecUrl = new URL(
+    `${encodeURIComponent(tagName.trim())}/infratrack_mobile/pubspec.yaml`,
+    "https://raw.githubusercontent.com/Satoshi999k/InfraTrack/",
+  );
+  const pubspecResponse = await fetchImpl(pubspecUrl, {
+    headers: {
+      Accept: "text/plain",
+      "User-Agent": "InfraTrack-Mobile-App-Update",
+    },
+    signal,
+  });
+  if (!pubspecResponse.ok) {
+    console.error(
+      `GitHub release pubspec lookup returned HTTP ${pubspecResponse.status}.`,
     );
-    const pubspecResponse = await fetchImpl(pubspecUrl, {
-      headers: {
-        Accept: "text/plain",
-        "User-Agent": "InfraTrack-Mobile-App-Update",
-      },
-      signal,
-    });
-    if (!pubspecResponse.ok) {
-      console.error(
-        `GitHub release pubspec lookup returned HTTP ${pubspecResponse.status}.`,
-      );
-      return null;
-    }
-
-    const pubspec = await pubspecResponse.text();
-    const versionLine =
-      typeof pubspec === "string"
-        ? /^version:\s*['"]?(\d+\.\d+\.\d+)\+(\d+)['"]?\s*$/m.exec(pubspec)
-        : null;
-    if (!versionLine || versionLine[1] !== match[1]) return null;
-    rawBuildNumber = versionLine[2];
+    return null;
   }
+
+  const pubspec = await pubspecResponse.text();
+  const versionLine =
+    typeof pubspec === "string"
+      ? /^version:\s*['"]?(\d+\.\d+\.\d+)\+(\d+)['"]?\s*$/m.exec(pubspec)
+      : null;
+  if (
+    !versionLine ||
+    versionLine[1] !== match[1] ||
+    (match[2] && versionLine[2] !== match[2])
+  ) {
+    return null;
+  }
+  const rawBuildNumber = match[2] ?? versionLine[2];
 
   const buildNumber = Number(rawBuildNumber);
   if (!Number.isSafeInteger(buildNumber) || buildNumber < 1) return null;

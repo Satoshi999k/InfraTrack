@@ -29,23 +29,37 @@ function githubResponse(json) {
 }
 
 test("maps the latest published GitHub release to mobile update metadata", async () => {
-  let requestUrl;
-  let requestOptions;
+  const requestedUrls = [];
+  let latestRequestOptions;
   const getResponse = createMobileAppUpdateFetcher({
     fetchImpl: async (url, options) => {
-      requestUrl = url;
-      requestOptions = options;
-      return githubResponse(release);
+      const requestUrl = url.toString();
+      requestedUrls.push(requestUrl);
+      if (requestUrl.endsWith("/releases/latest")) {
+        latestRequestOptions = options;
+        return githubResponse(release);
+      }
+      if (requestUrl.endsWith("/v1.0.2%2B3/infratrack_mobile/pubspec.yaml")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () => "name: infatrack\nversion: 1.0.2+3\n",
+        };
+      }
+      throw new Error(`Unexpected release lookup request: ${requestUrl}`);
     },
   });
 
   const result = await getResponse();
 
-  assert.equal(
-    requestUrl,
+  assert.deepEqual(requestedUrls, [
     "https://api.github.com/repos/Satoshi999k/InfraTrack/releases/latest",
+    "https://raw.githubusercontent.com/Satoshi999k/InfraTrack/v1.0.2%2B3/infratrack_mobile/pubspec.yaml",
+  ]);
+  assert.equal(
+    latestRequestOptions.headers.Accept,
+    "application/vnd.github+json",
   );
-  assert.equal(requestOptions.headers.Accept, "application/vnd.github+json");
   assert.deepEqual(result, {
     status: 200,
     body: {
@@ -55,6 +69,34 @@ test("maps the latest published GitHub release to mobile update metadata", async
       releaseNotes: "Improved reporting.",
     },
   });
+});
+
+test("rejects a build-number tag that conflicts with its tagged pubspec", async () => {
+  const getResponse = createMobileAppUpdateFetcher({
+    fetchImpl: async (url) => {
+      const requestUrl = url.toString();
+      if (requestUrl.endsWith("/releases/latest")) {
+        return githubResponse({ ...release, tag_name: "v1.0.6+7" });
+      }
+      if (requestUrl.endsWith("/v1.0.6%2B7/infratrack_mobile/pubspec.yaml")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () => "name: infatrack\nversion: 1.0.5+6\n",
+        };
+      }
+      if (requestUrl.endsWith("/releases.atom")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () => '<feed xmlns="http://www.w3.org/2005/Atom"></feed>',
+        };
+      }
+      throw new Error(`Unexpected release lookup request: ${requestUrl}`);
+    },
+  });
+
+  assert.equal((await getResponse()).status, 503);
 });
 
 test("reads the build number from pubspec when a release tag contains only the version", async () => {
@@ -91,6 +133,48 @@ test("reads the build number from pubspec when a release tag contains only the v
   });
 });
 
+test("keeps Atom release-note bullets attached to their sentence", async () => {
+  const feed = `<feed xmlns="http://www.w3.org/2005/Atom">
+    <entry>
+      <link href="https://github.com/Satoshi999k/InfraTrack/releases/tag/v1.0.2"/>
+      <content type="html">&lt;h2&gt;What&#39;s new&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;
+        Stay signed in for up to 7 days.&lt;/li&gt;&lt;/ul&gt;</content>
+    </entry>
+  </feed>`;
+  const getResponse = createMobileAppUpdateFetcher({
+    fetchImpl: async (url, options = {}) => {
+      const requestUrl = url.toString();
+      if (requestUrl.endsWith("/releases/latest")) {
+        return githubResponse({ ...release, tag_name: "v1.0.2-rc.1" });
+      }
+      if (requestUrl.endsWith("/releases.atom")) {
+        return { ok: true, status: 200, text: async () => feed };
+      }
+      if (requestUrl.endsWith("/v1.0.2/infratrack_mobile/pubspec.yaml")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () => "name: infatrack\nversion: 1.0.2+3\n",
+        };
+      }
+      if (
+        requestUrl.endsWith("/v1.0.2/app-release.apk") &&
+        options.method === "HEAD"
+      ) {
+        return { ok: true, status: 200 };
+      }
+      throw new Error(`Unexpected release lookup request: ${requestUrl}`);
+    },
+  });
+
+  const result = await getResponse();
+
+  assert.equal(
+    result.body.releaseNotes,
+    "What's new\n- Stay signed in for up to 7 days.",
+  );
+});
+
 test("returns unavailable when the release tag has no build number or APK", async () => {
   for (const invalidRelease of [
     { ...release, tag_name: "v1.0.2-rc.1" },
@@ -119,10 +203,17 @@ test("returns unavailable when the release tag has no build number or APK", asyn
 test("caches and shares concurrent GitHub release lookups", async () => {
   let fetchCount = 0;
   const getResponse = createMobileAppUpdateFetcher({
-    fetchImpl: async () => {
+    fetchImpl: async (url) => {
       fetchCount++;
       await new Promise((resolve) => setTimeout(resolve, 5));
-      return githubResponse(release);
+      if (url.toString().endsWith("/releases/latest")) {
+        return githubResponse(release);
+      }
+      return {
+        ok: true,
+        status: 200,
+        text: async () => "name: infatrack\nversion: 1.0.2+3\n",
+      };
     },
   });
 
@@ -131,7 +222,7 @@ test("caches and shares concurrent GitHub release lookups", async () => {
 
   assert.deepEqual(first, concurrent);
   assert.deepEqual(cached, first);
-  assert.equal(fetchCount, 1);
+  assert.equal(fetchCount, 2);
 });
 
 test("caches unavailable GitHub results for five minutes", async () => {
@@ -312,6 +403,16 @@ test("falls back to the feed when the API's latest release has no compatible APK
         "https://api.github.com/repos/Satoshi999k/InfraTrack/releases/latest"
       ) {
         return githubResponse({ ...release, tag_name: "v1.0.5+6", assets: [] });
+      }
+      if (
+        requestUrl ===
+        "https://raw.githubusercontent.com/Satoshi999k/InfraTrack/v1.0.5%2B6/infratrack_mobile/pubspec.yaml"
+      ) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () => "name: infatrack\nversion: 1.0.5+6\n",
+        };
       }
       if (
         requestUrl === "https://github.com/Satoshi999k/InfraTrack/releases.atom"

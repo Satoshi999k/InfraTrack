@@ -1452,6 +1452,7 @@ class _AdvisoryDetailsPageState extends State<AdvisoryDetailsPage> {
 
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
+      resizeToAvoidBottomInset: false,
       body: SafeArea(
         top: false,
         child: Column(

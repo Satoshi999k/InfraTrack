@@ -321,6 +321,8 @@ void main() {
         expect(find.text('Thank you for sharing this update.'), findsOneWidget);
         expect(find.byType(TextField), findsOneWidget);
 
+        await tester.tap(find.text('Reply').last);
+        await tester.pump();
         tester.view.viewInsets = const FakeViewPadding(bottom: 300);
         await tester.pumpAndSettle();
         final keyboardTop =
@@ -330,6 +332,15 @@ void main() {
           tester.getRect(find.byType(TextField)).bottom,
           lessThanOrEqualTo(keyboardTop),
         );
+        final commentsList = find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byType(ListView),
+        );
+        final commentRect = tester.getRect(
+          find.text('Thank you for sharing this update.'),
+        );
+        final commentsListRect = tester.getRect(commentsList);
+        expect(commentRect.intersect(commentsListRect).height, greaterThan(0));
         tester.view.viewInsets = const FakeViewPadding();
         await tester.pumpAndSettle();
 
