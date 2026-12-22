@@ -147,6 +147,8 @@ void main() {
                 'name': 'Alexandria Resident With A Long Name',
                 'email': 'resident@example.test',
                 'barangay': 'Barangay Central',
+                'avatar_url':
+                    'https://example.test/unavailable-profile-photo.jpg',
                 'standing': 'Active',
                 'verification': 'Pending ID match',
                 'created_at': '2025-01-15T10:00:00.000Z',
@@ -230,6 +232,7 @@ void main() {
           const ValueKey('profile-photo-avatar'),
         );
         expect(profileAvatar, findsOneWidget);
+        expect(find.text('AR'), findsOneWidget);
         await tester.tap(profileAvatar);
         await tester.pumpAndSettle();
         expect(
@@ -261,6 +264,12 @@ void main() {
           find.byKey(const ValueKey('profile-photo-preview')),
           findsNothing,
         );
+
+        await tester.tap(find.text('Edit profile'));
+        await tester.pumpAndSettle();
+        expect(find.text('AR'), findsNWidgets(2));
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
 

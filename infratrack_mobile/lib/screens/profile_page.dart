@@ -223,8 +223,10 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                       imageQuality: 85,
                     );
                     if (image != null) {
+                      final croppedImage = await cropProfilePhoto(image);
+                      if (croppedImage == null) return;
                       setDialogState(() {
-                        selectedImage = image;
+                        selectedImage = croppedImage;
                         selectionError = null;
                       });
                     }
@@ -243,31 +245,23 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                     CircleAvatar(
                       radius: 38,
                       backgroundColor: const Color(0xFF2A6C7C),
-                      backgroundImage: selectedImage != null
-                          ? FileImage(File(selectedImage!.path))
-                          : publicMediaUrl(_profile['avatar_url'] as String?) ==
-                                null
-                          ? null
-                          : NetworkImage(
-                              publicMediaUrl(
-                                _profile['avatar_url'] as String?,
-                              )!,
-                            ),
-                      child: selectedImage == null
-                          ? publicMediaUrl(_profile['avatar_url'] as String?) !=
-                                    null
-                                ? null
-                                : Text(
-                                    _initialsFor(
-                                      _profile['name']?.toString() ?? '',
-                                    ),
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 22,
-                                    ),
-                                  )
-                          : null,
+                      child: _ProfilePhotoImage(
+                        name: _profile['name']?.toString() ?? '',
+                        imageProvider: selectedImage != null
+                            ? FileImage(File(selectedImage!.path))
+                            : publicMediaUrl(
+                                    _profile['avatar_url'] as String?,
+                                  ) ==
+                                  null
+                            ? null
+                            : NetworkImage(
+                                publicMediaUrl(
+                                  _profile['avatar_url'] as String?,
+                                )!,
+                              ),
+                        size: 76,
+                        fontSize: 22,
+                      ),
                     ),
                     Container(
                       padding: const EdgeInsets.all(6),
@@ -294,7 +288,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Tap the photo to change it',
+                'Preview your crop; tap the photo to adjust it',
                 style: TextStyle(color: inkSoft, fontSize: 11),
               ),
               const SizedBox(height: 14),
@@ -1159,17 +1153,12 @@ class _ProfileAvatar extends StatelessWidget {
                 key: const ValueKey('profile-photo-preview-image'),
                 radius: 132,
                 backgroundColor: const Color(0xFF2A6C7C),
-                backgroundImage: imageProvider,
-                child: imageProvider == null
-                    ? Text(
-                        _initialsFor(name),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 60,
-                        ),
-                      )
-                    : null,
+                child: _ProfilePhotoImage(
+                  name: name,
+                  imageProvider: imageProvider,
+                  size: 264,
+                  fontSize: 60,
+                ),
               ),
             ),
           ),
@@ -1197,19 +1186,59 @@ class _ProfileAvatar extends StatelessWidget {
           child: CircleAvatar(
             radius: 33,
             backgroundColor: const Color(0xFF2A6C7C),
-            backgroundImage: imageProvider,
-            child: imageProvider == null
-                ? Text(
-                    _initialsFor(name),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 20,
-                    ),
-                  )
-                : null,
+            child: _ProfilePhotoImage(
+              name: name,
+              imageProvider: imageProvider,
+              size: 66,
+              fontSize: 20,
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ProfilePhotoImage extends StatelessWidget {
+  const _ProfilePhotoImage({
+    required this.name,
+    required this.imageProvider,
+    required this.size,
+    required this.fontSize,
+  });
+
+  final String name;
+  final ImageProvider<Object>? imageProvider;
+  final double size;
+  final double fontSize;
+
+  Widget _initials() => SizedBox.square(
+    dimension: size,
+    child: Center(
+      child: Text(
+        _initialsFor(name),
+        style: TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w800,
+          fontSize: fontSize,
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = imageProvider;
+    if (provider == null) return _initials();
+    return ClipOval(
+      child: Image(
+        image: provider,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        loadingBuilder: (context, child, progress) =>
+            progress == null ? child : _initials(),
+        errorBuilder: (context, error, stackTrace) => _initials(),
       ),
     );
   }

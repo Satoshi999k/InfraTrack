@@ -237,6 +237,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(() => tester.view.viewInsets = const FakeViewPadding());
 
       final originalClientFactory = ApiService.httpClientFactory;
       var socialRequestCount = 0;
@@ -310,6 +311,19 @@ void main() {
         expect(find.text('Comments'), findsOneWidget);
         expect(find.text('Thank you for sharing this update.'), findsOneWidget);
         expect(find.byType(TextField), findsOneWidget);
+
+        tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+        await tester.pumpAndSettle();
+        final keyboardTop =
+            tester.view.physicalSize.height / tester.view.devicePixelRatio -
+            300;
+        expect(
+          tester.getRect(find.byType(TextField)).bottom,
+          lessThanOrEqualTo(keyboardTop),
+        );
+        tester.view.viewInsets = const FakeViewPadding();
+        await tester.pumpAndSettle();
+
         expect(socialRequestCount, 1);
 
         await tester.tapAt(const Offset(195, 80));

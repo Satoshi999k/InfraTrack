@@ -27,6 +27,7 @@ import 'data/mati_barangays.dart';
 import 'infratrack_localizations.dart';
 import 'language_preferences.dart';
 import 'l10n/generated/app_localizations.dart';
+import 'profile_photo_cropper.dart';
 import 'push_notifications.dart';
 import 'report_categories.dart';
 import 'selfie_image_transformer.dart';

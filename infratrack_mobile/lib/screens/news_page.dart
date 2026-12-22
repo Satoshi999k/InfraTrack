@@ -868,15 +868,20 @@ class _PublicAdvisoryCardState extends State<_PublicAdvisoryCard> {
       borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
     ),
     clipBehavior: Clip.antiAlias,
-    builder: (context) => DraggableScrollableSheet(
-      initialChildSize: .76,
-      minChildSize: .48,
-      maxChildSize: .94,
-      expand: false,
-      builder: (context, scrollController) => AdvisoryDetailsPage(
-        advisory: widget.advisory,
-        commentsOnly: true,
-        commentsScrollController: scrollController,
+    builder: (context) => AnimatedPadding(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: DraggableScrollableSheet(
+        initialChildSize: .76,
+        minChildSize: .48,
+        maxChildSize: .94,
+        expand: false,
+        builder: (context, scrollController) => AdvisoryDetailsPage(
+          advisory: widget.advisory,
+          commentsOnly: true,
+          commentsScrollController: scrollController,
+        ),
       ),
     ),
   );
