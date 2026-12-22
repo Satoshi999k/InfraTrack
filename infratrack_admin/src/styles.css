@@ -12431,14 +12431,13 @@ tbody tr:last-child td {
 
 .comment-moderation-heading {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 8px 0 22px;
+  padding: 4px 0 20px;
   border-bottom: 1px solid var(--line);
 }
 
-.comment-moderation-eyebrow,
 .comment-report-reason,
 .comment-report-time,
 .comment-report-advisory {
@@ -12447,17 +12446,11 @@ tbody tr:last-child td {
   gap: 7px;
 }
 
-.comment-moderation-eyebrow {
-  color: var(--teal);
-  font-size: 12px;
-  font-weight: 700;
-}
-
 .comment-moderation-heading h2 {
-  margin: 11px 0 6px;
+  margin: 0 0 5px;
   color: var(--navy);
   font-family: Archivo, Inter, sans-serif;
-  font-size: 27px;
+  font-size: calc((22px) * var(--appearance-text-scale, 1));
   line-height: 1.15;
 }
 
@@ -12470,20 +12463,42 @@ tbody tr:last-child td {
 
 .comment-moderation-count {
   display: flex;
-  align-items: baseline;
-  gap: 9px;
+  align-items: center;
+  gap: 8px;
   flex: 0 0 auto;
-  padding: 11px 14px;
-  border-left: 3px solid var(--clay);
-  background: var(--sand);
-  color: var(--muted);
-  font-size: 12px;
+  min-height: 34px;
+  border: 1px solid #cfe2d4;
+  border-radius: 999px;
+  padding: 6px 11px;
+  background: var(--green-soft);
+  color: #356a49;
+  font-size: calc((11px) * var(--appearance-text-scale, 1));
+  font-weight: 600;
+}
+
+.comment-moderation-count.has-reports {
+  border-color: #e8cbbd;
+  background: var(--clay-soft);
+  color: #8e3c22;
+}
+
+.comment-moderation-count-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.comment-moderation-count.has-reports .comment-moderation-count-dot {
+  background: var(--clay);
 }
 
 .comment-moderation-count strong {
-  color: var(--navy);
+  color: inherit;
   font-family: Archivo, Inter, sans-serif;
-  font-size: 24px;
+  font-size: calc((15px) * var(--appearance-text-scale, 1));
+  line-height: 1;
 }
 
 .comment-report-list {
@@ -12510,19 +12525,19 @@ tbody tr:last-child td {
 
 .comment-report-reason {
   color: var(--clay);
-  font-size: 12px;
+  font-size: calc((12px) * var(--appearance-text-scale, 1));
   font-weight: 700;
 }
 
 .comment-report-time {
   color: var(--muted);
-  font-size: 11px;
+  font-size: calc((11px) * var(--appearance-text-scale, 1));
 }
 
 .comment-report-advisory {
   margin: 13px 0 9px;
   color: var(--navy);
-  font-size: 12px;
+  font-size: calc((12px) * var(--appearance-text-scale, 1));
   font-weight: 700;
 }
 
@@ -12532,7 +12547,7 @@ tbody tr:last-child td {
   border-left: 2px solid var(--teal);
   background: #f5f8f6;
   color: var(--ink);
-  font-size: 13px;
+  font-size: calc((13px) * var(--appearance-text-scale, 1));
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -12543,7 +12558,7 @@ tbody tr:last-child td {
   gap: 8px 24px;
   margin-top: 13px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: calc((11px) * var(--appearance-text-scale, 1));
 }
 
 .comment-report-people button,
@@ -12582,7 +12597,7 @@ tbody tr:last-child td {
   background: transparent;
   color: var(--navy);
   font: inherit;
-  font-size: 12px;
+  font-size: calc((12px) * var(--appearance-text-scale, 1));
   font-weight: 700;
   cursor: pointer;
 }
@@ -12634,23 +12649,52 @@ tbody tr:last-child td {
 }
 
 .comment-moderation-state.empty {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  min-height: 116px;
+  max-width: 860px;
+  margin-top: 22px;
+  border: 0;
+  border-left: 4px solid var(--green);
+  border-radius: 5px 12px 12px 5px;
+  padding: 21px 24px;
+  background: var(--green-soft);
+  color: var(--ink);
+  text-align: left;
 }
 
 .comment-moderation-state.empty strong {
+  display: block;
+  margin-bottom: 5px;
   color: var(--navy);
+  font-family: Archivo, Inter, sans-serif;
+  font-size: calc((17px) * var(--appearance-text-scale, 1));
+  line-height: 1.3;
 }
 
 .comment-moderation-empty-icon {
   display: grid;
-  width: 42px;
-  height: 42px;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
   place-items: center;
-  border-radius: 50%;
-  background: var(--teal-soft);
-  color: var(--teal);
+  border: 1px solid rgba(60, 138, 95, 0.16);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--green);
+}
+
+.comment-moderation-empty-copy {
+  min-width: 0;
+}
+
+.comment-moderation-empty-copy p {
+  max-width: 58ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: calc((12px) * var(--appearance-text-scale, 1));
+  line-height: 1.5;
 }
 
 .user-modal-backdrop.user-modal-drawer-backdrop {
@@ -12710,26 +12754,26 @@ tbody tr:last-child td {
 
 .resident-activity-item strong {
   color: var(--navy);
-  font-size: 11px;
+  font-size: calc((11px) * var(--appearance-text-scale, 1));
 }
 
 .resident-activity-item span {
   color: var(--ink);
-  font-size: 11px;
+  font-size: calc((11px) * var(--appearance-text-scale, 1));
   overflow-wrap: anywhere;
 }
 
 .resident-activity-item p {
   margin: 3px 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: calc((11px) * var(--appearance-text-scale, 1));
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
 .resident-activity-item time {
   color: var(--muted);
-  font-size: 10px;
+  font-size: calc((10px) * var(--appearance-text-scale, 1));
 }
 
 .advisory-comment-author {
@@ -12755,7 +12799,7 @@ tbody tr:last-child td {
   gap: 7px;
   margin-top: 9px;
   color: var(--clay);
-  font-size: 10px;
+  font-size: calc((10px) * var(--appearance-text-scale, 1));
   font-weight: 700;
 }
 
@@ -12777,7 +12821,7 @@ tbody tr:last-child td {
 
 .advisory-moderation-error {
   margin: 0 0 12px;
-  font-size: 12px;
+  font-size: calc((12px) * var(--appearance-text-scale, 1));
 }
 
 :root[data-theme="dark"] .comment-report-card,
@@ -12801,6 +12845,34 @@ tbody tr:last-child td {
 :root[data-theme="dark"] .comment-moderation-count {
   background: #1b3437;
   color: #bacbc5;
+}
+
+:root[data-theme="dark"] .comment-moderation-count.is-clear {
+  border-color: #3a7053;
+  background: #203a30;
+  color: #b9e2c7;
+}
+
+:root[data-theme="dark"] .comment-moderation-count.has-reports {
+  border-color: #704b3b;
+  background: #382a25;
+  color: #f2c2a8;
+}
+
+:root[data-theme="dark"] .comment-moderation-state.empty {
+  border-left-color: #62a879;
+  background: #203a30;
+  color: #d7e3df;
+}
+
+:root[data-theme="dark"] .comment-moderation-state.empty strong {
+  color: #e3efeb;
+}
+
+:root[data-theme="dark"] .comment-moderation-empty-icon {
+  border-color: #41694e;
+  background: #294438;
+  color: #91c9a0;
 }
 
 :root[data-theme="dark"] .comment-report-card blockquote {

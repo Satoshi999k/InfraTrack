@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CalendarClock, Flag, MessageCircle, ShieldAlert } from "lucide-react";
+import { CalendarClock, Flag, MessageCircle, ShieldCheck } from "lucide-react";
 import { getCommentReportReasonLabel } from "../../advisoryCommentModeration.js";
 
 export default function CommentReportsPage({
@@ -33,18 +33,18 @@ export default function CommentReportsPage({
     <section className="comment-moderation-page">
       <header className="comment-moderation-heading">
         <div>
-          <span className="comment-moderation-eyebrow">
-            <ShieldAlert size={15} /> Community safety
-          </span>
-          <h2>Reported comments</h2>
-          <p>
-            Review resident flags, open the comment in its advisory, and take
-            action when needed.
-          </p>
+          <h2>Resident flags</h2>
+          <p>Review comments residents report on public advisories.</p>
         </div>
-        <div className="comment-moderation-count">
+        <div
+          className={`comment-moderation-count ${reports.length ? "has-reports" : "is-clear"}`}
+          role="status"
+          aria-live="polite"
+          aria-label={`${reports.length} open comment ${reports.length === 1 ? "report" : "reports"}`}
+        >
+          <span className="comment-moderation-count-dot" aria-hidden="true" />
           <strong>{reports.length}</strong>
-          <span>awaiting review</span>
+          <span>open</span>
         </div>
       </header>
 
@@ -54,15 +54,23 @@ export default function CommentReportsPage({
         </div>
       ) : isLoading ? (
         <div className="comment-moderation-state" role="status">
-          Loading comment reports…
+          Loading comment reports...
         </div>
       ) : reports.length === 0 ? (
-        <div className="comment-moderation-state empty">
-          <span className="comment-moderation-empty-icon">
-            <ShieldAlert size={22} />
+        <div
+          className="comment-moderation-state empty"
+          role="status"
+          aria-label="Comment review queue is clear"
+        >
+          <span className="comment-moderation-empty-icon" aria-hidden="true">
+            <ShieldCheck size={23} strokeWidth={1.8} />
           </span>
-          <strong>You’re all caught up</strong>
-          <p>New resident comment reports will appear here.</p>
+          <div className="comment-moderation-empty-copy">
+            <strong>No comments need review</strong>
+            <p>
+              New resident reports will appear here when a comment is flagged.
+            </p>
+          </div>
         </div>
       ) : (
         <div className="comment-report-list">
