@@ -74,9 +74,10 @@ test("a single open comment report is announced with singular grammar", () => {
     html,
     /<blockquote aria-label="Reported comment">A reported comment\.<\/blockquote>/,
   );
+  assert.match(html, /class="comment-report-author"/);
   assert.match(
     html,
-    /<h3 class="comment-report-advisory">[\s\S]*?<span class="comment-report-advisory-label">Comment on advisory<\/span>[\s\S]*?Road safety update[\s\S]*?<\/h3>/,
+    /class="comment-report-related-label">Related advisory<\/span>/,
   );
-  assert.match(html, /Comment on advisory/);
+  assert.match(html, /Road safety update/);
 });

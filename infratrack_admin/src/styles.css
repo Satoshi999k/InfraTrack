@@ -12439,8 +12439,7 @@ tbody tr:last-child td {
 }
 
 .comment-report-reason,
-.comment-report-time,
-.comment-report-advisory {
+.comment-report-time {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -12504,111 +12503,177 @@ tbody tr:last-child td {
 
 .comment-report-list {
   display: grid;
-  gap: 16px;
+  gap: 14px;
   padding-top: 20px;
 }
 
 .comment-report-card {
   min-width: 0;
+  overflow: hidden;
   border: 1px solid var(--line);
-  border-left: 3px solid var(--clay);
-  border-radius: 9px;
+  border-radius: 10px;
   background: var(--white);
 }
 
-.comment-report-topline {
+.comment-report-author {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--line);
-  background: #fcfaf8;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
 }
 
-.comment-report-reason {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 28px;
-  border: 1px solid #ecd4c8;
-  border-radius: 6px;
-  padding: 4px 9px;
-  background: var(--clay-soft);
-  color: var(--clay);
-  font-size: calc((12px) * var(--appearance-text-scale, 1));
-  font-weight: 700;
+.comment-report-avatar {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf1f3;
+  color: #647580;
+}
+
+.comment-report-author-copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.comment-report-author-copy > strong {
+  color: var(--navy);
+  font-size: calc((14px) * var(--appearance-text-scale, 1));
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .comment-report-time {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding-top: 6px;
+  gap: 5px;
   color: var(--muted);
-  font-size: calc((12px) * var(--appearance-text-scale, 1));
+  font-size: calc((11px) * var(--appearance-text-scale, 1));
   line-height: 1.4;
 }
 
+.comment-report-time svg {
+  flex: 0 0 auto;
+}
+
+.comment-report-status-group {
+  display: flex;
+  grid-column: 3;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.comment-report-reason,
+.comment-report-status {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 6px;
+  border-radius: 6px;
+  padding: 5px 9px;
+  font-size: calc((11px) * var(--appearance-text-scale, 1));
+  font-weight: 600;
+  line-height: 1;
+}
+
+.comment-report-reason {
+  background: var(--clay-soft);
+  color: var(--clay);
+}
+
+.comment-report-status {
+  background: var(--green-soft);
+  color: #356a49;
+}
+
+.comment-report-status > span {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
 .comment-report-content {
-  padding: 19px 22px 18px;
+  display: grid;
+  grid-template-columns: minmax(180px, 0.28fr) minmax(0, 1fr) max-content;
+  grid-template-areas:
+    "author comment status"
+    ". advisory .";
+  align-items: start;
+  gap: 12px 20px;
+  padding: 22px 22px 20px;
+}
+
+.comment-report-author {
+  grid-area: author;
+}
+
+.comment-report-status-group {
+  grid-area: status;
+}
+
+.comment-report-content blockquote {
+  grid-area: comment;
+  margin: 0;
+  border-radius: 7px;
+  padding: 15px 17px;
+  background: #f3f5f6;
+  color: var(--ink);
+  font-size: calc((15px) * var(--appearance-text-scale, 1));
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .comment-report-advisory {
   display: flex;
+  grid-area: advisory;
   align-items: center;
-  gap: 9px;
-  margin: 0 0 13px;
-  color: var(--navy);
-  font-family: Archivo, Inter, sans-serif;
-  font-size: calc((15px) * var(--appearance-text-scale, 1));
-  font-weight: 700;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
+  gap: 10px;
+  border-radius: 7px;
+  padding: 12px 14px;
+  background: #f3f5f6;
+  color: var(--clay);
 }
 
-.comment-report-advisory svg {
-  flex: 0 0 auto;
-  color: var(--teal);
-}
-
-.comment-report-advisory-copy {
+.comment-report-advisory > span {
   display: grid;
   gap: 3px;
 }
 
-.comment-report-advisory-label {
+.comment-report-related-label {
   color: var(--muted);
-  font-family: Inter, sans-serif;
-  font-size: calc((11px) * var(--appearance-text-scale, 1));
-  font-weight: 500;
+  font-size: calc((10px) * var(--appearance-text-scale, 1));
   line-height: 1.3;
 }
 
-.comment-report-advisory-copy > span:last-child {
+.comment-report-advisory strong {
   color: var(--navy);
-  font-size: calc((14px) * var(--appearance-text-scale, 1));
+  font-size: calc((13px) * var(--appearance-text-scale, 1));
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
-.comment-report-card blockquote {
-  margin: 0;
-  border-left: 3px solid var(--teal);
-  border-radius: 0 6px 6px 0;
-  padding: 15px 18px;
-  background: #f3f7f5;
-  color: var(--ink);
-  font-size: calc((15px) * var(--appearance-text-scale, 1));
-  line-height: 1.65;
-  overflow-wrap: anywhere;
+.comment-report-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border-top: 1px solid var(--line);
+  padding: 15px 22px;
 }
 
 .comment-report-people {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px 30px;
+  gap: 20px 30px;
+  min-width: 0;
   margin: 0;
-  border-top: 1px solid var(--line);
-  padding: 15px 22px 16px;
 }
 
 .comment-report-people dt {
@@ -12647,18 +12712,16 @@ tbody tr:last-child td {
 
 .comment-report-actions {
   display: flex;
+  flex: 0 0 auto;
   justify-content: flex-end;
-  gap: 10px;
-  margin: 0;
-  border-top: 1px solid var(--line);
-  padding: 13px 20px;
+  gap: 8px;
 }
 
 .comment-report-actions button {
-  min-height: 38px;
+  min-height: 36px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  padding: 8px 13px;
+  padding: 7px 11px;
   background: var(--white);
   color: var(--navy);
   font: inherit;
@@ -12906,22 +12969,24 @@ tbody tr:last-child td {
   color: #d7e3df;
 }
 
-:root[data-theme="dark"] .comment-report-card {
-  border-left-color: var(--clay);
+:root[data-theme="dark"] .comment-report-avatar {
+  background: #23383d;
+  color: #b7c8c4;
 }
 
-:root[data-theme="dark"] .comment-report-topline {
-  border-color: #354c4d;
-  background: #182f33;
+:root[data-theme="dark"] .comment-report-status {
+  background: #203a30;
+  color: #b9e2c7;
 }
 
-:root[data-theme="dark"] .comment-report-reason {
-  border-color: #704b3b;
+:root[data-theme="dark"] .comment-report-status > span {
+  background: #76c58c;
 }
 
 :root[data-theme="dark"] .comment-moderation-heading h2,
 :root[data-theme="dark"] .comment-moderation-count strong,
 :root[data-theme="dark"] .comment-report-advisory,
+:root[data-theme="dark"] .comment-report-advisory strong,
 :root[data-theme="dark"] .comment-report-people dd,
 :root[data-theme="dark"] .comment-report-people button,
 :root[data-theme="dark"] .comment-moderation-state.empty strong,
@@ -12931,7 +12996,8 @@ tbody tr:last-child td {
   color: #e3efeb;
 }
 
-:root[data-theme="dark"] .comment-report-people dt {
+:root[data-theme="dark"] .comment-report-people dt,
+:root[data-theme="dark"] .comment-report-related-label {
   color: #a7bbb6;
 }
 
@@ -12969,9 +13035,12 @@ tbody tr:last-child td {
 }
 
 :root[data-theme="dark"] .comment-report-card blockquote {
-  border-color: #4a9b91;
   background: #1a3437;
   color: #e1ece8;
+}
+
+:root[data-theme="dark"] .comment-report-advisory {
+  background: #1a3437;
 }
 
 :root[data-theme="dark"] .comment-report-actions {
@@ -13017,29 +13086,37 @@ tbody tr:last-child td {
     gap: 14px;
   }
 
-  .comment-report-topline {
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px 14px;
-    padding: 13px 15px;
-  }
-
   .comment-report-time {
     padding-top: 0;
   }
 
   .comment-report-content {
-    padding: 16px 15px;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-areas:
+      "author status"
+      "comment comment"
+      "advisory advisory";
+    gap: 14px;
+    padding: 17px 15px;
+  }
+
+  .comment-report-status-group {
+    justify-content: flex-start;
   }
 
   .comment-report-people {
     gap: 14px 18px;
-    padding: 13px 15px 14px;
+  }
+
+  .comment-report-footer {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 16px;
+    padding: 14px 15px;
   }
 
   .comment-report-actions {
     flex-wrap: wrap;
-    padding: 12px 15px;
   }
 
   .user-modal-backdrop.user-modal-drawer-backdrop {

@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { CalendarClock, Flag, MessageCircle, ShieldCheck } from "lucide-react";
+import {
+  CalendarClock,
+  Flag,
+  Megaphone,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
 import { getCommentReportReasonLabel } from "../../advisoryCommentModeration.js";
 
 export default function CommentReportsPage({
@@ -81,76 +87,92 @@ export default function CommentReportsPage({
           )}
           {reports.map((report) => (
             <article className="comment-report-card" key={report.id}>
-              <header className="comment-report-topline">
-                <span className="comment-report-reason">
-                  <Flag size={14} />
-                  <span>{getCommentReportReasonLabel(report.reason)}</span>
-                </span>
-                <time
-                  className="comment-report-time"
-                  dateTime={report.created_at}
-                >
-                  <CalendarClock size={14} />
-                  <span>{new Date(report.created_at).toLocaleString()}</span>
-                </time>
-              </header>
               <div className="comment-report-content">
-                <h3 className="comment-report-advisory">
-                  <MessageCircle size={16} aria-hidden="true" />
-                  <span className="comment-report-advisory-copy">
-                    <span className="comment-report-advisory-label">
-                      Comment on advisory
-                    </span>
-                    <span>{report.advisory_title}</span>
+                <div className="comment-report-author">
+                  <span className="comment-report-avatar" aria-hidden="true">
+                    <UserRound size={19} strokeWidth={1.8} />
                   </span>
-                </h3>
+                  <div className="comment-report-author-copy">
+                    <strong>{report.author_name}</strong>
+                    <time
+                      className="comment-report-time"
+                      dateTime={report.created_at}
+                    >
+                      <CalendarClock size={13} aria-hidden="true" />
+                      <span>
+                        {new Date(report.created_at).toLocaleString()}
+                      </span>
+                    </time>
+                  </div>
+                </div>
                 <blockquote aria-label="Reported comment">
                   {report.body}
                 </blockquote>
+                <div className="comment-report-status-group">
+                  <span className="comment-report-reason">
+                    <Flag size={13} aria-hidden="true" />
+                    <span>{getCommentReportReasonLabel(report.reason)}</span>
+                  </span>
+                  <span className="comment-report-status">
+                    <span aria-hidden="true" />
+                    Open
+                  </span>
+                </div>
+                <aside className="comment-report-advisory">
+                  <Megaphone size={17} aria-hidden="true" />
+                  <span>
+                    <span className="comment-report-related-label">
+                      Related advisory
+                    </span>
+                    <strong>{report.advisory_title}</strong>
+                  </span>
+                </aside>
               </div>
-              <dl className="comment-report-people">
-                <div>
-                  <dt>Reported by</dt>
-                  <dd>
-                    <button
-                      type="button"
-                      onClick={() => onOpenResident(report.reporter_id)}
-                    >
-                      {report.reporter_name}
-                    </button>
-                  </dd>
+              <footer className="comment-report-footer">
+                <dl className="comment-report-people">
+                  <div>
+                    <dt>Reported by</dt>
+                    <dd>
+                      <button
+                        type="button"
+                        onClick={() => onOpenResident(report.reporter_id)}
+                      >
+                        {report.reporter_name}
+                      </button>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Comment author</dt>
+                    <dd>
+                      <button
+                        type="button"
+                        onClick={() => onOpenResident(report.author_id)}
+                        disabled={!report.author_id}
+                      >
+                        {report.author_name}
+                      </button>
+                    </dd>
+                  </div>
+                </dl>
+                <div className="comment-report-actions">
+                  <button
+                    type="button"
+                    className="comment-report-review"
+                    onClick={() => onReviewReport(report)}
+                  >
+                    Review comment
+                  </button>
+                  <button
+                    type="button"
+                    className="comment-report-dismiss"
+                    disabled={busyReportId === report.id}
+                    onClick={() => dismissReport(report)}
+                  >
+                    {busyReportId === report.id
+                      ? "Dismissing..."
+                      : "Dismiss report"}
+                  </button>
                 </div>
-                <div>
-                  <dt>Comment author</dt>
-                  <dd>
-                    <button
-                      type="button"
-                      onClick={() => onOpenResident(report.author_id)}
-                      disabled={!report.author_id}
-                    >
-                      {report.author_name}
-                    </button>
-                  </dd>
-                </div>
-              </dl>
-              <footer className="comment-report-actions">
-                <button
-                  type="button"
-                  className="comment-report-review"
-                  onClick={() => onReviewReport(report)}
-                >
-                  Review comment
-                </button>
-                <button
-                  type="button"
-                  className="comment-report-dismiss"
-                  disabled={busyReportId === report.id}
-                  onClick={() => dismissReport(report)}
-                >
-                  {busyReportId === report.id
-                    ? "Dismissing..."
-                    : "Dismiss report"}
-                </button>
               </footer>
             </article>
           ))}
